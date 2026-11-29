@@ -51,7 +51,7 @@
     "test:facets": "vitest run src/workflowNodeFacet.test.ts"
   },
   "peerDependencies": {
-    "@module-federation/enhanced": "2.8.0",
+    "@module-federation/enhanced": "2.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@plugmatica/i18n": "^0.1.0",
@@ -64,14 +64,14 @@
   },
   "devDependencies": {
     "@plugmatica/i18n": "^0.1.0",
-    "@module-federation/enhanced": "2.8.0",
+    "@module-federation/enhanced": "2.9.4",
     "@plugmatica/core-sdk": "^0.1.0",
     "@plugmatica/ui-kit": "^0.1.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@types/node": "^22.20.2",
     "rimraf": "^6.0.1",
-    "tsup": "^8.5.1",
+    "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "tsx": "^4.20.0",
     "vitest": "^4.0.18",

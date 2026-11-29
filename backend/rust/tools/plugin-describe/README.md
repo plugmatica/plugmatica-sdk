@@ -2,6 +2,10 @@
 
 Public descriptor generator for Plugmatica backend plugin WASM modules.
 
+This native host tool uses Wasmtime 51 and targets Rust 1.100 or newer.
+The repository pins Rust 1.100.1; guest library crates retain their separate
+Rust requirements.
+
 Most plugin developers do not call the binary directly. Install it once and
 use `@plugmatica/plugin-build`:
 

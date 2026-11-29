@@ -20,9 +20,12 @@ Peer requirements:
 - `react-dom ^19.0.0`
 - `@plugmatica/i18n ^0.1.0`
 - `@plugmatica/ui-kit ^0.1.0`
-- `@module-federation/enhanced 2.8.0` is optional for the normal plugin-author entry point, but required in a host that imports `@plugmatica/plugin-sdk/host` (also required by `@plugmatica/plugin-testing`)
+- `@module-federation/enhanced 2.9.4` is optional for the normal plugin-author entry point, but required in a host that imports `@plugmatica/plugin-sdk/host` (also required by `@plugmatica/plugin-testing`)
 
-`@plugmatica/core-sdk` is installed as a normal dependency.
+`@plugmatica/core-sdk` is installed as a normal dependency. For host projects,
+verify the installed Module Federation declaration-tooling dependencies are patched
+(`adm-zip` >= 0.6.1 and `undici` >= 7.30.2 within 7.x). Repository-local pnpm
+overrides are not inherited by consumers.
 
 ## Quick start
 

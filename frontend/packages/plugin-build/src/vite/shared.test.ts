@@ -35,3 +35,18 @@ test("shared subpaths use the exact owner range and optional peers remain option
     assert(!plugmaticaFederationDedupe(options).includes(name));
   }
 });
+
+test("federation package declarations match the release policy", () => {
+  const federation = "@module-federation/enhanced";
+  const expected = PLUGMATICA_FRONTEND_POLICY.packages[federation];
+  for (const owner of ["plugin-sdk", "plugin-testing"]) {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(frontend, "packages", owner, "package.json"), "utf8"),
+    );
+    assert.equal(manifest.peerDependencies[federation], expected, owner);
+    assert.equal(manifest.devDependencies[federation], expected, owner);
+    assert.equal(manifest.peerDependenciesMeta?.[federation]?.optional ?? false, owner === "plugin-sdk", owner);
+  }
+  const build = JSON.parse(fs.readFileSync(path.join(frontend, "packages/plugin-build/package.json"), "utf8"));
+  assert.equal(build.dependencies["@module-federation/vite"], PLUGMATICA_FRONTEND_POLICY.packages["@module-federation/vite"]);
+});
