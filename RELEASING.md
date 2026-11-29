@@ -39,8 +39,45 @@ Production advisory and licence checks use the repository's
 [dependency licence policy](release/dependency-licence-policy.json). Licence
 exceptions do not waive applicable distribution or attribution obligations.
 
-Publication requires separate maintainer authorization. Protected npm and
-crates.io publication workflows and complete independent release acceptance
-are not yet implemented. The existing verification workflows never publish.
-Passing development checks or pushing source to GitHub does not authorize a
-registry write.
+## Publication workflows
+
+Both workflows are manually dispatched from `main`. Their default is
+verification only (`publish=false`), including in a private repository.
+Only the canonical public repository may enter the protected publishing jobs.
+Publishing requires separate maintainer authorization; pushing a commit or
+passing a dry run does not authorize registry writes.
+
+- [npm release](.github/workflows/release-npm.yml): checks the frozen source,
+  packs the six exact tarballs, and installs them in an independent npm
+  consumer without overrides. It checks declarations, CLI/starter build,
+  production advisories and licences. Publishing uses the retained tarballs
+  and the candidate digest; independent registry acceptance verifies integrity,
+  beta tags, provenance and repeats the consumer checks. Use trusted publishing
+  after initial package creation; bootstrap authentication is first-release
+  only. The `npm-release` environment must explicitly enable publication.
+- [Rust release](.github/workflows/release-crates.yml): verifies the frozen
+  Rust source and uses native Cargo multi-package publication. Select
+  `libraries` first (the four public library crates), then `descriptor` once
+  the libraries are available on crates.io. Each target runs Cargo's verified
+  publication dry run before the protected `crates-release` job. The first
+  release uses scoped bootstrap authentication. Cargo verifies the packages
+  again when publishing, from the same source revision; this is not an
+  exact-archive promotion mechanism. The registry consumer builds the four
+  libraries natively and for WASM, or installs the descriptor binary with
+  its packaged lockfile. This initial release workflow tests registry version
+  0.1.0; update the consumer pins for subsequent release versions.
+
+Neither registry supports overwriting a published version. An interrupted
+multi-package release is not atomic. For npm, retry only failed jobs of the
+same run; a retry can skip only identical already-published tarballs tagged
+`beta`. For Rust, inspect the actual registry state and crate ownership before
+recovery; use native Cargo for remaining unpublished crates after review, and
+never publish a different artifact over an existing version. Do not skip
+package verification to overcome a bootstrap or dependency-order failure.
+
+The repository-local Undici override is not a downstream security fix.
+Independent consumer audits must pass without inheriting it before npm
+publication. The Rust dependency and distribution licence/attribution review,
+upstream UI/protocol origin review, main-branch CI and registry name ownership
+checks remain maintainer release prerequisites. The workflows do not replace
+private cross-owner/runtime qualification.

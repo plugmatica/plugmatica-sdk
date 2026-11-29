@@ -15,7 +15,7 @@ cargo add --dev plugin-sdk-tests@0.1.0
 A normal test crate also depends on the matching public SDK:
 
 ```bash
-cargo add plugin-sdk@.1.0
+cargo add plugin-sdk@0.1.0
 ```
 
 ## Requirements
