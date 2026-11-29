@@ -10,8 +10,9 @@ Most plugin developers do not call the binary directly. Install it once and
 use `@plugmatica/plugin-build`:
 
 ```bash
-cargo install --locked plugmatica-describe
-plugmatica backend build
+cargo install --locked --version 0.1.0 plugmatica-describe
+# From a plugin project with Plugin Build installed:
+pnpm exec plugmatica backend build
 ```
 
 The crate installs the `plugmatica-plugin-describe` executable.
@@ -27,3 +28,9 @@ The inspector executes only the static `plugin_describe` export with host
 imports replaced by traps. It validates the current descriptor contract,
 managed-storage reserved fields, and schema-upgrade safety before replacing the
 output file.
+
+## Documentation and license
+
+Rust API documentation: https://docs.rs/plugmatica-describe
+
+Apache-2.0.

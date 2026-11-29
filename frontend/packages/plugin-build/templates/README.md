@@ -4,6 +4,7 @@
 
 These files are the portable/public projection of the canonical examples under `examples/`.
 They are packaged with `@plugmatica/plugin-build` and materialized by `plugmatica create --template <id>`.
+Each starter includes its source licence notices in `LICENSE.txt`.
 
 Regenerate from the repository root:
 

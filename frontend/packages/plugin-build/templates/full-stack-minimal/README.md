@@ -9,8 +9,16 @@ This is the canonical source for the `full-stack-minimal` portable starter.
 Generated projects carry a native `plugmatica-testing` regression, an independent
 Cargo workspace and public dependency versions. They need no monorepo checkout.
 
+Install the Rust WASM target and descriptor tool once:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install --locked --version 0.1.0 plugmatica-describe
+```
+
 From a generated project: `pnpm install`, `pnpm check`, `pnpm build`,
-`pnpm plugin:package`, `plugmatica dev up`, `pnpm plugin:dev`.
+`pnpm plugin:package`. Once the separately released development images are
+available, run `pnpm dev:target` and `pnpm plugin:dev`.
 The generated `pnpm build` intentionally runs `plugmatica backend build`
 **before** the frontend build: Vite projects backend-owned metadata from
 `backend/descriptor.json` into `manifest.json`. If you regenerate a backend

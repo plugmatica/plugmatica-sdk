@@ -6,7 +6,7 @@ source crate is consumed by the runtime and the contract/packaging tools. It is
 The Rust source owns the protocol metadata JSON; do not hand-edit that generated
 projection. Manifest validation does not replace runtime authorization.
 
-From the owning Rust workspace (integrated `oss/`, or SDK `backend/rust/`):
+From the SDK Rust workspace (`backend/rust/`):
 
 ```bash
 cargo test --locked -p plugin-manifest

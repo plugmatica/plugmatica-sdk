@@ -11,5 +11,5 @@ The captured Slice 16 run (`results/slice16-current.json`) measured:
 Run from a normal workspace install with:
 
 ```bash
-npm --workspace @plugmatica/plugin-build run benchmark:baseline
+pnpm --filter @plugmatica/plugin-build run benchmark:baseline
 ```

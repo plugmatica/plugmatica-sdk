@@ -53,6 +53,11 @@ for (const template of templates) {
     ...compositionOptions(template.id),
   });
 
+  const starterLicence = await readFile(join(destination, "LICENSE.txt"), "utf8");
+  assert.match(starterLicence, /Copyright \(c\) Plugmatica contributors/);
+  assert.match(starterLicence, /Permission is hereby granted, free of charge/);
+  assert.equal(starterLicence.includes("END OF TERMS AND CONDITIONS"), template.facets.includes("backend"));
+
   assert.equal(result.template, template.id);
   assert.equal(Object.hasOwn(result, "profile"), false);
   assert.equal(result.pluginKey, pluginKey);

@@ -1,6 +1,6 @@
 # Plugmatica plugin development target
 
-This Compose definition is packaged with `@plugmatica/plugin-build` and is driven by the public `plugmatica dev ...` commands. It runs only published Plugmatica container images and public third-party images; no Plugmatica source checkout or repository bind mount is required.
+This Compose definition is packaged with `@plugmatica/plugin-build` and is driven by the public `plugmatica dev ...` commands. It requires compatible published Plugmatica container images, public third-party images, Docker and Compose. The images are released separately; no Plugmatica source checkout or repository bind mount is required once they are available.
 
 Default local endpoints:
 

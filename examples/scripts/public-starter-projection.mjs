@@ -445,7 +445,22 @@ function generatedRootToolingFiles(starter, versions) {
     engines: { node: ">=22" },
   });
 
-  const files = [{ path: "package.json", content: rootPackage }];
+  const licenceNotice = [
+    "Plugmatica starter source licensing",
+    "",
+    hasBackend
+      ? "The Plugmatica-authored backend/ facet is Apache-2.0 licensed; other supplied files are MIT licensed."
+      : "The Plugmatica-authored files supplied with this starter are MIT licensed.",
+    "Preserve the applicable copyright and licence notices for reused code.",
+    "These terms do not prescribe a licence for your own original code.",
+    "",
+    fs.readFileSync(path.join(ROOT, "LICENSE-MIT"), "utf8"),
+    ...(hasBackend ? ["", fs.readFileSync(path.join(ROOT, "LICENSE-APACHE"), "utf8")] : []),
+  ].join("\n");
+  const files = [
+    { path: "package.json", content: rootPackage },
+    { path: "LICENSE.txt", content: licenceNotice },
+  ];
   if (hasFrontend) {
     files.push({
       path: "pnpm-workspace.yaml",
@@ -708,6 +723,7 @@ function renderPackagedTemplatesReadme(starters) {
     "",
     "These files are the portable/public projection of the canonical examples under `examples/`.",
     "They are packaged with `@plugmatica/plugin-build` and materialized by `plugmatica create --template <id>`.",
+    "Each starter includes its source licence notices in `LICENSE.txt`.",
     "",
     "Regenerate from the repository root:",
     "",

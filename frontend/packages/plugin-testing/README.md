@@ -22,7 +22,7 @@ Peer requirements:
 - `react ^19.0.0`
 - `react-dom ^19.0.0`
 
-Node.js 22 or newer is required by the package manifest. Check the consuming
+Use Node.js 22.18+ (22.x) or 24+ for the supported SDK toolchain. Check the consuming
 project lockfile for patched Module Federation declaration-tooling dependencies
 (`adm-zip` >= 0.6.1 and `undici` >= 7.30.2 within 7.x). Repository-local pnpm
 overrides are not inherited by consumers.
