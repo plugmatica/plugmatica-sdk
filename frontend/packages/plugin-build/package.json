@@ -1,0 +1,95 @@
+{
+  "name": "@plugmatica/plugin-build",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "plugmatica": "./dist/cli.js",
+    "plugmatica-plugin-build": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
+    },
+    "./tsconfig.plugin.json": "./tsconfig.plugin.json"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts src/vite.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "test:backend-descriptor": "pnpm run build && vitest run --config vitest.checks.config.ts test/backend-descriptor.check.test.ts",
+    "test:compiler": "vitest run src/compiler",
+    "test:compatibility": "vitest run src/compatibility",
+    "test:targets": "vitest run src/targets",
+    "test:generated-manifest": "vitest run src/generated-manifest.test.ts",
+    "test:boundaries": "vitest run src/boundaries",
+    "benchmark:baseline": "tsx benchmarks/baseline-provider.bench.ts",
+    "test:i18n": "vitest run src/i18n",
+    "test:release": "vitest run src/release",
+    "test:vite": "vitest run src/vite",
+    "test:scaffold": "vitest run src/scaffold.test.ts",
+    "test:contracts": "vitest run src/standard-contracts.test.ts src/generated-manifest.test.ts",
+    "test": "vitest run",
+    "test:cli": "vitest run src/cli",
+    "test:lifecycle": "vitest run src/lifecycle.test.ts",
+    "test:graph": "vitest run src/graph src/inspection",
+    "test:workflow-inspection": "vitest run src/inspection/workflow-nodes.test.ts",
+    "test:backend-manifest": "vitest run src/backend-manifest.test.ts",
+    "check:package": "pnpm run test:scaffold && pnpm run test:release && pnpm run test:backend-descriptor",
+    "test:semantic-contracts": "vitest run src/compiler/semanticContracts.test.ts"
+  },
+  "dependencies": {
+    "@plugmatica/i18n": "^0.1.0",
+    "@formatjs/icu-messageformat-parser": "^2.11.0",
+    "@plugmatica/core-sdk": "^0.1.0",
+    "typescript": "^5.9.3",
+    "@module-federation/vite": "^1.21.0",
+    "@vitejs/plugin-react": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.1",
+    "vite": "^8.0.12",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.18"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.12"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "dev-target",
+    "README.md",
+    "tsconfig.plugin.json",
+    "LICENSE"
+  ],
+  "description": "Build, validation, manifest generation and developer tooling for Plugmatica plugins.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "plugmatica": {
+    "owner": "Plugmatica OSS",
+    "stability": "beta",
+    "staticPolicy": "typecheck plus repository release gates"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plugmatica/plugmatica-sdk.git",
+    "directory": "frontend/packages/plugin-build"
+  },
+  "homepage": "https://plugmatica.com",
+  "bugs": {
+    "url": "https://github.com/plugmatica/plugmatica-sdk/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

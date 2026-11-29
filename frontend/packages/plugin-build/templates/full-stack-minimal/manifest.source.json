@@ -1,0 +1,55 @@
+{
+  "key": "example.full-stack-minimal",
+  "name": "Full-stack package example",
+  "version": "1.0.0",
+  "description": "Small Plugmatica package with frontend and backend facets under one identity.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": ["example.read"],
+  "shell": {
+    "apps": [
+      {
+        "key": "full-stack-example",
+        "label": "Full-stack example",
+        "path": "/full-stack-example",
+        "category": "examples",
+        "pinned": false,
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "navigation": []
+      }
+    ],
+    "navigation": [
+      {
+        "key": "full-stack-example",
+        "label": "Full-stack example",
+        "path": "/full-stack-example",
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "children": []
+      }
+    ],
+    "pages": [
+      {
+        "key": "full-stack-example",
+        "appKey": "full-stack-example",
+        "path": "/full-stack-example",
+        "module": "./Page",
+        "layout": "default"
+      }
+    ]
+  },
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_full_stack_minimal",
+    "exposes": ["./Page"]
+  },
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": []
+  }
+}

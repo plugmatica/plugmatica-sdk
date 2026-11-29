@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "npm": {
+    "public": [
+      {
+        "name": "@plugmatica/core-sdk",
+        "path": "frontend/packages/core-sdk",
+        "stability": "beta",
+        "publishOrder": 10,
+        "apiEntryPoints": {
+          ".": "src/index.ts"
+        }
+      },
+      {
+        "name": "@plugmatica/plugin-sdk",
+        "path": "frontend/packages/plugin-sdk",
+        "stability": "beta",
+        "publishOrder": 50,
+        "apiEntryPoints": {
+          ".": "src/index.ts",
+          "./host": "src/host.ts",
+          "./advanced": "src/advanced.ts",
+          "./extension-index": "src/ExtensionIndex.ts"
+        }
+      },
+      {
+        "name": "@plugmatica/plugin-query",
+        "path": "frontend/packages/plugin-query",
+        "stability": "beta",
+        "publishOrder": 60,
+        "apiEntryPoints": {
+          ".": "src/index.ts"
+        }
+      },
+      {
+        "name": "@plugmatica/blocks",
+        "path": "frontend/packages/blocks",
+        "stability": "beta",
+        "publishOrder": 65,
+        "apiEntryPoints": {
+          ".": "src/index.ts"
+        }
+      },
+      {
+        "name": "@plugmatica/plugin-build",
+        "path": "frontend/packages/plugin-build",
+        "stability": "beta",
+        "publishOrder": 70,
+        "apiEntryPoints": {
+          ".": "src/index.ts",
+          "./vite": "src/vite.ts"
+        }
+      },
+      {
+        "name": "@plugmatica/plugin-testing",
+        "path": "frontend/packages/plugin-testing",
+        "stability": "beta",
+        "publishOrder": 80,
+        "apiEntryPoints": {
+          ".": "src/index.ts"
+        }
+      }
+    ]
+  },
+  "crates": {
+    "public": [
+      {
+        "name": "plugin-protocol",
+        "path": "backend/rust/crates/plugin-protocol",
+        "stability": "beta",
+        "publishOrder": 10,
+        "apiEntryPoint": "src/lib.rs"
+      },
+      {
+        "name": "plugin-sdk-macros",
+        "path": "backend/rust/crates/plugin-sdk-macros",
+        "stability": "beta",
+        "publishOrder": 20,
+        "apiEntryPoint": "src/lib.rs"
+      },
+      {
+        "name": "plugin-sdk",
+        "path": "backend/rust/crates/plugin-sdk",
+        "stability": "beta",
+        "publishOrder": 30,
+        "apiEntryPoint": "src/lib.rs"
+      },
+      {
+        "name": "plugin-sdk-tests",
+        "path": "backend/rust/crates/plugin-sdk-tests",
+        "stability": "beta",
+        "publishOrder": 40,
+        "apiEntryPoint": "src/lib.rs"
+      },
+      {
+        "name": "plugmatica-plugin-describe",
+        "path": "backend/rust/tools/plugin-describe",
+        "stability": "beta",
+        "publishOrder": 50,
+        "apiSurface": "cli-only"
+      }
+    ]
+  },
+  "apiCompatibility": {
+    "canonicalTypeScriptReexports": []
+  }
+}

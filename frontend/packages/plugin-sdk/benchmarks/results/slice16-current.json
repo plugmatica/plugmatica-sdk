@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-08-28T14:17:19.748Z",
+  "node": "v22.16.0",
+  "index": [
+    {
+      "plugins": 10,
+      "contributions": 1000,
+      "indexBuildMs": 12.339,
+      "indexHeapDeltaBytes": 1194376,
+      "lookup100kMs": 57.468,
+      "averageLookupMicros": 0.5747,
+      "pageStartupLookupMs": 0.0024,
+      "pageMatchedContributions": 2,
+      "startupModuleLoads": 0,
+      "matchedAccumulator": 200000,
+      "stats": {
+        "total": 1000,
+        "ui": 1000,
+        "operationHooks": 0,
+        "events": 0,
+        "providers": 0,
+        "uiBuckets": 500,
+        "operationBuckets": 0,
+        "eventBuckets": 0,
+        "providerBuckets": 0
+      }
+    },
+    {
+      "plugins": 100,
+      "contributions": 1000,
+      "indexBuildMs": 4.019,
+      "indexHeapDeltaBytes": -150872,
+      "lookup100kMs": 40.457,
+      "averageLookupMicros": 0.4046,
+      "pageStartupLookupMs": 0.0022,
+      "pageMatchedContributions": 2,
+      "startupModuleLoads": 0,
+      "matchedAccumulator": 200000,
+      "stats": {
+        "total": 1000,
+        "ui": 1000,
+        "operationHooks": 0,
+        "events": 0,
+        "providers": 0,
+        "uiBuckets": 500,
+        "operationBuckets": 0,
+        "eventBuckets": 0,
+        "providerBuckets": 0
+      }
+    },
+    {
+      "plugins": 300,
+      "contributions": 5000,
+      "indexBuildMs": 28.766,
+      "indexHeapDeltaBytes": 3366504,
+      "lookup100kMs": 39.57,
+      "averageLookupMicros": 0.3957,
+      "pageStartupLookupMs": 0.0024,
+      "pageMatchedContributions": 4,
+      "startupModuleLoads": 0,
+      "matchedAccumulator": 333500,
+      "stats": {
+        "total": 5000,
+        "ui": 5000,
+        "operationHooks": 0,
+        "events": 0,
+        "providers": 0,
+        "uiBuckets": 1500,
+        "operationBuckets": 0,
+        "eventBuckets": 0,
+        "providerBuckets": 0
+      }
+    }
+  ],
+  "federation": {
+    "simultaneousRequests": 100,
+    "underlyingLoadsWhileInFlight": 1,
+    "concurrentResolutionMs": 0.258,
+    "cached10kMs": 2.014,
+    "underlyingLoadsTotal": 1,
+    "stats": {
+      "resolvedEntries": 1,
+      "inFlightEntries": 0,
+      "hits": 10000,
+      "inFlightJoins": 99,
+      "misses": 1,
+      "loadsStarted": 1,
+      "loadsCompleted": 1,
+      "loadsFailed": 0
+    }
+  }
+}

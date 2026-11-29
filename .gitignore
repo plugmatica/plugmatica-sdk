@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+.env
+.env.*
+frontend/packages/core-sdk/src/generated/protocol.ts
+
+# Local development and delivery outputs
+coverage/
+/*.zip
+/*.patch
+/delete.txt
+*.log

@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": [
+    "examples/starter-registry.json",
+    "examples/**",
+    "examples/dependency-sources.json",
+    "public package/crate manifests"
+  ],
+  "dependencyVersions": {
+    "npm": {
+      "@plugmatica/blocks": "^0.1.0",
+      "@plugmatica/core-sdk": "^0.1.0",
+      "@plugmatica/data-viz": "^0.1.0",
+      "@plugmatica/graph": "^0.1.0",
+      "@plugmatica/i18n": "^0.1.0",
+      "@plugmatica/plugin-build": "^0.1.0",
+      "@plugmatica/plugin-query": "^0.1.0",
+      "@plugmatica/plugin-sdk": "^0.1.0",
+      "@plugmatica/plugin-testing": "^0.1.0",
+      "@plugmatica/semantic-contracts": "^0.1.0",
+      "@plugmatica/ui-kit": "^0.1.0"
+    },
+    "crates": {
+      "plugin-protocol": "0.1.0",
+      "plugin-sdk": "0.1.0",
+      "plugin-sdk-macros": "0.1.0",
+      "plugin-sdk-tests": "0.1.0",
+      "plugmatica-plugin-describe": "0.1.0"
+    }
+  },
+  "starters": [
+    {
+      "id": "frontend-minimal",
+      "name": "Frontend minimal",
+      "description": "Smallest frontend facet with a page, navigation, UI Kit and plugin-local i18n.",
+      "category": "frontend",
+      "facets": [
+        "frontend"
+      ],
+      "tags": [
+        "frontend",
+        "page",
+        "navigation",
+        "ui-kit",
+        "i18n"
+      ],
+      "templateParameters": [],
+      "files": [
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/entry.ts",
+        "frontend/src/Page.tsx",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "frontend-entity",
+      "name": "Frontend entity",
+      "description": "Cancellation-aware entity listing with Blocks feedback, stable table identities and cursor navigation.",
+      "category": "frontend",
+      "facets": [
+        "frontend"
+      ],
+      "tags": [
+        "frontend",
+        "entities",
+        "resource-lifecycle",
+        "blocks",
+        "cursor-pagination"
+      ],
+      "templateParameters": [],
+      "files": [
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/CustomerListPage.tsx",
+        "frontend/src/model.ts",
+        "frontend/tests/entityLifecycle.test.tsx",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "frontend/vitest.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "frontend-extension",
+      "name": "Frontend extension",
+      "description": "Self-contained UI contribution resolved through a versioned public capability.",
+      "category": "frontend",
+      "facets": [
+        "frontend"
+      ],
+      "tags": [
+        "frontend",
+        "extensions",
+        "capabilities",
+        "composition"
+      ],
+      "templateParameters": [
+        {
+          "name": "targetSurface",
+          "token": "{{targetSurface}}",
+          "required": true,
+          "description": "Public UI surface type, for example tabs or grid."
+        },
+        {
+          "name": "targetKey",
+          "token": "{{targetKey}}",
+          "required": true,
+          "description": "Public semantic surface key, for example customer.detail.related."
+        },
+        {
+          "name": "targetPoint",
+          "token": "{{targetPoint}}",
+          "required": true,
+          "description": "Public extension point on the target surface, for example items."
+        },
+        {
+          "name": "targetContractId",
+          "token": "{{targetContractId}}",
+          "required": true,
+          "description": "Versioned public contract identifier implemented by the provider."
+        },
+        {
+          "name": "targetContractVersion",
+          "token": "{{targetContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible public contract version range."
+        }
+      ],
+      "files": [
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/CustomerNotes.tsx",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "frontend-provider-event",
+      "name": "Frontend provider and event",
+      "description": "Self-contained provider and event-handler contributions resolved through versioned public capabilities.",
+      "category": "frontend",
+      "facets": [
+        "frontend"
+      ],
+      "tags": [
+        "frontend",
+        "providers",
+        "events",
+        "capabilities",
+        "composition"
+      ],
+      "templateParameters": [
+        {
+          "name": "providerKey",
+          "token": "{{providerKey}}",
+          "required": true,
+          "description": "Public provider capability key."
+        },
+        {
+          "name": "providerContractId",
+          "token": "{{providerContractId}}",
+          "required": true,
+          "description": "Versioned public provider contract identifier."
+        },
+        {
+          "name": "providerContractVersion",
+          "token": "{{providerContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible provider contract version range."
+        },
+        {
+          "name": "eventKey",
+          "token": "{{eventKey}}",
+          "required": true,
+          "description": "Public event capability key."
+        },
+        {
+          "name": "eventContractId",
+          "token": "{{eventContractId}}",
+          "required": true,
+          "description": "Versioned public event contract identifier."
+        },
+        {
+          "name": "eventContractVersion",
+          "token": "{{eventContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible event contract version range."
+        }
+      ],
+      "files": [
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/CustomerBadgeProvider.ts",
+        "frontend/src/CustomerSavedHandler.ts",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "backend-minimal",
+      "name": "Backend minimal",
+      "description": "Smallest Rust/WASM backend facet with the Plugmatica plugin entry point.",
+      "category": "backend",
+      "facets": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "rust",
+        "wasm"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "manifest.source.json",
+        "package.json"
+      ]
+    },
+    {
+      "id": "backend-entities",
+      "name": "Backend entities",
+      "description": "Durable typed entities, entity augmentation, access policy and repository queries.",
+      "category": "backend",
+      "facets": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "entities",
+        "storage",
+        "access"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "manifest.source.json",
+        "package.json"
+      ]
+    },
+    {
+      "id": "backend-operations",
+      "name": "Backend operations",
+      "description": "Routes, commands, queries, custom operations and access policies.",
+      "category": "backend",
+      "facets": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "routes",
+        "commands",
+        "queries",
+        "operations",
+        "access"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "manifest.source.json",
+        "package.json"
+      ]
+    },
+    {
+      "id": "backend-capabilities",
+      "name": "Backend capabilities",
+      "description": "Host-mediated settings, secrets, blobs, outbound HTTP/SFTP, events and workflows.",
+      "category": "backend",
+      "facets": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "capabilities",
+        "settings",
+        "secrets",
+        "blobs",
+        "http",
+        "sftp",
+        "events",
+        "workflows"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "manifest.source.json",
+        "package.json"
+      ]
+    },
+    {
+      "id": "backend-composition",
+      "name": "Backend composition",
+      "description": "Events, hooks, providers, jobs and cross-plugin backend composition.",
+      "category": "backend",
+      "facets": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "composition",
+        "events",
+        "hooks",
+        "providers",
+        "jobs"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "manifest.source.json",
+        "package.json"
+      ]
+    },
+    {
+      "id": "full-stack-minimal",
+      "name": "Full-stack minimal",
+      "description": "Frontend and backend facets delivered as one Plugmatica package and version.",
+      "category": "full-stack",
+      "facets": [
+        "frontend",
+        "backend"
+      ],
+      "tags": [
+        "frontend",
+        "backend",
+        "full-stack",
+        "rust",
+        "wasm",
+        "ui-kit"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "backend/tests/basic.rs",
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/entry.ts",
+        "frontend/src/Page.tsx",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "full-stack-workflow-node",
+      "name": "Full-stack Workflow node",
+      "description": "Independent Rust Workflow action with TypeScript-owned catalog, editor and canvas, using public field/mapping controls.",
+      "category": "full-stack",
+      "facets": [
+        "frontend",
+        "backend"
+      ],
+      "tags": [
+        "workflow",
+        "nodes",
+        "frontend",
+        "backend",
+        "rust",
+        "react",
+        "mapping",
+        "i18n"
+      ],
+      "templateParameters": [],
+      "files": [
+        "backend/Cargo.toml",
+        "backend/src/lib.rs",
+        "frontend/i18n/en-GB.json",
+        "frontend/package.json",
+        "frontend/src/editors/FormatLabelEditor.tsx",
+        "frontend/src/entry.ts",
+        "frontend/src/nodes/FormatLabel.tsx",
+        "frontend/src/presentations/FormatLabelPresentation.tsx",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "manifest.source.json",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "README.md"
+      ]
+    },
+    {
+      "id": "localization-fr-fr",
+      "name": "French localization pack",
+      "description": "Resource-only localization package with no executable frontend or backend facet.",
+      "category": "localization",
+      "facets": [
+        "localization"
+      ],
+      "tags": [
+        "localization",
+        "resources",
+        "i18n",
+        "fr-fr"
+      ],
+      "templateParameters": [],
+      "files": [
+        "localization/plugmatica.customer.fr-FR.json",
+        "manifest.source.json",
+        "package.json",
+        "README.md"
+      ]
+    }
+  ]
+}

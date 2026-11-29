@@ -1,0 +1,26 @@
+{
+  "key": "plugmatica.example-composition",
+  "name": "Backend Composition Example",
+  "version": "1.0.0",
+  "description": "Compile-tested events, hooks, providers, jobs, and cross-plugin composition examples.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": [
+      {
+        "key": "plugmatica.customer",
+        "version": "^1.0.0",
+        "required": true
+      }
+    ]
+  },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": [
+      {
+        "type": "use",
+        "capability": "customer.protected"
+      }
+    ]
+  }
+}

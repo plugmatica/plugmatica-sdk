@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "@plugmatica/core-sdk": {
+      "path": "packages/core-sdk",
+      "classification": "public-protocol",
+      "exports": {
+        ".": "public-protocol"
+      }
+    },
+    "@plugmatica/plugin-sdk": {
+      "path": "packages/plugin-sdk",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./advanced": "public-plugin",
+        "./host": "host-internal",
+        "./extension-index": "host-internal"
+      }
+    },
+    "@plugmatica/plugin-build": {
+      "path": "packages/plugin-build",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./vite": "public-plugin",
+        "./tsconfig.plugin.json": "public-plugin"
+      }
+    },
+    "@plugmatica/plugin-testing": {
+      "path": "packages/plugin-testing",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin"
+      }
+    },
+    "@plugmatica/plugin-query": {
+      "path": "packages/plugin-query",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin"
+      }
+    },
+    "@plugmatica/blocks": {
+      "path": "packages/blocks",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin"
+      }
+    },
+    "@plugmatica/semantic-contracts": {
+      "path": "../node_modules/@plugmatica/semantic-contracts",
+      "classification": "public-protocol",
+      "exports": {
+        ".": "public-protocol"
+      }
+    },
+    "@plugmatica/i18n": {
+      "path": "../node_modules/@plugmatica/i18n",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./core": "public-plugin",
+        "./catalogs/*": "public-plugin"
+      }
+    },
+    "@plugmatica/ui-kit": {
+      "path": "../node_modules/@plugmatica/ui-kit",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./components.css": "public-plugin",
+        "./styles.css": "public-plugin",
+        "./tokens.css": "public-plugin",
+        "./tokens/tailwind-theme-bridge.css": "public-plugin",
+        "./tokens/component-tokens.css": "public-plugin",
+        "./host": "host-internal",
+        "./semantic": "host-internal"
+      }
+    },
+    "@plugmatica/data-viz": {
+      "path": "../node_modules/@plugmatica/data-viz",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./styles.css": "public-plugin"
+      }
+    },
+    "@plugmatica/graph": {
+      "path": "../node_modules/@plugmatica/graph",
+      "classification": "public-plugin",
+      "exports": {
+        ".": "public-plugin",
+        "./styles.css": "public-plugin"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "capturedFrom": "pre-slice-16 promise-cache implementation",
+  "simultaneousRequests": 100,
+  "underlyingLoadsWhileInFlight": 1,
+  "concurrentResolutionMs": 0.155,
+  "cached10kMs": 3.346,
+  "underlyingLoadsTotal": 1,
+  "inactiveSurfaceBehavior": {
+    "activeFlagForwardedToExtensionHost": false,
+    "moduleLoadsForRepresentativeMatchedSurface": 4
+  },
+  "failedUiResolutionBehavior": "failed entries were logged then dropped; no per-contribution fallback identity was renderable"
+}

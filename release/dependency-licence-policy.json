@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "allowedLicences": [
+    "0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "ISC", "MIT", "MIT-0", "BlueOak-1.0.0", "Unlicense",
+    "(MIT OR Apache-2.0)", "MIT OR Apache-2.0", "(Apache-2.0 OR MIT)", "Apache-2.0 OR MIT", "(MIT AND BSD-3-Clause)"
+  ],
+  "packageExceptions": {
+    "MPL-2.0": [
+      "lightningcss",
+      "lightningcss-android-arm64",
+      "lightningcss-darwin-arm64", "lightningcss-darwin-x64",
+      "lightningcss-freebsd-x64",
+      "lightningcss-linux-arm-gnueabihf",
+      "lightningcss-linux-arm64-gnu", "lightningcss-linux-arm64-musl",
+      "lightningcss-linux-x64-gnu", "lightningcss-linux-x64-musl",
+      "lightningcss-win32-arm64-msvc", "lightningcss-win32-x64-msvc"
+    ]
+  }
+}

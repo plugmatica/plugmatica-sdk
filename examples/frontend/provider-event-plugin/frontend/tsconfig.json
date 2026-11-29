@@ -1,0 +1,4 @@
+{
+  "extends": "@plugmatica/plugin-build/tsconfig.plugin.json",
+  "include": ["src", "vite.config.ts"]
+}

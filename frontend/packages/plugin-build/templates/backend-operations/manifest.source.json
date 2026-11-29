@@ -1,0 +1,15 @@
+{
+  "key": "plugmatica.example-operations",
+  "name": "Backend Operations Example",
+  "version": "1.0.0",
+  "description": "Compile-tested example for routes, commands, queries, custom operations and access policies.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": []
+  }
+}

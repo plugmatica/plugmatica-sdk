@@ -1,0 +1,15 @@
+{
+  "key": "plugmatica.example-entities",
+  "name": "Backend Entities Example",
+  "version": "1.0.0",
+  "description": "Compile-tested example for durable typed entities, entity augmentation and repository access.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": []
+  }
+}

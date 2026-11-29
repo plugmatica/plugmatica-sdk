@@ -1,0 +1,20 @@
+# SDK-owned Rust workspace. Tool binaries retain their existing standalone locks.
+[workspace]
+resolver = "2"
+members = [
+  "crates/plugin-manifest",
+  "crates/plugin-protocol",
+  "crates/plugin-sdk",
+  "crates/plugin-sdk-macros",
+  "crates/plugin-sdk-tests",
+]
+exclude = ["tools/plugin-contract", "tools/plugin-describe", "tools/plugin-package"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/plugmatica/plugmatica-sdk"
+
+[workspace.dependencies]
+serde = "1"
+serde_json = "1"

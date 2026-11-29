@@ -1,0 +1,109 @@
+{
+  "name": "@plugmatica/plugin-sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./host": {
+      "types": "./dist/host.d.ts",
+      "import": "./dist/host.js",
+      "default": "./dist/host.js"
+    },
+    "./advanced": {
+      "types": "./dist/advanced.d.ts",
+      "import": "./dist/advanced.js",
+      "default": "./dist/advanced.js"
+    },
+    "./extension-index": {
+      "types": "./dist/extension-index.d.ts",
+      "import": "./dist/extension-index.js",
+      "default": "./dist/extension-index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rimraf dist",
+    "test:definitions": "vitest run src/definitions.test.ts",
+    "test:index": "vitest run src/ExtensionIndex.test.ts",
+    "test:cache": "vitest run src/FederatedModuleCache.test.ts src/FederatedPluginLifecycle.test.ts",
+    "benchmark:extensions": "node --import tsx benchmarks/extension-runtime.bench.ts",
+    "benchmark:extensions:check": "node --import tsx benchmarks/extension-runtime.bench.ts --check",
+    "test:runtime-errors": "vitest run src/runtimeErrors.test.ts",
+    "test:routes": "vitest run src/routes.test.tsx",
+    "test": "vitest run && pnpm run benchmark:extensions:check",
+    "test:registration": "vitest run src/ExtensionRegistrationCoordinator.test.ts src/FederatedRemoteRegistry.test.ts",
+    "test:fields": "vitest run test/workflowNodeFields.contract.test.ts",
+    "test:facets": "vitest run src/workflowNodeFacet.test.ts"
+  },
+  "peerDependencies": {
+    "@module-federation/enhanced": "2.8.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@plugmatica/i18n": "^0.1.0",
+    "@plugmatica/ui-kit": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@module-federation/enhanced": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@plugmatica/i18n": "^0.1.0",
+    "@module-federation/enhanced": "2.8.0",
+    "@plugmatica/core-sdk": "^0.1.0",
+    "@plugmatica/ui-kit": "^0.1.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/node": "^22.20.2",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.18",
+    "@testing-library/react": "^16.3.2",
+    "jsdom": "^28.1.0"
+  },
+  "tsupExternalAdd": [
+    "@plugmatica/i18n"
+  ],
+  "description": "Public runtime SDK for independently developed Plugmatica plugins.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@plugmatica/core-sdk": "^0.1.0"
+  },
+  "plugmatica": {
+    "owner": "Plugmatica OSS",
+    "stability": "beta",
+    "staticPolicy": "typecheck plus repository release gates"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plugmatica/plugmatica-sdk.git",
+    "directory": "frontend/packages/plugin-sdk"
+  },
+  "homepage": "https://plugmatica.com",
+  "bugs": {
+    "url": "https://github.com/plugmatica/plugmatica-sdk/issues"
+  }
+}

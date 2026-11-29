@@ -1,0 +1,16 @@
+{
+  "key": "example.customer-notes",
+  "name": "Frontend Extension Example",
+  "version": "1.0.0",
+  "description": "Focused typed UI contribution to a dependency plugin.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_customer_notes",
+    "exposes": ["./CustomerNotes"]
+  }
+}

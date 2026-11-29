@@ -1,0 +1,6 @@
+{
+  "page.title": "Full-stack plugin",
+  "page.body": "This package includes a frontend and a Rust/WASM backend facet.",
+  "page.backend.loading": "Calling the plugin backend...",
+  "page.backend.error": "The plugin backend is unavailable. Check package installation and the runtime logs."
+}

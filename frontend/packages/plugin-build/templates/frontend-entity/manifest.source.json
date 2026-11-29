@@ -1,0 +1,53 @@
+{
+  "key": "example.customer",
+  "name": "Frontend Entity Example",
+  "version": "1.0.0",
+  "description": "Cancellation-aware plugin-owned entity list with Blocks table feedback and cursor navigation.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "shell": {
+    "apps": [
+      {
+        "key": "customer-example",
+        "label": "Customer example",
+        "path": "/customer-example",
+        "category": "examples",
+        "pinned": false,
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "navigation": []
+      }
+    ],
+    "navigation": [
+      {
+        "key": "customer-example",
+        "label": "Customer example",
+        "path": "/customer-example",
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "children": []
+      }
+    ],
+    "pages": [
+      {
+        "key": "customer-example",
+        "appKey": "customer-example",
+        "path": "/customer-example",
+        "module": "./CustomerListPage",
+        "layout": "default"
+      }
+    ]
+  },
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_customer",
+    "exposes": [
+      "./CustomerListPage"
+    ]
+  }
+}

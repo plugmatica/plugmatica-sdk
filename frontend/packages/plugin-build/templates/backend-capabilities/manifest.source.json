@@ -1,0 +1,64 @@
+{
+  "key": "plugmatica.example-capabilities",
+  "name": "Backend Capabilities Example",
+  "version": "1.0.0",
+  "description": "Compile-tested examples for host-mediated backend services.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": [
+      {
+        "type": "object_read",
+        "resource": "runtime",
+        "operations": ["status"]
+      },
+      {
+        "type": "object_write",
+        "resource": "runtime",
+        "operations": ["refresh"]
+      },
+      {
+        "type": "object_write",
+        "resource": "notifications",
+        "operations": ["publish_self"]
+      },
+      {
+        "type": "storage",
+        "scope": "plugin",
+        "operations": ["create", "read", "write", "commit", "delete"]
+      },
+      {
+        "type": "storage",
+        "scope": "temporary",
+        "operations": ["create", "read", "write", "delete"]
+      },
+      {
+        "type": "event_emit",
+        "event": "runtime.example.changed"
+      },
+      {
+        "type": "workflow_execute",
+        "workflow": "documents.reindex"
+      },
+      {
+        "type": "network_http",
+        "hosts": ["api.example.com"],
+        "methods": ["POST"]
+      },
+      {
+        "type": "network_sftp",
+        "profiles": ["customer-production"],
+        "operations": ["list", "download"],
+        "paths": ["/inbox"]
+      },
+      {
+        "type": "use",
+        "capability": "customer.private"
+      }
+    ]
+  }
+}

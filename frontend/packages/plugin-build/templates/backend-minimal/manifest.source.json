@@ -1,0 +1,15 @@
+{
+  "key": "plugmatica.example-notes",
+  "name": "Plugmatica Example Notes",
+  "version": "1.0.0",
+  "description": "Minimal backend-facet-only example used by the backend facet tutorial.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": []
+  }
+}

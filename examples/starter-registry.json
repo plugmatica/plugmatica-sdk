@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "starters": [
+    {
+      "id": "frontend-minimal",
+      "name": "Frontend minimal",
+      "description": "Smallest frontend facet with a page, navigation, UI Kit and plugin-local i18n.",
+      "category": "frontend",
+      "order": 100,
+      "source": "examples/frontend/minimal-plugin",
+      "facets": ["frontend"],
+      "tags": ["frontend", "page", "navigation", "ui-kit", "i18n"],
+      "starter": true
+    },
+    {
+      "id": "frontend-entity",
+      "name": "Frontend entity",
+      "description": "Cancellation-aware entity listing with Blocks feedback, stable table identities and cursor navigation.",
+      "category": "frontend",
+      "order": 200,
+      "source": "examples/frontend/entity-plugin",
+      "facets": ["frontend"],
+      "tags": ["frontend", "entities", "resource-lifecycle", "blocks", "cursor-pagination"],
+      "starter": true
+    },
+    {
+      "id": "frontend-extension",
+      "name": "Frontend extension",
+      "description": "Self-contained UI contribution resolved through a versioned public capability.",
+      "category": "frontend",
+      "order": 300,
+      "source": "examples/frontend/extension-plugin",
+      "facets": ["frontend"],
+      "tags": ["frontend", "extensions", "capabilities", "composition"],
+      "starter": true,
+      "templateParameters": [
+        {
+          "name": "targetSurface",
+          "token": "{{targetSurface}}",
+          "required": true,
+          "description": "Public UI surface type, for example tabs or grid."
+        },
+        {
+          "name": "targetKey",
+          "token": "{{targetKey}}",
+          "required": true,
+          "description": "Public semantic surface key, for example customer.detail.related."
+        },
+        {
+          "name": "targetPoint",
+          "token": "{{targetPoint}}",
+          "required": true,
+          "description": "Public extension point on the target surface, for example items."
+        },
+        {
+          "name": "targetContractId",
+          "token": "{{targetContractId}}",
+          "required": true,
+          "description": "Versioned public contract identifier implemented by the provider."
+        },
+        {
+          "name": "targetContractVersion",
+          "token": "{{targetContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible public contract version range."
+        }
+      ],
+      "portable": {
+        "readme": {
+          "appendParagraphs": [
+            "`plugmatica create` materializes a capability selector from the target surface/key/point and contract you supply. The generated plugin remains self-contained and does not depend on the provider plugin package."
+          ]
+        },
+        "textReplacements": [
+          {
+            "from": "surface: \"tabs\"",
+            "to": "surface: \"{{targetSurface}}\""
+          },
+          {
+            "from": "key: \"customer.detail.related\"",
+            "to": "key: \"{{targetKey}}\""
+          },
+          {
+            "from": "point: \"items\"",
+            "to": "point: \"{{targetPoint}}\""
+          },
+          {
+            "from": "id: \"plugmatica.ui.tabs\"",
+            "to": "id: \"{{targetContractId}}\""
+          },
+          {
+            "from": "version: \"^1.0.0\"",
+            "to": "version: \"{{targetContractVersion}}\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend-provider-event",
+      "name": "Frontend provider and event",
+      "description": "Self-contained provider and event-handler contributions resolved through versioned public capabilities.",
+      "category": "frontend",
+      "order": 400,
+      "source": "examples/frontend/provider-event-plugin",
+      "facets": ["frontend"],
+      "tags": [
+        "frontend",
+        "providers",
+        "events",
+        "capabilities",
+        "composition"
+      ],
+      "starter": true,
+      "templateParameters": [
+        {
+          "name": "providerKey",
+          "token": "{{providerKey}}",
+          "required": true,
+          "description": "Public provider capability key."
+        },
+        {
+          "name": "providerContractId",
+          "token": "{{providerContractId}}",
+          "required": true,
+          "description": "Versioned public provider contract identifier."
+        },
+        {
+          "name": "providerContractVersion",
+          "token": "{{providerContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible provider contract version range."
+        },
+        {
+          "name": "eventKey",
+          "token": "{{eventKey}}",
+          "required": true,
+          "description": "Public event capability key."
+        },
+        {
+          "name": "eventContractId",
+          "token": "{{eventContractId}}",
+          "required": true,
+          "description": "Versioned public event contract identifier."
+        },
+        {
+          "name": "eventContractVersion",
+          "token": "{{eventContractVersion}}",
+          "required": false,
+          "default": "^1.0.0",
+          "description": "Compatible event contract version range."
+        }
+      ],
+      "portable": {
+        "readme": {
+          "appendParagraphs": [
+            "`plugmatica create` materializes provider/event capability selectors from public keys and versioned contracts. No provider plugin package is imported or added as a frontend dependency."
+          ]
+        },
+        "textReplacements": [
+          {
+            "from": "provider: \"customer.badge\"",
+            "to": "provider: \"{{providerKey}}\""
+          },
+          {
+            "from": "id: \"plugmatica.fixture.customer.badge\"",
+            "to": "id: \"{{providerContractId}}\""
+          },
+          {
+            "from": "event: \"customer.saved\"",
+            "to": "event: \"{{eventKey}}\""
+          },
+          {
+            "from": "id: \"plugmatica.fixture.customer.saved\"",
+            "to": "id: \"{{eventContractId}}\""
+          },
+          {
+            "from": "version: \"^1.0.0-provider\"",
+            "to": "version: \"{{providerContractVersion}}\""
+          },
+          {
+            "from": "version: \"^1.0.0-event\"",
+            "to": "version: \"{{eventContractVersion}}\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "backend-minimal",
+      "name": "Backend minimal",
+      "description": "Smallest Rust/WASM backend facet with the Plugmatica plugin entry point.",
+      "category": "backend",
+      "order": 500,
+      "source": "examples/backend/minimal-plugin",
+      "facets": ["backend"],
+      "tags": ["backend", "rust", "wasm"],
+      "starter": true
+    },
+    {
+      "id": "backend-entities",
+      "name": "Backend entities",
+      "description": "Durable typed entities, entity augmentation, access policy and repository queries.",
+      "category": "backend",
+      "order": 600,
+      "source": "examples/backend/entities-plugin",
+      "facets": ["backend"],
+      "tags": ["backend", "entities", "storage", "access"],
+      "starter": true
+    },
+    {
+      "id": "backend-operations",
+      "name": "Backend operations",
+      "description": "Routes, commands, queries, custom operations and access policies.",
+      "category": "backend",
+      "order": 700,
+      "source": "examples/backend/operations-plugin",
+      "facets": ["backend"],
+      "tags": [
+        "backend",
+        "routes",
+        "commands",
+        "queries",
+        "operations",
+        "access"
+      ],
+      "starter": true
+    },
+    {
+      "id": "backend-capabilities",
+      "name": "Backend capabilities",
+      "description": "Host-mediated settings, secrets, blobs, outbound HTTP/SFTP, events and workflows.",
+      "category": "backend",
+      "order": 800,
+      "source": "examples/backend/capabilities-plugin",
+      "facets": ["backend"],
+      "tags": [
+        "backend",
+        "capabilities",
+        "settings",
+        "secrets",
+        "blobs",
+        "http",
+        "sftp",
+        "events",
+        "workflows"
+      ],
+      "starter": true
+    },
+    {
+      "id": "backend-composition",
+      "name": "Backend composition",
+      "description": "Events, hooks, providers, jobs and cross-plugin backend composition.",
+      "category": "backend",
+      "order": 900,
+      "source": "examples/backend/composition-plugin",
+      "facets": ["backend"],
+      "tags": [
+        "backend",
+        "composition",
+        "events",
+        "hooks",
+        "providers",
+        "jobs"
+      ],
+      "starter": true
+    },
+    {
+      "id": "full-stack-minimal",
+      "name": "Full-stack minimal",
+      "description": "Frontend and backend facets delivered as one Plugmatica package and version.",
+      "category": "full-stack",
+      "order": 1000,
+      "source": "examples/full-stack/minimal-plugin",
+      "facets": ["frontend", "backend"],
+      "tags": ["frontend", "backend", "full-stack", "rust", "wasm", "ui-kit"],
+      "starter": true
+    },
+    {
+      "id": "full-stack-workflow-node",
+      "name": "Full-stack Workflow node",
+      "description": "Independent Rust Workflow action with TypeScript-owned catalog, editor and canvas, using public field/mapping controls.",
+      "category": "full-stack",
+      "order": 1050,
+      "source": "examples/full-stack/workflow-node-plugin",
+      "facets": ["frontend", "backend"],
+      "tags": ["workflow", "nodes", "frontend", "backend", "rust", "react", "mapping", "i18n"],
+      "starter": true
+    },
+    {
+      "id": "localization-fr-fr",
+      "name": "French localization pack",
+      "description": "Resource-only localization package with no executable frontend or backend facet.",
+      "category": "localization",
+      "order": 1100,
+      "source": "examples/localization/fr-fr-pack",
+      "facets": ["localization"],
+      "tags": ["localization", "resources", "i18n", "fr-fr"],
+      "starter": true
+    }
+  ]
+}

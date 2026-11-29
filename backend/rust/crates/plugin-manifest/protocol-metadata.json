@@ -1,0 +1,136 @@
+{
+  "manifestVersion": 1,
+  "protocolVersion": "1.0",
+  "descriptorVersion": 1,
+  "invocationAbiVersion": 1,
+  "hostCallAbiVersion": 1,
+  "extensionSurfaces": [
+    "page",
+    "page_header",
+    "grid",
+    "nav_menu",
+    "form",
+    "field",
+    "card",
+    "tabs",
+    "panel",
+    "dialog",
+    "table",
+    "chart",
+    "metric",
+    "action",
+    "settings_section",
+    "wizard",
+    "slot",
+    "slot_frame",
+    "slot_container",
+    "custom"
+  ],
+  "operationExtensionPhases": [
+    "before",
+    "after",
+    "error",
+    "finally"
+  ],
+  "extensionKinds": [
+    "ui",
+    "operation_hook",
+    "event_handler",
+    "provider"
+  ],
+  "backendCapabilityTypes": [
+    "object_read",
+    "object_write",
+    "storage",
+    "event_emit",
+    "workflow_execute",
+    "network_http",
+    "network_sftp",
+    "network_smtp",
+    "use"
+  ],
+  "backendSurfaces": [
+    "entity",
+    "command",
+    "query",
+    "provider",
+    "route",
+    "job",
+    "custom"
+  ],
+  "entityFieldKinds": [
+    "id",
+    "blob_ref",
+    "entity_ref",
+    "string",
+    "integer",
+    "number",
+    "boolean",
+    "date",
+    "date_time",
+    "json"
+  ],
+  "standardEntityOperations": [
+    "create",
+    "update",
+    "delete",
+    "get",
+    "list",
+    "import",
+    "export"
+  ],
+  "supportedPluginHttpMethods": [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "HEAD",
+    "OPTIONS"
+  ],
+  "supportedOutboundHttpMethods": [
+    "GET",
+    "HEAD",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE"
+  ],
+  "supportedSftpOperations": [
+    "list",
+    "stat",
+    "download",
+    "upload",
+    "move",
+    "delete",
+    "create_directory"
+  ],
+  "accessVisibilities": [
+    "public",
+    "protected",
+    "internal"
+  ],
+  "maxBackendDescriptorBytes": 4194304,
+  "entityQueryDefaultLimit": 100,
+  "entityQueryMaxLimit": 500,
+  "outboundHttpMaxUrlBytes": 8192,
+  "outboundHttpMaxHeaderCount": 64,
+  "outboundHttpMaxHeaderBytes": 32768,
+  "outboundHttpMaxRedirects": 10,
+  "outboundHttpMaxTimeoutMs": 300000,
+  "outboundHttpMaxInlineBodyBytes": 1048576,
+  "sftpMaxProfileKeyBytes": 128,
+  "sftpMaxPathBytes": 4096,
+  "maxBlobStreamChunkBytes": 8388608,
+  "maxBlobPendingTtlSeconds": 315360000,
+  "maxBlobTransferGrantTtlSeconds": 86400,
+  "reservedManagedEntityColumns": [
+    "scope_kind",
+    "scope_key",
+    "pid",
+    "revision",
+    "schema_version",
+    "created_by",
+    "updated_by"
+  ]
+}

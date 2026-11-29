@@ -1,0 +1,119 @@
+name: plugmatica-plugin-dev
+
+services:
+  runtime-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: plugmatica
+      POSTGRES_PASSWORD: plugmatica-dev
+      POSTGRES_DB: runtime_api
+    volumes:
+      - runtime_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plugmatica -d runtime_api"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  keycloak-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak-dev
+      POSTGRES_DB: keycloak
+    volumes:
+      - keycloak_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${PLUGMATICA_DEV_MAILPIT_UI_PORT:-8025}:8025"
+
+  keycloak:
+    image: ${PLUGMATICA_DEV_KEYCLOAK_IMAGE:-ghcr.io/plugmatica/keycloak:beta}
+    command:
+      - start-dev
+      - --import-realm
+      - --hostname=http://localhost:${PLUGMATICA_DEV_KEYCLOAK_PORT:-8080}
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak-dev
+      KC_BOOTSTRAP_ADMIN_USERNAME: temp-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: plugmatica-dev-master
+    ports:
+      - "127.0.0.1:${PLUGMATICA_DEV_KEYCLOAK_PORT:-8080}:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+  keycloak-configure:
+    image: ${PLUGMATICA_DEV_KEYCLOAK_IMAGE:-ghcr.io/plugmatica/keycloak:beta}
+    entrypoint: ["/bin/bash", "/opt/plugmatica/configure.sh"]
+    environment:
+      KEYCLOAK_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_REALM: plugmatica
+      PLUGMATICA_IDENTITY_PROFILE: dev
+      KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME: temp-admin
+      KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD: plugmatica-dev-master
+      KEYCLOAK_ADMIN_CLIENT_ID: plugmatica-runtime-admin
+      KEYCLOAK_ADMIN_CLIENT_SECRET: plugmatica-dev-runtime-admin-secret
+      PLUGMATICA_BOOTSTRAP_ADMIN_USERNAME: plugmatica-admin
+      PLUGMATICA_BOOTSTRAP_ADMIN_PASSWORD: plugmatica-dev-admin
+      PLUGMATICA_DEV_SHELL_PORT: ${PLUGMATICA_DEV_SHELL_PORT:-8081}
+    depends_on:
+      keycloak:
+        condition: service_started
+
+  runtime-api:
+    image: ${PLUGMATICA_DEV_RUNTIME_IMAGE:-ghcr.io/plugmatica/runtime-api:beta}
+    environment:
+      LOCO_ENV: development
+      RUNTIME_API_BINDING: 0.0.0.0
+      RUNTIME_API_PORT: "5150"
+      RUNTIME_API_DATABASE_URL: postgres://plugmatica:plugmatica-dev@runtime-db:5432/runtime_api
+      RUNTIME_API_PUBLIC_URL: http://localhost:${PLUGMATICA_DEV_RUNTIME_API_PORT:-5150}
+      RUNTIME_API_CORS_ORIGIN: http://localhost:${PLUGMATICA_DEV_SHELL_PORT:-8081}
+      KEYCLOAK_ISSUER: http://localhost:${PLUGMATICA_DEV_KEYCLOAK_PORT:-8080}/realms/plugmatica
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/plugmatica/protocol/openid-connect/certs
+      KEYCLOAK_AUDIENCE: plugmatica-api
+      KEYCLOAK_EXPECTED_AZP: plugmatica-web
+      KEYCLOAK_ADMIN_CLIENT_ID: plugmatica-runtime-admin
+      KEYCLOAK_ADMIN_CLIENT_SECRET: plugmatica-dev-runtime-admin-secret
+      PLUGMATICA_BOOTSTRAP_ADMIN_SUBJECT: 00000000-0000-4000-8000-000000000001
+      PLUGMATICA_MAILER_HOST: mailpit
+      PLUGMATICA_MAILER_PORT: "1025"
+      PLUGMATICA_PLUGIN_BUNDLE_ROOT: /app/runtime-plugins
+      PLUGMATICA_STORAGE_ROOT: /app/runtime-data
+    volumes:
+      - runtime_data:/app/runtime-data
+      - runtime_plugins:/app/runtime-plugins
+    ports:
+      - "127.0.0.1:${PLUGMATICA_DEV_RUNTIME_API_PORT:-5150}:5150"
+    depends_on:
+      runtime-db:
+        condition: service_healthy
+      keycloak-configure:
+        condition: service_completed_successfully
+
+  runtime-shell:
+    image: ${PLUGMATICA_DEV_SHELL_IMAGE:-ghcr.io/plugmatica/runtime-shell:beta}
+    environment:
+      PLUGMATICA_API_PUBLIC_URL: http://localhost:${PLUGMATICA_DEV_RUNTIME_API_PORT:-5150}
+      KEYCLOAK_PUBLIC_ISSUER: http://localhost:${PLUGMATICA_DEV_KEYCLOAK_PORT:-8080}/realms/plugmatica
+    ports:
+      - "127.0.0.1:${PLUGMATICA_DEV_SHELL_PORT:-8081}:80"
+    depends_on:
+      - runtime-api
+
+volumes:
+  runtime_db:
+  keycloak_db:
+  runtime_data:
+  runtime_plugins:

@@ -1,0 +1,42 @@
+{
+  "name": "plugmatica-sdk-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Plugmatica plugin SDK development workspace",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "@plugmatica/semantic-contracts": "0.1.0",
+    "@plugmatica/i18n": "0.1.0",
+    "@plugmatica/ui-kit": "0.1.0",
+    "@plugmatica/data-viz": "0.1.0",
+    "@plugmatica/graph": "0.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "protocol:generate": "node frontend/scripts/generate-protocol.mjs --core-only",
+    "protocol:check": "node frontend/scripts/generate-protocol.mjs --core-only --check",
+    "examples:starters:check": "node examples/scripts/starter-catalogue.mjs --check",
+    "examples:starters:templates:generate": "node examples/scripts/public-starter-projection.mjs --out frontend/packages/plugin-build/templates",
+    "examples:starters:templates:check": "node examples/scripts/public-starter-projection.mjs --check --out frontend/packages/plugin-build/templates",
+    "verify": "pnpm run build && pnpm run typecheck && pnpm run test",
+    "verify:api": "node scripts/public-api/verify.mjs",
+    "security:check": "node scripts/verify-security.mjs",
+    "test:tooling": "node --test backend/rust/scripts/export-protocol-artifact.test.mjs scripts/registry.test.mjs scripts/public-api/snapshot.test.mjs scripts/verify-security.test.mjs && node --experimental-strip-types --test scripts/package-content.test.mts",
+    "test:descriptor": "pnpm --filter @plugmatica/plugin-build exec vitest run --config vitest.checks.config.ts test/backend-descriptor.check.test.ts",
+    "verify:identity": "node scripts/verify-identity.mjs",
+    "verify:contents": "node --experimental-strip-types scripts/verify-package-contents.mts"
+  }
+}

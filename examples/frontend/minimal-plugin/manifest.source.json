@@ -1,0 +1,51 @@
+{
+  "key": "example.frontend-minimal",
+  "name": "Frontend facet example",
+  "version": "1.0.0",
+  "description": "Small frontend-only Plugmatica package demonstrating a page, navigation, UI-kit and i18n.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "shell": {
+    "apps": [
+      {
+        "key": "frontend-example",
+        "label": "Frontend example",
+        "path": "/frontend-example",
+        "category": "examples",
+        "pinned": false,
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "navigation": []
+      }
+    ],
+    "navigation": [
+      {
+        "key": "frontend-example",
+        "label": "Frontend example",
+        "path": "/frontend-example",
+        "order": 900,
+        "permissions": [],
+        "layout": "default",
+        "children": []
+      }
+    ],
+    "pages": [
+      {
+        "key": "frontend-example",
+        "appKey": "frontend-example",
+        "path": "/frontend-example",
+        "module": "./Page",
+        "layout": "default"
+      }
+    ]
+  },
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_frontend_minimal",
+    "exposes": ["./Page"]
+  }
+}

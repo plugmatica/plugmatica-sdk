@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-08-28T14:18:55.385Z",
+  "noBaseline10kMs": 7.307,
+  "unavailableRegistryMs": 26.179,
+  "resolution": {
+    "baseline": null,
+    "attempts": [
+      {
+        "kind": "registry",
+        "status": "unavailable",
+        "message": "Registry Contract Baseline is unavailable from 'https://registry.invalid/plugins/plugmatica.benchmark/contract'."
+      }
+    ],
+    "mode": "development"
+  },
+  "note": "Contract Baseline providers execute in plugin-build tooling and are not imported by runtime rendering packages."
+}

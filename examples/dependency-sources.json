@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "npm": {
+    "dependencyRangeStrategy": "caret-current-public-version",
+    "public": [
+      {
+        "name": "@plugmatica/core-sdk",
+        "path": "frontend/packages/core-sdk"
+      },
+      {
+        "name": "@plugmatica/plugin-sdk",
+        "path": "frontend/packages/plugin-sdk"
+      },
+      {
+        "name": "@plugmatica/plugin-build",
+        "path": "frontend/packages/plugin-build"
+      },
+      {
+        "name": "@plugmatica/plugin-testing",
+        "path": "frontend/packages/plugin-testing"
+      },
+      {
+        "name": "@plugmatica/plugin-query",
+        "path": "frontend/packages/plugin-query"
+      },
+      {
+        "name": "@plugmatica/blocks",
+        "path": "frontend/packages/blocks"
+      },
+      {
+        "name": "@plugmatica/semantic-contracts",
+        "versionFrom": "package.json#devDependencies"
+      },
+      {
+        "name": "@plugmatica/i18n",
+        "versionFrom": "package.json#devDependencies"
+      },
+      {
+        "name": "@plugmatica/ui-kit",
+        "versionFrom": "package.json#devDependencies"
+      },
+      {
+        "name": "@plugmatica/data-viz",
+        "versionFrom": "package.json#devDependencies"
+      },
+      {
+        "name": "@plugmatica/graph",
+        "versionFrom": "package.json#devDependencies"
+      }
+    ]
+  },
+  "crates": {
+    "dependencyRangeStrategy": "exact-current-public-version-plus-path",
+    "public": [
+      {
+        "name": "plugin-protocol",
+        "path": "backend/rust/crates/plugin-protocol"
+      },
+      {
+        "name": "plugin-sdk-macros",
+        "path": "backend/rust/crates/plugin-sdk-macros"
+      },
+      {
+        "name": "plugin-sdk",
+        "path": "backend/rust/crates/plugin-sdk"
+      },
+      {
+        "name": "plugin-sdk-tests",
+        "path": "backend/rust/crates/plugin-sdk-tests"
+      },
+      {
+        "name": "plugmatica-plugin-describe",
+        "path": "backend/rust/tools/plugin-describe"
+      }
+    ]
+  }
+}

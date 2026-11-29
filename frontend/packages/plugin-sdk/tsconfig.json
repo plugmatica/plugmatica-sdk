@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.browser-library.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/FederatedPluginLifecycle.test.ts",
+    "src/externalNavigation.test.ts",
+    "src/workflowNodeFacet.test.ts"
+  ]
+}

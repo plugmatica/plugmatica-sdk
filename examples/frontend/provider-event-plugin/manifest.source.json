@@ -1,0 +1,16 @@
+{
+  "key": "example.customer-automation",
+  "name": "Frontend Provider/Event Example",
+  "version": "1.0.0",
+  "description": "Focused provider and event-handler contributions using typed dependency targets.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": []
+  },
+  "permissions": [],
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_customer_automation",
+    "exposes": ["./CustomerBadgeProvider", "./CustomerSavedHandler"]
+  }
+}

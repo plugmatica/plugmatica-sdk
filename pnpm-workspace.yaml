@@ -1,0 +1,10 @@
+packages:
+  - "frontend/packages/*"
+
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+
+allowBuilds:
+  "@parcel/watcher": true
+  core-js: true
+  esbuild: true

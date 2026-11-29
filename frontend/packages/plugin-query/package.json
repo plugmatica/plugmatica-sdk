@@ -1,0 +1,72 @@
+{
+  "name": "@plugmatica/plugin-query",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.90.21",
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@plugmatica/plugin-sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "@plugmatica/core-sdk": "^0.1.0",
+    "@plugmatica/i18n": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/ui-kit": "^0.1.0",
+    "@tanstack/react-query": "^5.90.21",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^28.1.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  },
+  "description": "Optional TanStack Query helpers for independently developed Plugmatica plugins.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "plugmatica": {
+    "owner": "Plugmatica OSS",
+    "stability": "beta",
+    "staticPolicy": "typecheck plus repository release gates"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plugmatica/plugmatica-sdk.git",
+    "directory": "frontend/packages/plugin-query"
+  },
+  "homepage": "https://plugmatica.com",
+  "bugs": {
+    "url": "https://github.com/plugmatica/plugmatica-sdk/issues"
+  }
+}

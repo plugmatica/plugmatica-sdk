@@ -1,0 +1,24 @@
+[package]
+name = "plugin-protocol"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Public Plugmatica backend plugin protocol types and contracts."
+repository = "https://github.com/plugmatica/plugmatica-sdk"
+homepage = "https://plugmatica.com"
+readme = "README.md"
+documentation = "https://docs.rs/plugin-protocol"
+rust-version = "1.94"
+keywords = ["plugmatica", "plugin", "protocol", "sdk"]
+
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+percent-encoding = "2"
+semver = "1"
+schemars = { version = "1", optional = true }

@@ -1,0 +1,70 @@
+{
+  "name": "@plugmatica/blocks",
+  "version": "0.1.0",
+  "description": "Props-first UI compositions built on Plugmatica UI-kit, with resource and editor lifecycle helpers.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run && pnpm test:types",
+    "test:contracts": "vitest run contract.test.ts",
+    "test:types": "tsc -p test/tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/ui-kit": "^0.1.0",
+    "react": "^19.0.0",
+    "react-hook-form": "^7.71.1"
+  },
+  "devDependencies": {
+    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/ui-kit": "^0.1.0",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^28.1.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18",
+    "react-hook-form": "^7.71.1"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "plugmatica": {
+    "owner": "Plugmatica OSS",
+    "stability": "beta",
+    "staticPolicy": "typecheck, visual/async contracts, semantic compiler and plugin isolation guard"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plugmatica/plugmatica-sdk.git",
+    "directory": "frontend/packages/blocks"
+  },
+  "homepage": "https://plugmatica.com",
+  "bugs": {
+    "url": "https://github.com/plugmatica/plugmatica-sdk/issues"
+  }
+}

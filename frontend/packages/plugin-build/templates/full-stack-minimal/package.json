@@ -1,0 +1,24 @@
+{
+  "name": "plugmatica-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plugin:package": "plugmatica package",
+    "plugin:install": "plugmatica install",
+    "plugin:dev": "plugmatica dev install",
+    "dev:target": "plugmatica dev up",
+    "frontend:typecheck": "pnpm --dir frontend run typecheck",
+    "frontend:build": "pnpm --dir frontend run build",
+    "backend:test": "cargo test --manifest-path backend/Cargo.toml",
+    "backend:build": "plugmatica backend build",
+    "check": "pnpm --dir frontend run typecheck && cargo test --manifest-path backend/Cargo.toml",
+    "build": "plugmatica backend build && pnpm --dir frontend run build"
+  },
+  "devDependencies": {
+    "@plugmatica/plugin-build": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

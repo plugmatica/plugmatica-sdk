@@ -1,0 +1,68 @@
+{
+  "name": "@plugmatica/core-sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "author": "",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "generate:protocol": "node ../../scripts/generate-protocol.mjs --core-only",
+    "check:protocol": "node ../../scripts/generate-protocol.mjs --core-only --check",
+    "build": "pnpm run generate:protocol && tsup",
+    "typecheck": "pnpm run generate:protocol && tsc --noEmit",
+    "dev": "pnpm run generate:protocol && tsup --watch",
+    "clean": "rimraf dist src/generated",
+    "test": "pnpm run generate:protocol && vitest run"
+  },
+  "keywords": [
+    "plugmatica",
+    "sdk",
+    "core"
+  ],
+  "devDependencies": {
+    "rimraf": "^6.0.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.18"
+  },
+  "description": "Public Plugmatica platform protocol and contract types.",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "plugmatica": {
+    "owner": "Plugmatica OSS",
+    "stability": "beta",
+    "staticPolicy": "typecheck plus repository release gates"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plugmatica/plugmatica-sdk.git",
+    "directory": "frontend/packages/core-sdk"
+  },
+  "homepage": "https://plugmatica.com",
+  "bugs": {
+    "url": "https://github.com/plugmatica/plugmatica-sdk/issues"
+  },
+  "dependencies": {
+    "@plugmatica/semantic-contracts": "^0.1.0"
+  }
+}

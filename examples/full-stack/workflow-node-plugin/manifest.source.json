@@ -1,0 +1,18 @@
+{
+  "key": "example.workflow-node",
+  "name": "Workflow Node Authoring Example",
+  "version": "0.1.0",
+  "description": "Independent full-stack example: Rust Workflow action with TypeScript-owned editor, catalog and canvas presentation.",
+  "author": "Plugmatica",
+  "dependencies": { "plugins": [] },
+  "permissions": [],
+  "backend": {
+    "entryPoint": "backend/plugin.wasm",
+    "capabilities": []
+  },
+  "frontend": {
+    "entryPoint": "frontend/remoteEntry.js",
+    "moduleName": "example_workflow_node",
+    "exposes": ["./nodes/FormatLabel"]
+  }
+}

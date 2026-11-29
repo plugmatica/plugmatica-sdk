@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.browser-library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@plugmatica/blocks": [
+        "./src/index.ts"
+      ],
+      "@plugmatica/blocks/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/components/connectionCatalogueModel.test.ts"
+  ]
+}

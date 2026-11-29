@@ -1,0 +1,36 @@
+{
+  "key": "example.locale.fr-fr",
+  "name": "French localization example",
+  "version": "1.0.0",
+  "description": "Non-executable package that supplies French resources for another plugin catalog.",
+  "author": "Plugmatica",
+  "dependencies": {
+    "plugins": [
+      {
+        "key": "plugmatica.customer",
+        "version": "^1.0.0",
+        "required": true
+      }
+    ]
+  },
+  "shell": {
+    "apps": [],
+    "navigation": [],
+    "pages": []
+  },
+  "permissions": [],
+  "localization": {
+    "resources": [
+      {
+        "namespace": "plugmatica.customer",
+        "locale": "fr-FR",
+        "path": "localization/plugmatica.customer.fr-FR.json",
+        "target": {
+          "kind": "plugin",
+          "key": "plugmatica.customer",
+          "version": "^1.0.0"
+        }
+      }
+    ]
+  }
+}

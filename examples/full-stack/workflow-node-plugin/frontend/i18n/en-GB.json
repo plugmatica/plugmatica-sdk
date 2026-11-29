@@ -1,0 +1,10 @@
+{
+  "workflow.formatLabel.title": "Format label",
+  "workflow.formatLabel.description": "Combine a prefix with a name from an earlier Workflow node.",
+  "workflow.formatLabel.category": "Examples",
+  "workflow.formatLabel.help": "Choose a prefix, then enter a name or map it from an earlier Workflow step.",
+  "workflow.formatLabel.prefix": "Prefix",
+  "workflow.formatLabel.name": "Name",
+  "workflow.formatLabel.nameHelp": "Use the value selector to map a text output from an earlier node.",
+  "workflow.formatLabel.chip": "Format"
+}
