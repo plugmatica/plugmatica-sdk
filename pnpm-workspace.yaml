@@ -8,3 +8,8 @@ allowBuilds:
   "@parcel/watcher": true
   core-js: true
   esbuild: true
+
+# Temporary security override for the upstream declaration tool's exact pin.
+# Remove when upstream resolves a patched Undici release itself.
+overrides:
+  "@module-federation/dts-plugin@2.9.4>undici": "7.30.2"

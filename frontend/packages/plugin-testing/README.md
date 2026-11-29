@@ -9,20 +9,23 @@ Use this package in plugin test suites that need realistic runtime context, exte
 ## Installation
 
 ```bash
-pnpm add -D @plugmatica/plugin-testing@beta @testing-library/react@^16 @tanstack/react-query@^5.90.21 @module-federation/enhanced@2.8.0
+pnpm add -D @plugmatica/plugin-testing@beta @testing-library/react@^16 @tanstack/react-query@^5.90.21 @module-federation/enhanced@2.9.4
 ```
 
 ## Requirements
 
 Peer requirements:
 
-- `@module-federation/enhanced 2.8.0`
+- `@module-federation/enhanced 2.9.4`
 - `@testing-library/react ^16.0.0`
 - `@tanstack/react-query ^5.90.21`
 - `react ^19.0.0`
 - `react-dom ^19.0.0`
 
-Node.js 22 or newer is required by the package manifest.
+Node.js 22 or newer is required by the package manifest. Check the consuming
+project lockfile for patched Module Federation declaration-tooling dependencies
+(`adm-zip` >= 0.6.1 and `undici` >= 7.30.2 within 7.x). Repository-local pnpm
+overrides are not inherited by consumers.
 
 ## Quick start
 

@@ -54,7 +54,7 @@ this repository, not requirements imposed on every plugin author.
 
 ## TypeScript development
 
-Use Node 22.13+ (22.x) or 24+, and pnpm 10.33.0 on Linux, macOS or Windows.
+Use Node 22.18+ (22.x) or 24+, and pnpm 10.33.0 on Linux, macOS or Windows.
 Cross-repository UI libraries are ordinary npm dependencies; no other checkout is required.
 Install the committed lock and run the native package commands from the repository root:
 
@@ -76,9 +76,11 @@ or Bash are needed for normal frontend development.
 
 ## Rust development
 
-Install Rust using rustup. `rust-toolchain.toml` pins Rust 1.94.1 and the two WASM
-targets. The crate workspace and the three tool workspaces have their own Cargo
-locks. From the repository root:
+Install Rust using rustup. `rust-toolchain.toml` pins Rust 1.100.1 and the two WASM
+targets. The native descriptor tool uses Wasmtime 51 and targets Rust 1.100
+or newer; the guest library crates retain their own Rust requirements. The crate
+workspace and the three tool workspaces have their own Cargo locks. From the
+repository root:
 
 ```sh
 cd backend/rust

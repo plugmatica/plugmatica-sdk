@@ -25,7 +25,7 @@ jobs:
           node-version: "22.23.2"
           package-manager-cache: false
       - name: Install pinned Rust toolchain
-        run: rustup toolchain install 1.94.1 --profile minimal --component rustfmt
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt
       - name: Native crate workspace tests
         run: cargo test --locked --workspace --manifest-path backend/rust/Cargo.toml
       - name: Native contract validator build
@@ -37,7 +37,7 @@ jobs:
       - name: Guest WASM, WASI and protocol/API contracts
         if: runner.os == 'Linux'
         run: |
-          rustup target add --toolchain 1.94.1 wasm32-unknown-unknown wasm32-wasip1
+          rustup target add --toolchain 1.100.1 wasm32-unknown-unknown wasm32-wasip1
           cargo metadata --locked --format-version 1 --manifest-path backend/rust/Cargo.toml > /dev/null
           cargo build --locked --manifest-path backend/rust/Cargo.toml -p plugin-sdk --target wasm32-unknown-unknown
           cargo build --locked --release --target wasm32-wasip1 --manifest-path backend/rust/tools/plugin-contract/Cargo.toml

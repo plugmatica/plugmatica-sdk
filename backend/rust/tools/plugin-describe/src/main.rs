@@ -296,7 +296,7 @@ fn write_json_atomically(path: &Path, descriptor: &PluginBackendDescriptor) -> R
 
 /// Convert a Wasmtime result into this tool's `anyhow::Result`.
 ///
-/// Wasmtime 46 uses its own universal `wasmtime::Error` type and its own
+/// Wasmtime uses its own universal `wasmtime::Error` type and its own
 /// `Context` extension trait. Keeping the conversion explicit here avoids
 /// mixing `anyhow::Context` and `wasmtime::error::Context` throughout the
 /// descriptor tool.
@@ -309,7 +309,91 @@ fn wasmtime_result<T>(
 
 #[cfg(test)]
 mod tests {
-    use plugin_protocol::{managed_storage_identifier, reserved_managed_column_for_field};
+    use super::{inspect, validate_descriptor};
+    use plugin_protocol::{
+        managed_storage_identifier, reserved_managed_column_for_field,
+        PLUGIN_DESCRIPTOR_VERSION, PLUGIN_HOST_CALL_ABI_VERSION,
+        PLUGIN_INVOCATION_ABI_VERSION, PLUGIN_PROTOCOL_VERSION,
+    };
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicU64, Ordering},
+    };
+
+    // Exercise the actual native Wasmtime engine, not just descriptor validation.
+    struct WasmFixture(PathBuf);
+
+    impl WasmFixture {
+        fn new(wat: &str) -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            let dir = loop {
+                let id = NEXT.fetch_add(1, Ordering::Relaxed);
+                let candidate = std::env::temp_dir().join(format!(
+                    "plugmatica-descriptor-test-{}-{id}", std::process::id()
+                ));
+                match fs::create_dir(&candidate) {
+                    Ok(()) => break candidate,
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                    Err(error) => panic!("create descriptor fixture: {error}"),
+                }
+            };
+            let fixture = Self(dir);
+            fs::write(fixture.0.join("guest.wat"), wat).expect("write descriptor fixture");
+            fixture
+        }
+
+        fn path(&self) -> PathBuf {
+            self.0.join("guest.wat")
+        }
+    }
+
+    impl Drop for WasmFixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn inspects_a_static_guest_descriptor_with_unavailable_host_imports() {
+        let descriptor = serde_json::json!({
+            "descriptorVersion": PLUGIN_DESCRIPTOR_VERSION,
+            "invocationAbiVersion": PLUGIN_INVOCATION_ABI_VERSION,
+            "hostCallAbiVersion": PLUGIN_HOST_CALL_ABI_VERSION,
+            "protocolVersion": PLUGIN_PROTOCOL_VERSION,
+            "entities": [], "entityAugmentations": [], "routes": [],
+            "commands": [], "queries": [], "providerPoints": [],
+            "providerContributions": [], "events": [], "subscriptions": [],
+            "operationHooks": [], "jobs": [], "customOperations": [],
+            "connectionTypes": [], "configurationVariables": [],
+            "workflowNodes": [], "validationErrors": []
+        });
+        let bytes = serde_json::to_vec(&descriptor).unwrap();
+        let data: String = bytes.iter().map(|byte| format!("\\{byte:02x}")).collect();
+        let packed = (1_u64 << 32) | bytes.len() as u64;
+        let fixture = WasmFixture::new(&format!(r#"(module
+            (import "host" "unavailable" (func $host))
+            (memory (export "memory") 1)
+            (data (i32.const 1) "{data}")
+            (func (export "plugin_describe") (result i64) i64.const {packed})
+            (func (export "plugin_dealloc") (param i32 i32)))"#));
+        let actual = inspect(&fixture.path()).expect("inspect static guest");
+        validate_descriptor(&actual).expect("current descriptor contract");
+        assert_eq!(serde_json::to_value(actual).unwrap(), descriptor);
+    }
+
+    #[test]
+    fn rejects_descriptor_guest_that_calls_unavailable_host_service() {
+        let fixture = WasmFixture::new(r#"(module
+            (import "host" "unavailable" (func $host))
+            (memory (export "memory") 1)
+            (func (export "plugin_describe") (result i64)
+                call $host
+                i64.const 0)
+            (func (export "plugin_dealloc") (param i32 i32)))"#);
+        let error = inspect(&fixture.path()).expect_err("host service must trap");
+        assert!(error.to_string().contains("plugin_describe trapped"), "{error:#}");
+    }
 
     #[test]
     fn normalizes_managed_storage_field_names() {
