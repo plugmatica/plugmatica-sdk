@@ -64,9 +64,9 @@ host's existing React, UI-kit, plugin SDK and React Hook Form peers.
 
 The dedicated public docs section is `/blocks/intro`, with runnable previews, exact
 demo source, integration recipes, API-at-a-glance tables, compiler/builder rules,
-accessibility behavior and a registry-driven interactive gallery. Sources are under
-`docs/docs/blocks`; focused public demos are grouped under `src/demo/*`. The same
-demo registry powers individual guides and the gallery so examples cannot drift.
+accessibility behavior and a registry-driven interactive gallery. The site is
+maintained separately from this SDK repository; focused demo source remains
+under `src/demo/*` in the Blocks package.
 Public documentation and live examples: https://plugmatica.com/plugmatica/blocks/intro
 
 For an isolated package consumer, install the compatible beta releases of
@@ -122,19 +122,18 @@ compatibility alias.
 
 ## Verification
 
-From the repository root, run the package typecheck, test suite, build, and
-public documentation build after a frozen dependency install:
+From the SDK repository root, run the package typecheck, test suite and build
+after a frozen dependency install:
 
 ```bash
 pnpm --filter @plugmatica/blocks run typecheck
 pnpm --filter @plugmatica/blocks run test
 pnpm --filter @plugmatica/blocks run build
-pnpm --dir docs run build
 ```
 
 These source/package checks do not replace host-integrated plugin acceptance or
-public API release approval. The current release policy and CI results, rather
-than retired implementation ledgers, determine publication readiness.
+public API release approval. The documentation build belongs to the separate
+documentation repository.
 
 ## Dependent Connection configuration presets
 
@@ -150,3 +149,7 @@ Connection types may optionally annotate an `enum` property inside `configSchema
 ```
 
 Presets change only explicitly declared non-constant, non-hidden sibling *config* fields, never write-only credential fields. Use `x-plugmatica-ui: "readonly"` on fully derived fields. The provider and host must **still validate** the resulting Connection before any network egress; presets are only an authoring aid and introduce no plugin-to-plugin dependencies.
+
+## License
+
+MIT.

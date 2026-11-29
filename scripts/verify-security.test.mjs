@@ -26,6 +26,14 @@ test('real licence policy permits only named Lightning CSS packages under MPL-2.
  assert.throws(()=>validateLicences({MIT:[{name:'example'}]},{...actual,packageExceptions:{'MPL-2.0':'lightningcss'}}),/Invalid licence exception/);
 });
 
+test('mixed licence distribution is permitted only for Plugin Build',()=>{
+ const actual=JSON.parse(fs.readFileSync(new URL('../release/dependency-licence-policy.json',import.meta.url),'utf8'));
+ for(const licence of ['MIT AND Apache-2.0','(MIT AND Apache-2.0)']){
+  validateLicences({[licence]:[{name:'@plugmatica/plugin-build'}]},actual);
+  assert.throws(()=>validateLicences({[licence]:[{name:'unreviewed'}]},actual),/Unapproved licence/);
+ }
+});
+
 // Exercise the real CLI with a deterministic pnpm stub. All fixture files are
 // removed even when the tested command fails; no real registry access occurs.
 test('security CLI is console-only and fails closed on scanner and licence errors',{skip:process.platform==='win32'},()=>{

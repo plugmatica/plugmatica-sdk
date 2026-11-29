@@ -20,8 +20,8 @@ The example implements **Format label**:
 The package deliberately has **no Connection**. Formatting text doesn't require
 external credentials, so requiring a Connection just to demonstrate the picker
 would be misleading. For the actual backend-owned managed Connection binding and
-host-owned picker, see the seven standalone actions in `plugins/plugmatica-sftp`.
-No new Connection/secret storage is created by this example.
+host-owned picker, see the SDK's backend capability examples and the public
+Workflow guide. No new Connection/secret storage is created by this example.
 
 ## Create an independent plugin with the public CLI
 
@@ -29,8 +29,15 @@ The **registered** `full-stack-workflow-node` starter is projected from this
 example into the published `@plugmatica/plugin-build` CLI. You do **not** need
 to copy files from a Plugmatica source checkout.
 
+Install the Rust WASM target and the descriptor tool before building:
+
 ```sh
-pnpm dlx @plugmatica/plugin-build@beta create ./workflow-demo \
+rustup target add wasm32-unknown-unknown
+cargo install --locked --version 0.1.0 plugmatica-describe
+```
+
+```sh
+pnpm --package=@plugmatica/plugin-build@beta dlx plugmatica create ./workflow-demo \
   --template full-stack-workflow-node \
   --plugin-key acme.workflow-label \
   --name "Workflow Label"
@@ -40,11 +47,12 @@ pnpm check
 pnpm build
 pnpm plugin:package
 pnpm workflow:inspect
-plugmatica dev up
-pnpm plugin:dev
 ```
 
-The `pnpm dlx ...@beta` example assumes the public CLI release already includes
+Once the separate development images are available, use `pnpm dev:target`
+and `pnpm plugin:dev` to run the installed-host example.
+
+The public CLI bootstrap example assumes the public CLI release already includes
 this starter. When testing an **unpublished source delta**, use the locally
 built Plugmatica CLI instead; an older published Beta may not list the template.
 
@@ -64,7 +72,7 @@ independent runtime check, save the scoped response from
 and compare it with:
 
 ```sh
-plugmatica workflow inspect --package dist/plugin --require-ui \
+pnpm exec plugmatica workflow inspect --package dist/plugin --require-ui \
   --registry-json ./effective-nodes.json --json-out ./workflow-inspection.json
 ```
 
@@ -74,7 +82,7 @@ fields, value selector, canvas chip and generic fallback independently.
 
 Native prerequisites: Rust, `wasm32-unknown-unknown`, and the public
 `plugmatica-plugin-describe` binary. See the public
-[plugin lifecycle guide](../../../docs/docs/plugin-development/lifecycle.md).
+[plugin development guide](https://plugmatica.com/plugmatica/plugin-development/).
 
 Once installed and reconciled, verify the *effective* Workflow node registry
 contains `acme.workflow-label:action:format-label` (or your chosen key). Add

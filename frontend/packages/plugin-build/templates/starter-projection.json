@@ -52,6 +52,7 @@
         "frontend/src/Page.tsx",
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -83,6 +84,7 @@
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
         "frontend/vitest.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -142,6 +144,7 @@
         "frontend/src/CustomerNotes.tsx",
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -210,6 +213,7 @@
         "frontend/src/CustomerSavedHandler.ts",
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -234,6 +238,7 @@
         "backend/Cargo.toml",
         "backend/src/lib.rs",
         "backend/tests/basic.rs",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json"
       ]
@@ -257,6 +262,7 @@
         "backend/Cargo.toml",
         "backend/src/lib.rs",
         "backend/tests/basic.rs",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json"
       ]
@@ -282,6 +288,7 @@
         "backend/Cargo.toml",
         "backend/src/lib.rs",
         "backend/tests/basic.rs",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json"
       ]
@@ -310,6 +317,7 @@
         "backend/Cargo.toml",
         "backend/src/lib.rs",
         "backend/tests/basic.rs",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json"
       ]
@@ -335,6 +343,7 @@
         "backend/Cargo.toml",
         "backend/src/lib.rs",
         "backend/tests/basic.rs",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json"
       ]
@@ -367,6 +376,7 @@
         "frontend/src/Page.tsx",
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -404,6 +414,7 @@
         "frontend/src/presentations/FormatLabelPresentation.tsx",
         "frontend/tsconfig.json",
         "frontend/vite.config.ts",
+        "LICENSE.txt",
         "manifest.source.json",
         "package.json",
         "pnpm-workspace.yaml",
@@ -426,6 +437,7 @@
       ],
       "templateParameters": [],
       "files": [
+        "LICENSE.txt",
         "localization/plugmatica.customer.fr-FR.json",
         "manifest.source.json",
         "package.json",

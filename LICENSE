@@ -1,0 +1,24 @@
+Plugmatica SDK licensing
+
+This repository uses package-specific licences. Unless a file or component
+states otherwise:
+
+- Rust SDK crates and tools under backend/rust/ are licensed under Apache-2.0
+  (LICENSE-APACHE).
+- Frontend libraries, TypeScript tooling, shared build/release tooling and
+  documentation are licensed under MIT (LICENSE-MIT).
+- Plugmatica-authored starter examples and generated templates use Apache-2.0
+  for their backend/ facets and MIT for the remaining files.
+
+Published package and crate manifests describe their distributions. The
+@plugmatica/plugin-build npm distribution includes Apache-2.0 backend starter
+source in addition to its MIT tooling, so it declares MIT AND Apache-2.0.
+This is not a dual-licensing choice for the same source files.
+
+The full licence texts are provided in LICENSE-MIT and LICENSE-APACHE.
+Generated projects carry the applicable starter licence texts. Authors retain
+rights to their own contributions and may choose terms for their own original
+code; applicable notices and licence obligations for reused code must be kept.
+
+Third-party dependencies retain their own licences and attribution notices.
+This notice does not change or supersede those terms.

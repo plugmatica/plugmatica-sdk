@@ -16,7 +16,7 @@ pnpm add -D @plugmatica/plugin-build@beta vite@^8.0.12
 
 Runtime/tooling requirements:
 
-- Node.js 22 or newer.
+- Node.js 22.18+ (22.x) or 24+ for the supported toolchain.
 - peer `vite ^8.0.12`.
 - a Plugmatica plugin root containing `manifest.source.json`.
 - Module Federation Vite integration is provided by `@module-federation/vite ^1.25.1`.
@@ -25,9 +25,9 @@ For independently installed plugin projects, keep the Module Federation declarat
 tooling on patched dependencies: `adm-zip` 0.6.1 or later and `undici` 7.30.2 or
 later within the 7.x series. Check the actual consumer lockfile with your package
 manager. SDK source-workspace overrides do not carry over to installed packages.
-Module Federation declaration tooling 2.9.4 pins Undici 7.30.1. Until upstream
-updates its pin, pnpm consumers can place this narrowly scoped override in their
-own root `pnpm-workspace.yaml`:
+If the resolved Module Federation declaration tooling still pins Undici 7.30.1,
+pnpm consumers can place this narrowly scoped override in their own root
+`pnpm-workspace.yaml`:
 
 ```yaml
 overrides:
@@ -84,6 +84,15 @@ the root re-export would require a separately reviewed API migration.
 
 ## Create a plugin
 
+After installing Plugin Build in a project, run the local CLI with
+`pnpm exec plugmatica`. The following `plugmatica` commands assume the CLI is
+on your PATH (or use the `pnpm exec` prefix). To bootstrap a new project without
+a global installation, use:
+
+```bash
+pnpm --package=@plugmatica/plugin-build@beta dlx plugmatica create ./my-plugin --template frontend-minimal
+```
+
 List the verified starters packaged with the CLI:
 
 ```bash
@@ -133,19 +142,21 @@ Backend/full-stack starters require the public descriptor executable once:
 
 ```bash
 rustup target add wasm32-unknown-unknown
-cargo install --locked plugmatica-describe
+cargo install --locked --version 0.1.0 plugmatica-describe
 ```
 
 `plugmatica backend build` compiles the guest and generates `backend/descriptor.json`; `plugmatica package` assembles `dist/plugin`.
 
-For normal local development, start the source-less container target packaged with this CLI and hot-install the package:
+For local development, once the compatible Runtime API, Runtime Shell and
+Keycloak images are published and accessible, use Docker with Compose to start
+the packaged development target and hot-install the package:
 
 ```bash
 plugmatica dev up
 pnpm plugin:dev
 ```
 
-The target runs the published Runtime API, Runtime Shell and branded Keycloak images on loopback only. `plugmatica dev install` validates the package, copies it into the Runtime API container and calls the authenticated reconciliation endpoint, so a same-version development build can be refreshed without cloning Plugmatica.
+The target uses loopback-only published ports. The images are released separately from the SDK. `plugmatica dev install` validates the package, copies it into the Runtime API container and calls the authenticated reconciliation endpoint, so a same-version development build can be refreshed without cloning Plugmatica.
 
 ```bash
 plugmatica dev status
@@ -188,10 +199,6 @@ Plugin development guide: https://plugmatica.com/plugmatica/plugin-development/i
 
 Frontend/compiler guidance: https://plugmatica.com/plugmatica/plugin-development/frontend/
 
-## License
-
-MIT.
-
 ### Full-stack Workflow node starter and packaged-contract inspection
 
 `plugmatica create ./workflow-demo --template full-stack-workflow-node --plugin-key acme.workflow-label` creates an independently packaged, portable Rust + React Workflow action loaded by the Plugmatica host. `defineWorkflowNode()` owns the catalog, editor and canvas presentation; the host controls Connections, mappings and persistence.
@@ -205,4 +212,11 @@ Run `pnpm run check:package` in this package after building its dependencies. Th
 
 ## Compiler semantic regression
 
-`pnpm test:semantic-contracts` runs thirteen native compiler/semantic cases; `test:compiler` also includes the other compiler cases. See [the case guide](scripts/release/README.md).
+`pnpm test:semantic-contracts` runs thirteen native compiler/semantic cases; `test:compiler` also includes the other compiler cases. See the [case guide in the SDK source repository](https://github.com/plugmatica/plugmatica-sdk/blob/main/frontend/packages/plugin-build/scripts/release/README.md).
+
+## License
+
+The TypeScript tooling is MIT. The npm distribution also contains
+Apache-2.0 backend starter source and declares `MIT AND Apache-2.0`.
+Both licence texts are included; scaffolded projects retain the applicable
+starter notices without prescribing a licence for the author's new code.

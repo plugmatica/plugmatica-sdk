@@ -5,6 +5,8 @@
     "(MIT OR Apache-2.0)", "MIT OR Apache-2.0", "(Apache-2.0 OR MIT)", "Apache-2.0 OR MIT", "(MIT AND BSD-3-Clause)"
   ],
   "packageExceptions": {
+    "MIT AND Apache-2.0": ["@plugmatica/plugin-build"],
+    "(MIT AND Apache-2.0)": ["@plugmatica/plugin-build"],
     "MPL-2.0": [
       "lightningcss",
       "lightningcss-android-arm64",

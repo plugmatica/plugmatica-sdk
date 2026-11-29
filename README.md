@@ -10,10 +10,11 @@ or a running Plugmatica installation for ordinary builds and unit tests.
 
 ## Release status
 
-The SDK targets its initial `0.1.0` beta release. TypeScript packages will use
-npm's `beta` distribution tag; Rust crates use their declared crate versions.
-SDK installation examples in the package guides apply once those versions have
-been published. The UI dependencies already resolve from npm. See [RELEASING.md](RELEASING.md)
+The initial SDK release is version `0.1.0`. TypeScript packages use npm's
+`beta` distribution tag; Rust crates use their declared crate versions.
+Installation examples target the public registry releases. Before a version is
+published, use the source development instructions instead. The UI dependencies
+resolve independently from npm. See [RELEASING.md](RELEASING.md)
 for the SDK release contract.
 
 ## TypeScript packages
@@ -119,5 +120,8 @@ and the package and crate guides above. See [CONTRIBUTING.md](CONTRIBUTING.md) f
 contributing, [SECURITY.md](SECURITY.md) for private vulnerability reporting and
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for participation guidelines.
 
-The TypeScript packages use [MIT](LICENSE-MIT); Rust crates use their declared
-[Apache-2.0](LICENSE-APACHE) licenses.
+The TypeScript tooling and libraries use [MIT](LICENSE-MIT), and the Rust
+crates use [Apache-2.0](LICENSE-APACHE). Plugin Build also distributes
+Apache-2.0 backend starter source; its npm distribution therefore declares
+`MIT AND Apache-2.0`. See [LICENSE](LICENSE) for the scope of each licence,
+including examples, templates and documentation.

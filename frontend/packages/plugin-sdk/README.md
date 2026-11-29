@@ -126,13 +126,12 @@ SDK definitions and stability: https://plugmatica.com/plugmatica/sdk/intro
 
 A page rendered through an enabled guest surface remains an ordinary plugin page, but the runtime session actor is `guest` and the host supplies a narrow guest lifecycle capability. Plugins should not bypass that capability by calling public-session endpoints directly.
 
-## License
-
-MIT.
-
-
-### Workflow data-source status (DX9)
+### Workflow data-source status
 
 `createWorkflowNodeFields(...)` exposes an advisory `WorkflowNodeFieldState.referenceStatus` for direct mapped sources: `available`, `conditional`, `optional`, or `unverified` (undefined for fixed/unset/other formulas). A direct reference no longer in the host-approved source catalogue does not count as `configured`, but is **never** deleted by read operations. Plugin code should treat status as authoring guidance, not as an access-control or publish decision; backend contracts and runtime permissions remain authoritative.
 
-For canvas-only composition, `workflowUpstreamNodeIds(graph, targetNodeId)` derives connected predecessors. Pass this result as the optional third argument to `projectWorkflowNodePresentationFields(node, descriptor, predecessors)` to mark disconnected `$.nodes.<node>.output...` references as not configured. The returned field projection is deliberately limited to path, required/mode/configured values and **never** forwards predecessors, expressions, Connection identifiers or BlobRef tokens. `@plugmatica/blocks` `WorkflowField` displays a host-translated warning for an unverified direct reference. See the Workflow developer guide and `WORKFLOW_IMPLEMENTATION_HISTORY.md`.
+For canvas-only composition, `workflowUpstreamNodeIds(graph, targetNodeId)` derives connected predecessors. Pass this result as the optional third argument to `projectWorkflowNodePresentationFields(node, descriptor, predecessors)` to mark disconnected `$.nodes.<node>.output...` references as not configured. The returned field projection is deliberately limited to path, required/mode/configured values and **never** forwards predecessors, expressions, Connection identifiers or BlobRef tokens. `@plugmatica/blocks` `WorkflowField` displays a host-translated warning for an unverified direct reference. See the Workflow developer guide.
+
+## License
+
+MIT.

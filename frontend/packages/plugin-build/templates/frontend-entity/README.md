@@ -27,9 +27,9 @@ For entity creation, use the same package-owned `ownerEntity().create(value)`
 API with `useCrudEditor` and `FormBlock`; preserve write failure as a rejected
 Form submission and only call `resource.refresh()` after confirmed persistence.
 
-From the source monorepo, run the package's `test`, `typecheck` and `build`
-commands, and check the portable projection. Public generated templates are
-created from this source, not edited independently.
+From an installed SDK checkout or scaffolded project, run the example frontend
+test, typecheck and build commands. The SDK contributor workflow also checks
+the portable projection; do not edit its generated templates independently.
 
 ## Executable example tests
 

@@ -235,6 +235,8 @@ function renderReadme(starters) {
     "",
     "The projection check rejects `workspace:*`, local npm links, Plugmatica Cargo source paths and repository-only plugin build/tool commands. Docs and Developer MCP consume this same projection rather than rewriting examples independently.",
     "",
+    "Starter source uses the repository's [licensing scheme](../LICENSE); projected templates carry their applicable full licence texts in `LICENSE.txt`.",
+    "",
   );
 
   return `${lines.join("\n")}\n`;

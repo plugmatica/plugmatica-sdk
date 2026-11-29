@@ -65,10 +65,11 @@
     "dev-target",
     "README.md",
     "tsconfig.plugin.json",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-APACHE"
   ],
   "description": "Build, validation, manifest generation and developer tooling for Plugmatica plugins.",
-  "license": "MIT",
+  "license": "MIT AND Apache-2.0",
   "publishConfig": {
     "access": "public",
     "provenance": true,

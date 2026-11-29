@@ -9,7 +9,7 @@ Backend plugin authors should use this crate for plugin registration, managed en
 ## Installation
 
 ```bash
-cargo add plugmatica-sdk@0.1.0
+cargo add plugmatica-sdk@0.1.0 serde_json@1
 ```
 
 For a typical plugin test suite also add:
@@ -27,6 +27,9 @@ cargo add --dev plugmatica-testing@0.1.0 plugmatica-protocol@0.1.0
 A backend plugin crate normally uses both `cdylib` (WASM guest) and `rlib` (native test import) crate types.
 
 ## Quick start
+
+Add the WASM target with `rustup target add wasm32-unknown-unknown` and configure
+`[lib] crate-type = ["cdylib", "rlib"]` in your Cargo manifest.
 
 ```rust
 use plugmatica_sdk::{plugin, Method, PluginContext, PluginRegistry, Request, Response, Result};
