@@ -1,4 +1,4 @@
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PluginEntity)]
 #[plugin_entity(name = "customer", version = 2, visibility = "public", removed_field = "legacyCode")]

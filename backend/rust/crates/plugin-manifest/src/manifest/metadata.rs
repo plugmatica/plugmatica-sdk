@@ -67,50 +67,50 @@ impl ProtocolMetadata {
                 "network_http", "network_sftp", "network_smtp", "use",
             ].into_iter().map(str::to_string).collect(),
             backend_surfaces: vec![
-                plugin_protocol::BackendSurface::Entity, plugin_protocol::BackendSurface::Command,
-                plugin_protocol::BackendSurface::Query, plugin_protocol::BackendSurface::Provider,
-                plugin_protocol::BackendSurface::Route, plugin_protocol::BackendSurface::Job,
-                plugin_protocol::BackendSurface::Custom,
+                plugmatica_protocol::BackendSurface::Entity, plugmatica_protocol::BackendSurface::Command,
+                plugmatica_protocol::BackendSurface::Query, plugmatica_protocol::BackendSurface::Provider,
+                plugmatica_protocol::BackendSurface::Route, plugmatica_protocol::BackendSurface::Job,
+                plugmatica_protocol::BackendSurface::Custom,
             ].into_iter().map(backend_surface_name).map(str::to_string).collect(),
             entity_field_kinds: vec![
-                plugin_protocol::EntityFieldKind::Id, plugin_protocol::EntityFieldKind::BlobRef,
-                plugin_protocol::EntityFieldKind::EntityRef, plugin_protocol::EntityFieldKind::String,
-                plugin_protocol::EntityFieldKind::Integer, plugin_protocol::EntityFieldKind::Number,
-                plugin_protocol::EntityFieldKind::Boolean, plugin_protocol::EntityFieldKind::Date,
-                plugin_protocol::EntityFieldKind::DateTime, plugin_protocol::EntityFieldKind::Json,
+                plugmatica_protocol::EntityFieldKind::Id, plugmatica_protocol::EntityFieldKind::BlobRef,
+                plugmatica_protocol::EntityFieldKind::EntityRef, plugmatica_protocol::EntityFieldKind::String,
+                plugmatica_protocol::EntityFieldKind::Integer, plugmatica_protocol::EntityFieldKind::Number,
+                plugmatica_protocol::EntityFieldKind::Boolean, plugmatica_protocol::EntityFieldKind::Date,
+                plugmatica_protocol::EntityFieldKind::DateTime, plugmatica_protocol::EntityFieldKind::Json,
             ].into_iter().map(entity_field_kind_name).map(str::to_string).collect(),
-            standard_entity_operations: plugin_protocol::EntityDescriptor::STANDARD_OPERATIONS
+            standard_entity_operations: plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS
                 .into_iter().map(str::to_string).collect(),
-            supported_plugin_http_methods: plugin_protocol::SUPPORTED_PLUGIN_HTTP_METHODS
+            supported_plugin_http_methods: plugmatica_protocol::SUPPORTED_PLUGIN_HTTP_METHODS
                 .iter().copied().map(str::to_string).collect(),
-            supported_outbound_http_methods: plugin_protocol::SUPPORTED_OUTBOUND_HTTP_METHODS
+            supported_outbound_http_methods: plugmatica_protocol::SUPPORTED_OUTBOUND_HTTP_METHODS
                 .iter().copied().map(str::to_string).collect(),
             supported_sftp_operations: vec![
-                plugin_protocol::SftpOperation::List,
-                plugin_protocol::SftpOperation::Stat,
-                plugin_protocol::SftpOperation::Download,
-                plugin_protocol::SftpOperation::Upload,
-                plugin_protocol::SftpOperation::Move,
-                plugin_protocol::SftpOperation::Delete,
-                plugin_protocol::SftpOperation::CreateDirectory,
-            ].into_iter().map(plugin_protocol::SftpOperation::as_str).map(str::to_string).collect(),
+                plugmatica_protocol::SftpOperation::List,
+                plugmatica_protocol::SftpOperation::Stat,
+                plugmatica_protocol::SftpOperation::Download,
+                plugmatica_protocol::SftpOperation::Upload,
+                plugmatica_protocol::SftpOperation::Move,
+                plugmatica_protocol::SftpOperation::Delete,
+                plugmatica_protocol::SftpOperation::CreateDirectory,
+            ].into_iter().map(plugmatica_protocol::SftpOperation::as_str).map(str::to_string).collect(),
             access_visibilities: vec!["public", "protected", "internal"]
                 .into_iter().map(str::to_string).collect(),
-            max_backend_descriptor_bytes: plugin_protocol::MAX_BACKEND_DESCRIPTOR_BYTES,
-            entity_query_default_limit: plugin_protocol::ENTITY_QUERY_DEFAULT_LIMIT,
-            entity_query_max_limit: plugin_protocol::ENTITY_QUERY_MAX_LIMIT,
-            outbound_http_max_url_bytes: plugin_protocol::MAX_OUTBOUND_HTTP_URL_BYTES,
-            outbound_http_max_header_count: plugin_protocol::MAX_OUTBOUND_HTTP_HEADER_COUNT,
-            outbound_http_max_header_bytes: plugin_protocol::MAX_OUTBOUND_HTTP_HEADER_BYTES,
-            outbound_http_max_redirects: plugin_protocol::MAX_OUTBOUND_HTTP_REDIRECTS,
-            outbound_http_max_timeout_ms: plugin_protocol::MAX_OUTBOUND_HTTP_TIMEOUT_MS,
-            outbound_http_max_inline_body_bytes: plugin_protocol::MAX_OUTBOUND_HTTP_INLINE_BODY_BYTES,
-            sftp_max_profile_key_bytes: plugin_protocol::MAX_SFTP_PROFILE_KEY_BYTES,
-            sftp_max_path_bytes: plugin_protocol::MAX_SFTP_PATH_BYTES,
-            max_blob_stream_chunk_bytes: plugin_protocol::MAX_BLOB_STREAM_CHUNK_BYTES,
-            max_blob_pending_ttl_seconds: plugin_protocol::MAX_BLOB_PENDING_TTL_SECONDS,
-            max_blob_transfer_grant_ttl_seconds: plugin_protocol::MAX_BLOB_TRANSFER_GRANT_TTL_SECONDS,
-            reserved_managed_entity_columns: plugin_protocol::RESERVED_MANAGED_ENTITY_COLUMNS
+            max_backend_descriptor_bytes: plugmatica_protocol::MAX_BACKEND_DESCRIPTOR_BYTES,
+            entity_query_default_limit: plugmatica_protocol::ENTITY_QUERY_DEFAULT_LIMIT,
+            entity_query_max_limit: plugmatica_protocol::ENTITY_QUERY_MAX_LIMIT,
+            outbound_http_max_url_bytes: plugmatica_protocol::MAX_OUTBOUND_HTTP_URL_BYTES,
+            outbound_http_max_header_count: plugmatica_protocol::MAX_OUTBOUND_HTTP_HEADER_COUNT,
+            outbound_http_max_header_bytes: plugmatica_protocol::MAX_OUTBOUND_HTTP_HEADER_BYTES,
+            outbound_http_max_redirects: plugmatica_protocol::MAX_OUTBOUND_HTTP_REDIRECTS,
+            outbound_http_max_timeout_ms: plugmatica_protocol::MAX_OUTBOUND_HTTP_TIMEOUT_MS,
+            outbound_http_max_inline_body_bytes: plugmatica_protocol::MAX_OUTBOUND_HTTP_INLINE_BODY_BYTES,
+            sftp_max_profile_key_bytes: plugmatica_protocol::MAX_SFTP_PROFILE_KEY_BYTES,
+            sftp_max_path_bytes: plugmatica_protocol::MAX_SFTP_PATH_BYTES,
+            max_blob_stream_chunk_bytes: plugmatica_protocol::MAX_BLOB_STREAM_CHUNK_BYTES,
+            max_blob_pending_ttl_seconds: plugmatica_protocol::MAX_BLOB_PENDING_TTL_SECONDS,
+            max_blob_transfer_grant_ttl_seconds: plugmatica_protocol::MAX_BLOB_TRANSFER_GRANT_TTL_SECONDS,
+            reserved_managed_entity_columns: plugmatica_protocol::RESERVED_MANAGED_ENTITY_COLUMNS
                 .into_iter().map(str::to_string).collect(),
         }
     }
@@ -139,29 +139,29 @@ fn extension_kind_name(value: ExtensionKind) -> &'static str {
     }
 }
 
-fn backend_surface_name(value: plugin_protocol::BackendSurface) -> &'static str {
+fn backend_surface_name(value: plugmatica_protocol::BackendSurface) -> &'static str {
     match value {
-        plugin_protocol::BackendSurface::Entity => "entity",
-        plugin_protocol::BackendSurface::Command => "command",
-        plugin_protocol::BackendSurface::Query => "query",
-        plugin_protocol::BackendSurface::Provider => "provider",
-        plugin_protocol::BackendSurface::Route => "route",
-        plugin_protocol::BackendSurface::Job => "job",
-        plugin_protocol::BackendSurface::Custom => "custom",
+        plugmatica_protocol::BackendSurface::Entity => "entity",
+        plugmatica_protocol::BackendSurface::Command => "command",
+        plugmatica_protocol::BackendSurface::Query => "query",
+        plugmatica_protocol::BackendSurface::Provider => "provider",
+        plugmatica_protocol::BackendSurface::Route => "route",
+        plugmatica_protocol::BackendSurface::Job => "job",
+        plugmatica_protocol::BackendSurface::Custom => "custom",
     }
 }
 
-fn entity_field_kind_name(value: plugin_protocol::EntityFieldKind) -> &'static str {
+fn entity_field_kind_name(value: plugmatica_protocol::EntityFieldKind) -> &'static str {
     match value {
-        plugin_protocol::EntityFieldKind::Id => "id",
-        plugin_protocol::EntityFieldKind::BlobRef => "blob_ref",
-        plugin_protocol::EntityFieldKind::EntityRef => "entity_ref",
-        plugin_protocol::EntityFieldKind::String => "string",
-        plugin_protocol::EntityFieldKind::Integer => "integer",
-        plugin_protocol::EntityFieldKind::Number => "number",
-        plugin_protocol::EntityFieldKind::Boolean => "boolean",
-        plugin_protocol::EntityFieldKind::Date => "date",
-        plugin_protocol::EntityFieldKind::DateTime => "date_time",
-        plugin_protocol::EntityFieldKind::Json => "json",
+        plugmatica_protocol::EntityFieldKind::Id => "id",
+        plugmatica_protocol::EntityFieldKind::BlobRef => "blob_ref",
+        plugmatica_protocol::EntityFieldKind::EntityRef => "entity_ref",
+        plugmatica_protocol::EntityFieldKind::String => "string",
+        plugmatica_protocol::EntityFieldKind::Integer => "integer",
+        plugmatica_protocol::EntityFieldKind::Number => "number",
+        plugmatica_protocol::EntityFieldKind::Boolean => "boolean",
+        plugmatica_protocol::EntityFieldKind::Date => "date",
+        plugmatica_protocol::EntityFieldKind::DateTime => "date_time",
+        plugmatica_protocol::EntityFieldKind::Json => "json",
     }
 }

@@ -4,7 +4,7 @@
 use super::{PluginRegistry, ValueHandler};
 use crate::route::{HttpHandler, Route};
 use crate::{Error, HttpInput, Method, PluginContext, Request, Response, Result, StatusCode};
-use plugin_protocol::AccessPolicy;
+use plugmatica_protocol::AccessPolicy;
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
 

@@ -65,35 +65,35 @@
   "crates": {
     "public": [
       {
-        "name": "plugin-protocol",
+        "name": "plugmatica-protocol",
         "path": "backend/rust/crates/plugin-protocol",
         "stability": "beta",
         "publishOrder": 10,
         "apiEntryPoint": "src/lib.rs"
       },
       {
-        "name": "plugin-sdk-macros",
+        "name": "plugmatica-sdk-macros",
         "path": "backend/rust/crates/plugin-sdk-macros",
         "stability": "beta",
         "publishOrder": 20,
         "apiEntryPoint": "src/lib.rs"
       },
       {
-        "name": "plugin-sdk",
+        "name": "plugmatica-sdk",
         "path": "backend/rust/crates/plugin-sdk",
         "stability": "beta",
         "publishOrder": 30,
         "apiEntryPoint": "src/lib.rs"
       },
       {
-        "name": "plugin-sdk-tests",
+        "name": "plugmatica-testing",
         "path": "backend/rust/crates/plugin-sdk-tests",
         "stability": "beta",
         "publishOrder": 40,
         "apiEntryPoint": "src/lib.rs"
       },
       {
-        "name": "plugmatica-plugin-describe",
+        "name": "plugmatica-describe",
         "path": "backend/rust/tools/plugin-describe",
         "stability": "beta",
         "publishOrder": 50,

@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{
+use plugmatica_protocol::{
     HostCallRequest, HostCallResponse, PluginInvocationError, MAX_BLOB_STREAM_CHUNK_BYTES,
 };
 
@@ -153,7 +153,7 @@ extern "C" {
 #[cfg(not(target_arch = "wasm32"))]
 /// Native host adapter used by tests and non-WASM SDK execution.
 pub mod native {
-    use plugin_protocol::{HostCallRequest, HostCallResponse, PluginInvocationError};
+    use plugmatica_protocol::{HostCallRequest, HostCallResponse, PluginInvocationError};
     use std::{cell::RefCell, sync::Arc};
 
     /// Contract implemented by native host integrations.

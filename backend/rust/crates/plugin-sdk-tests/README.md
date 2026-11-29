@@ -1,4 +1,4 @@
-# plugin-sdk-tests
+# plugmatica-testing
 
 Testing helpers and deterministic in-memory host fixtures for backend plugins built with the Plugmatica Rust SDK.
 
@@ -9,28 +9,28 @@ Use this crate in backend plugin test suites to exercise plugin registration and
 ## Installation
 
 ```bash
-cargo add --dev plugin-sdk-tests@0.1.0
+cargo add --dev plugmatica-testing@0.1.0
 ```
 
 A normal test crate also depends on the matching public SDK:
 
 ```bash
-cargo add plugin-sdk@.1.0
+cargo add plugmatica-sdk@0.1.0
 ```
 
 ## Requirements
 
 - Rust 1.94 or newer.
 - Edition 2021 compatible toolchain.
-- `plugin-sdk 0.1.0` for the plugin implementation under test.
+- `plugmatica-sdk 0.1.0` for the plugin implementation under test.
 
 The test harness runs natively; a WASM target is not required for these tests themselves.
 
 ## Quick start
 
 ```rust
-use plugin_sdk::{plugin, PluginRegistry};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from};
+use plugmatica_sdk::{plugin, PluginRegistry};
+use plugmatica_testing::{assert_descriptor_valid, registry_from};
 
 #[plugin]
 pub fn register_plugin(_registry: &mut PluginRegistry) {}
@@ -48,7 +48,7 @@ fn descriptor_is_valid() {
 
 ## Public entry points
 
-The public entry point is the `plugin_sdk_tests` crate root. Supported helpers include `TestRuntime`, descriptor assertions, deterministic registration helpers and JSON test utilities exported there.
+The public entry point is the `plugmatica_testing` crate root. Supported helpers include `TestRuntime`, descriptor assertions, deterministic registration helpers and JSON test utilities exported there.
 
 ## Beta stability
 
@@ -58,7 +58,7 @@ This crate is part of the Plugmatica public beta testing API. Breaking helper ch
 
 Backend plugin guide and testing tutorial: https://plugmatica.com/plugmatica/plugin-development/backend/
 
-Rust API documentation: https://docs.rs/plugin-sdk-tests
+Rust API documentation: https://docs.rs/plugmatica-testing
 
 ## License
 

@@ -2,7 +2,7 @@ use crate::{
     entity::{ForeignEntityRepository, Repository},
     Error, PluginEntity, Result,
 };
-use plugin_protocol::{
+use plugmatica_protocol::{
     HostCallRequest, PluginActor, PluginExecutionScope, PluginInvocationContext,
 };
 use serde::{de::DeserializeOwned, Serialize};
@@ -600,7 +600,7 @@ fn decode_stored_setting<T: DeserializeOwned>(
     wire_error: &str,
     value_error: &str,
 ) -> Result<VersionedSetting<T>> {
-    let wire: plugin_protocol::StoredSettingWire = serde_json::from_value(value)
+    let wire: plugmatica_protocol::StoredSettingWire = serde_json::from_value(value)
         .map_err(|error| crate::Error::internal(format!("{wire_error}: {error}")))?;
     let value = serde_json::from_value(wire.value)
         .map_err(|error| crate::Error::internal(format!("{value_error}: {error}")))?;

@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{HostCallRequest, OutboundHttpRequest, OutboundHttpResponse};
+use plugmatica_protocol::{HostCallRequest, OutboundHttpRequest, OutboundHttpResponse};
 
 /// Capability-checked client for host-mediated outbound HTTPS.
 ///

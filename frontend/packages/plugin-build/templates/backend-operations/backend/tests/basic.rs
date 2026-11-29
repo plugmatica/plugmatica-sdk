@@ -1,6 +1,6 @@
 use plugmatica_example_operations::register_plugin;
-use plugin_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest, WorkflowNodeExecutor, WorkflowNodeIdempotency};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from, TestRuntime};
+use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest, WorkflowNodeExecutor, WorkflowNodeIdempotency};
+use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -104,7 +104,7 @@ fn typed_job_rejects_missing_and_invalid_execution_keys_with_original_error() {
 
 #[test]
 fn direct_typed_http_route_preserves_status_and_fixed_input_error() {
-    use plugin_sdk::prelude::{AccessPolicy, HttpInput, Method, PluginContext, PluginRegistry, Result, StatusCode};
+    use plugmatica_sdk::prelude::{AccessPolicy, HttpInput, Method, PluginContext, PluginRegistry, Result, StatusCode};
     use serde::{Deserialize, Serialize};
 
     #[derive(Deserialize)]

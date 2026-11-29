@@ -9,13 +9,13 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-plugin-sdk = { path = "../../../../backend/rust/crates/plugin-sdk" }
+plugmatica-sdk = { path = "../../../../backend/rust/crates/plugin-sdk" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [dev-dependencies]
-plugin-sdk-tests = { path = "../../../../backend/rust/crates/plugin-sdk-tests" }
-plugin-protocol = { path = "../../../../backend/rust/crates/plugin-protocol" }
+plugmatica-testing = { path = "../../../../backend/rust/crates/plugin-sdk-tests" }
+plugmatica-protocol = { path = "../../../../backend/rust/crates/plugin-protocol" }
 
 # Build and test this example independently of the repository workspace.
 [workspace]

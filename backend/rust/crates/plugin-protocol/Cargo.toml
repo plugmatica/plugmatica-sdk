@@ -1,5 +1,5 @@
 [package]
-name = "plugin-protocol"
+name = "plugmatica-protocol"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
@@ -7,7 +7,7 @@ description = "Public Plugmatica backend plugin protocol types and contracts."
 repository = "https://github.com/plugmatica/plugmatica-sdk"
 homepage = "https://plugmatica.com"
 readme = "README.md"
-documentation = "https://docs.rs/plugin-protocol"
+documentation = "https://docs.rs/plugmatica-protocol"
 rust-version = "1.94"
 keywords = ["plugmatica", "plugin", "protocol", "sdk"]
 

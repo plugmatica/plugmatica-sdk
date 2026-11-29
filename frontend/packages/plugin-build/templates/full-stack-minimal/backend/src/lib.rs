@@ -1,5 +1,5 @@
 //! Minimal full-stack plugin: the frontend calls one host-executed read route.
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 // Personalized by the existing scaffold tool together with the plugin key.
 const VARIABLE_KEY: &str = "example.full-stack-minimal:acceptance.probe";
@@ -42,7 +42,7 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
         );
 }
 
-pub fn descriptor() -> plugin_sdk::__private::plugin_protocol::PluginBackendDescriptor {
+pub fn descriptor() -> plugmatica_sdk::__private::plugmatica_protocol::PluginBackendDescriptor {
     let mut registry = PluginRegistry::new();
     register_plugin(&mut registry);
     registry.descriptor()

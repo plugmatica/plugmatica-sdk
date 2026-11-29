@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{EntityAugmentationDescriptor, EntityDescriptor, StoredEntityWire};
+use plugmatica_protocol::{EntityAugmentationDescriptor, EntityDescriptor, StoredEntityWire};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::BTreeMap, fmt, marker::PhantomData};
@@ -102,17 +102,17 @@ impl<E: PluginEntity> StoredEntity<E> {
 #[derive(Clone, Debug, Default)]
 /// Public SDK type for entity query.
 pub struct EntityQuery {
-    inner: plugin_protocol::EntityQuery,
+    inner: plugmatica_protocol::EntityQuery,
 }
 
 impl EntityQuery {
     /// Creates a new value.
     pub fn new() -> Self {
         Self {
-            inner: plugin_protocol::EntityQuery {
+            inner: plugmatica_protocol::EntityQuery {
                 filters: Vec::new(),
                 after_pid: None,
-                limit: plugin_protocol::ENTITY_QUERY_DEFAULT_LIMIT,
+                limit: plugmatica_protocol::ENTITY_QUERY_DEFAULT_LIMIT,
                 ..Default::default()
             },
         }
@@ -123,9 +123,9 @@ impl EntityQuery {
     /// Scalar values match exactly. Serializing a non-empty array applies
     /// any-of/SQL-IN semantics for that field; separate filters are ANDed.
     pub fn eq<T: Serialize>(mut self, field: impl Into<String>, value: T) -> Result<Self> {
-        self.inner.filters.push(plugin_protocol::EntityFilter {
+        self.inner.filters.push(plugmatica_protocol::EntityFilter {
             field: field.into(),
-            operator: plugin_protocol::EntityFilterOperator::Eq,
+            operator: plugmatica_protocol::EntityFilterOperator::Eq,
             value: serde_json::to_value(value)
                 .map_err(|error| Error::bad_request("invalid_filter", error.to_string()))?,
         });
@@ -141,7 +141,7 @@ impl EntityQuery {
 
     /// Sets the maximum number of entities returned by the query.
     pub fn limit(mut self, limit: u64) -> Self {
-        self.inner.limit = limit.min(plugin_protocol::ENTITY_QUERY_MAX_LIMIT);
+        self.inner.limit = limit.min(plugmatica_protocol::ENTITY_QUERY_MAX_LIMIT);
         self
     }
 
@@ -153,7 +153,7 @@ impl EntityQuery {
 
     /// Adds a text-search constraint to the entity query.
     pub fn search(mut self, fields: Vec<String>, text: impl Into<String>) -> Self {
-        self.inner.search = Some(plugin_protocol::EntitySearch {
+        self.inner.search = Some(plugmatica_protocol::EntitySearch {
             fields,
             text: text.into(),
         });
@@ -168,7 +168,7 @@ impl EntityQuery {
         if self.inner.offset.is_none() {
             self.inner.offset = Some(0);
         }
-        self.inner.sort.push(plugin_protocol::EntitySort {
+        self.inner.sort.push(plugmatica_protocol::EntitySort {
             field: field.into(),
             descending,
         });
@@ -176,12 +176,12 @@ impl EntityQuery {
     }
 
     /// Adds a range constraint to the entity query.
-    pub fn range(mut self, range: plugin_protocol::EntityRange) -> Self {
+    pub fn range(mut self, range: plugmatica_protocol::EntityRange) -> Self {
         self.inner.ranges.push(range);
         self
     }
     /// Returns the filters currently attached to the entity query.
-    pub fn filters(mut self, filters: Vec<plugin_protocol::EntityFilter>) -> Self {
+    pub fn filters(mut self, filters: Vec<plugmatica_protocol::EntityFilter>) -> Self {
         self.inner.filters.extend(filters);
         self
     }
@@ -196,7 +196,7 @@ impl EntityQuery {
         self
     }
 
-    pub(crate) fn into_protocol(self) -> plugin_protocol::EntityQuery {
+    pub(crate) fn into_protocol(self) -> plugmatica_protocol::EntityQuery {
         self.inner
     }
 }
@@ -264,7 +264,7 @@ impl<E: PluginEntity> Repository<E> {
         let descriptor = E::descriptor();
         let (data, secrets) = entity.split_for_storage()?;
         let response =
-            crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityCreate {
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityCreate {
                 requested_pid: None,
                 plugin: self.context.plugin_key().to_string(),
                 entity: descriptor.key,
@@ -281,7 +281,7 @@ impl<E: PluginEntity> Repository<E> {
     /// Reads one managed entity by persistent identifier.
     pub fn get(&self, pid: impl Into<String>) -> Result<Option<StoredEntity<E>>> {
         let descriptor = E::descriptor();
-        let response = crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityGet {
+        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
             plugin: self.context.plugin_key().to_string(),
             entity: descriptor.key,
             pid: pid.into(),
@@ -294,7 +294,7 @@ impl<E: PluginEntity> Repository<E> {
         let descriptor = E::descriptor();
         let (data, secrets) = stored.value.split_for_storage()?;
         let response =
-            crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityUpdate {
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityUpdate {
                 plugin: self.context.plugin_key().to_string(),
                 entity: descriptor.key,
                 pid: stored.pid.0.clone(),
@@ -312,7 +312,7 @@ impl<E: PluginEntity> Repository<E> {
     /// Deletes a managed entity using optimistic concurrency.
     pub fn delete(&self, stored: &StoredEntity<E>) -> Result<()> {
         let descriptor = E::descriptor();
-        crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityDelete {
+        crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityDelete {
             plugin: self.context.plugin_key().to_string(),
             entity: descriptor.key,
             pid: stored.pid.0.clone(),
@@ -324,7 +324,7 @@ impl<E: PluginEntity> Repository<E> {
     /// Lists managed entities matching the supplied query.
     pub fn list(&self, query: EntityQuery) -> Result<Vec<StoredEntity<E>>> {
         let descriptor = E::descriptor();
-        let response = crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityList {
+        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
             plugin: self.context.plugin_key().to_string(),
             entity: descriptor.key,
             query: query.into_protocol(),
@@ -361,7 +361,7 @@ impl ForeignEntityRepository {
     /// Creates an entity through a foreign entity contract.
     pub fn create(&self, data: Value) -> Result<StoredEntityWire> {
         let response =
-            crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityCreate {
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityCreate {
                 requested_pid: None,
                 plugin: self.plugin.clone(),
                 entity: self.entity.clone(),
@@ -376,7 +376,7 @@ impl ForeignEntityRepository {
 
     /// Reads one entity through a foreign entity contract.
     pub fn get(&self, pid: impl Into<String>) -> Result<Option<StoredEntityWire>> {
-        let response = crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityGet {
+        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
             plugin: self.plugin.clone(),
             entity: self.entity.clone(),
             pid: pid.into(),
@@ -405,7 +405,7 @@ impl ForeignEntityRepository {
         data: Value,
     ) -> Result<StoredEntityWire> {
         let response =
-            crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityUpdate {
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityUpdate {
                 plugin: self.plugin.clone(),
                 entity: self.entity.clone(),
                 pid: pid.into(),
@@ -421,7 +421,7 @@ impl ForeignEntityRepository {
 
     /// Deletes an entity through a foreign entity contract.
     pub fn delete(&self, pid: impl Into<String>, expected_revision: i64) -> Result<()> {
-        crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityDelete {
+        crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityDelete {
             plugin: self.plugin.clone(),
             entity: self.entity.clone(),
             pid: pid.into(),
@@ -432,7 +432,7 @@ impl ForeignEntityRepository {
 
     /// Lists entities through a foreign entity contract.
     pub fn list(&self, query: EntityQuery) -> Result<Vec<StoredEntityWire>> {
-        let response = crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityList {
+        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
             plugin: self.plugin.clone(),
             entity: self.entity.clone(),
             query: query.into_protocol(),
@@ -449,7 +449,7 @@ pub struct EntityPage<E> {
     /// Total number of matching records when known.
     pub total: u64,
     /// Groups carried by `EntityPage`.
-    pub groups: Vec<plugin_protocol::EntityCountGroup>,
+    pub groups: Vec<plugmatica_protocol::EntityCountGroup>,
     /// Next after PID carried by `EntityPage`.
     pub next_after_pid: Option<String>,
 }
@@ -460,14 +460,14 @@ impl<E: PluginEntity> Repository<E> {
     /// COUNT(*) for every page.
     fn read_page(
         &self,
-        query: plugin_protocol::EntityQuery,
-    ) -> Result<(Vec<StoredEntity<E>>, plugin_protocol::EntityListMetadata)> {
-        let response = crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityList {
+        query: plugmatica_protocol::EntityQuery,
+    ) -> Result<(Vec<StoredEntity<E>>, plugmatica_protocol::EntityListMetadata)> {
+        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
             plugin: self.context.plugin_key().to_string(),
             entity: E::descriptor().key,
             query,
         })?;
-        let metadata: plugin_protocol::EntityListMetadata = serde_json::from_value(
+        let metadata: plugmatica_protocol::EntityListMetadata = serde_json::from_value(
             response
                 .value
                 .ok_or_else(|| Error::internal("Host did not return list metadata"))?,
@@ -519,7 +519,7 @@ impl<E: PluginEntity> Repository<E> {
         &self,
         query: EntityQuery,
         field: impl Into<String>,
-    ) -> Result<Vec<plugin_protocol::EntityCountGroup>> {
+    ) -> Result<Vec<plugmatica_protocol::EntityCountGroup>> {
         if query.inner.after_pid.is_some()
             || query.inner.offset.is_some()
             || !query.inner.sort.is_empty()
@@ -553,7 +553,7 @@ impl<E: PluginEntity> Repository<E> {
             ));
         }
         if query.limit == 0
-            || query.limit > plugin_protocol::ENTITY_QUERY_MAX_LIMIT
+            || query.limit > plugmatica_protocol::ENTITY_QUERY_MAX_LIMIT
             || query.offset.is_some()
             || !query.sort.is_empty()
             || query.count_only
@@ -626,7 +626,7 @@ impl<E: PluginEntity> Repository<E> {
     ) -> Result<Vec<StoredEntity<E>>> {
         let mut collected = Vec::new();
         self.scan_pages(
-            query.limit(plugin_protocol::ENTITY_QUERY_MAX_LIMIT),
+            query.limit(plugmatica_protocol::ENTITY_QUERY_MAX_LIMIT),
             budget,
             |rows| {
                 collected.extend_from_slice(rows);
@@ -664,7 +664,7 @@ impl<E: PluginEntity> Repository<E> {
         let descriptor = E::descriptor();
         let (data, secrets) = entity.split_for_storage()?;
         let response =
-            crate::host_abi::host_call(plugin_protocol::HostCallRequest::EntityCreate {
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityCreate {
                 requested_pid: Some(pid.into()),
                 plugin: self.context.plugin_key().to_string(),
                 entity: descriptor.key,

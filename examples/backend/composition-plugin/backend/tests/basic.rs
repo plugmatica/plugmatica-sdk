@@ -1,6 +1,6 @@
 use plugmatica_example_composition::register_plugin;
-use plugin_protocol::{BackendOperationPhase, BackendSurface, GuestInvocation, GuestInvocationValue};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from, TestRuntime};
+use plugmatica_protocol::{BackendOperationPhase, BackendSurface, GuestInvocation, GuestInvocationValue};
+use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::json;
 
 

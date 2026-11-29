@@ -8,5 +8,5 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-plugin-sdk = { path = "../../../../backend/rust/crates/plugin-sdk" }
+plugmatica-sdk = { path = "../../../../backend/rust/crates/plugin-sdk" }
 serde_json = "1"

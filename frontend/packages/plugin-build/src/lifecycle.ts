@@ -206,7 +206,7 @@ export function describePluginBackend(
   const commandOptions = {
     cwd: root,
     missingHint:
-      "Install the public descriptor tool with `cargo install --locked plugmatica-plugin-describe`, or set PLUGMATICA_PLUGIN_DESCRIBE_BIN.",
+      "Install the public descriptor tool with `cargo install --locked plugmatica-describe`, or set PLUGMATICA_PLUGIN_DESCRIBE_BIN.",
   } as const;
   const previousDescriptor = options.previousDescriptor
     ? resolveFrom(root, options.previousDescriptor)

@@ -1,4 +1,4 @@
-# plugmatica-plugin-describe
+# plugmatica-describe
 
 Public descriptor generator for Plugmatica backend plugin WASM modules.
 
@@ -10,10 +10,11 @@ Most plugin developers do not call the binary directly. Install it once and
 use `@plugmatica/plugin-build`:
 
 ```bash
-cargo install --locked plugmatica-plugin-describe
+cargo install --locked plugmatica-describe
 plugmatica backend build
 ```
 
+The crate installs the `plugmatica-plugin-describe` executable.
 Direct usage is supported for custom build systems:
 
 ```bash

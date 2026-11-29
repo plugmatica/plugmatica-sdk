@@ -1,5 +1,5 @@
 use plugin_manifest::{PluginManifest, ProtocolMetadata};
-use plugin_protocol::PluginBackendDescriptor;
+use plugmatica_protocol::PluginBackendDescriptor;
 use serde::Serialize;
 use std::{env, fs, path::PathBuf};
 

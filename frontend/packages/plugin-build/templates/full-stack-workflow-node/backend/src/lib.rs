@@ -1,5 +1,5 @@
 //! Standalone Workflow action example: executable contract only, no React/UI definitions.
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 const NODE_TYPE: &str = "example.workflow-node:action:format-label";
 
@@ -63,7 +63,7 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
         );
 }
 
-pub fn descriptor() -> plugin_sdk::__private::plugin_protocol::PluginBackendDescriptor {
+pub fn descriptor() -> plugmatica_sdk::__private::plugmatica_protocol::PluginBackendDescriptor {
     let mut registry = PluginRegistry::new();
     register_plugin(&mut registry);
     registry.descriptor()

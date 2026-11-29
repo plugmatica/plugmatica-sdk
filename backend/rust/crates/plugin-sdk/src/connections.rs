@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{HostCallRequest, ManagedConnection, WorkflowManagedResourceRef};
+use plugmatica_protocol::{HostCallRequest, ManagedConnection, WorkflowManagedResourceRef};
 use serde::de::DeserializeOwned;
 
 /// Read-only access to host-managed Connections owned by this plugin.

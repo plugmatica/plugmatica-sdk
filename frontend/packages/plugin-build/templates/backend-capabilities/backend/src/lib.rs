@@ -1,4 +1,4 @@
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 fn objects(ctx: PluginContext, _payload: Value) -> Result<Value> {
     let before: Value = ctx.objects().read("runtime", "status", json!({}))?;

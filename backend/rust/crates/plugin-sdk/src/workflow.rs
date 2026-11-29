@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{
+use plugmatica_protocol::{
     HostCallRequest, WorkflowEnqueueRequest, WorkflowExecuteRequest, WorkflowExecution,
     WorkflowExecutionGetRequest,
 };

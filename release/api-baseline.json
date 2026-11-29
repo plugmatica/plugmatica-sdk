@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generator": "plugmatica-source-surface-v2",
-  "surfaceDigest": "a2bdb7399260f5fe6aa6d217e1eeb5ce2cffc6f703178ee5b8080407eccdd497",
+  "surfaceDigest": "2f0ff672f369b75be9b546df2bd6dd52b544aeb196f861a753e29f23b5c82392",
   "npm": {
     "@plugmatica/blocks": {
       "entryPoints": {
@@ -5401,7 +5401,7 @@
     }
   },
   "crates": {
-    "plugin-protocol": {
+    "plugmatica-protocol": {
       "source": "src/lib.rs",
       "symbols": {
         "ACTIVITY_CONTRACT_VERSION": {
@@ -7195,121 +7195,121 @@
       },
       "version": "0.1.0"
     },
-    "plugin-sdk": {
+    "plugmatica-sdk": {
       "source": "src/lib.rs",
       "symbols": {
         "ACTIVITY_CONTRACT_VERSION": {
-          "fingerprint": "2e89b7254164ffed50442e84b779281346b0a4370658c856a1b0ef84f8edb05c",
+          "fingerprint": "52e52c200eaae932f8d90bb371b62d885c1c30fcf0e3e4a841a8ff80a35fbc55",
           "kind": "reexport",
-          "signature": "plugin_protocol::ACTIVITY_CONTRACT_VERSION",
+          "signature": "plugmatica_protocol::ACTIVITY_CONTRACT_VERSION",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "AccessPolicy": {
-          "fingerprint": "266b4e264316b3e65d092665f22c43e70c6e4473e784cb04d7a5e95ad83bc4fb",
+          "fingerprint": "a60cb19046b1111730ab5f0e9ed3433f9c078e9aaf842416c324fbcc464359db",
           "kind": "reexport",
-          "signature": "plugin_protocol::AccessPolicy",
+          "signature": "plugmatica_protocol::AccessPolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivityAttachCheckRequest": {
-          "fingerprint": "3091701f43f120fe5e38b268ec32173895f1970e8e3b6d26f5c2a3f8bf56f4d3",
+          "fingerprint": "dc0b6d1641fde9a67d344b4a0cf08d7d2fe73de37b476379219e6159098b4b08",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivityAttachCheckRequest",
+          "signature": "plugmatica_protocol::ActivityAttachCheckRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivityAttachCheckResult": {
-          "fingerprint": "681212f2436f897c1241624bd8ee1def84f367e2803cad7eedd0a3423c159068",
+          "fingerprint": "9c66a9177095fb896cc47330eea7f55f4af54b9a1dede4023ac86e79046e68fe",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivityAttachCheckResult",
+          "signature": "plugmatica_protocol::ActivityAttachCheckResult",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivityEventOptIn": {
-          "fingerprint": "1482b7fd8e125abe97ed188832ec56881b5ceb4a85b9d04411a4b26808a825dc",
+          "fingerprint": "055b0c82e24e835d6ed0ba404ff250fdb634e3df866635b718edd55163174226",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivityEventOptIn",
+          "signature": "plugmatica_protocol::ActivityEventOptIn",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivityListRequest": {
-          "fingerprint": "26fc97869444e2ab236680985b054e068392da4f9676b32f5d3d4ec03ca39a2f",
+          "fingerprint": "f6816db87e29ed61a949364dc179b8686cd373d30f3d1c97005d078012b250dd",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivityListRequest",
+          "signature": "plugmatica_protocol::ActivityListRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivityRecordRequest": {
-          "fingerprint": "09f9962cb2fba7c03381f44b29dafcd59f2b0fd483eb65efbfebc27ad59b15e9",
+          "fingerprint": "91250490d29d6f295a357be01a0a2f82e971168d467d4af1d5851042d69fa170",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivityRecordRequest",
+          "signature": "plugmatica_protocol::ActivityRecordRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivitySubject": {
-          "fingerprint": "4a7f5b41a8da5404c02e70a83118904e440dc89caa095e853eda035f7883e692",
+          "fingerprint": "2551a5724a5be821cb158b5af6a5f645806422788ff348e63bc0b824421c9c80",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivitySubject",
+          "signature": "plugmatica_protocol::ActivitySubject",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ActivitySubjectPolicy": {
-          "fingerprint": "91f6b2315b12a56946eef3d8f20d2fa0dd52db129fb877ce3dd1c1308f7fedd3",
+          "fingerprint": "288e413271c6b739b27883b08343cdf26e993c4104384a07ff52bbd22134c382",
           "kind": "reexport",
-          "signature": "plugin_protocol::ActivitySubjectPolicy",
+          "signature": "plugmatica_protocol::ActivitySubjectPolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendCapabilityTarget": {
-          "fingerprint": "da3694bd92a606b5075217552cf122aa3fe2d682783a92f9b5cfb939f1378e9b",
+          "fingerprint": "6cb8a99f26a5618f02845217fe55aea557c276b3fe527905d44461bc82bfc489",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendCapabilityTarget",
+          "signature": "plugmatica_protocol::BackendCapabilityTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendContractDefinition": {
-          "fingerprint": "ab4c22d75cc227cc68deb7de9f9f260d156185267f869e88200ab3f7fe29d1ee",
+          "fingerprint": "ff6a680877a97700a7e208dced6b08ea9616980571d4d2d72ff782c11975b742",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendContractDefinition",
+          "signature": "plugmatica_protocol::BackendContractDefinition",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendContractRequirement": {
-          "fingerprint": "ea99ee80e3aba4706899096297d362a1a140b3788d705ed4c22d4fe3d1abc91b",
+          "fingerprint": "0a326bde22da5955d5b64ae717f71c8ed0c3c5196a1d4b5927d66613ddb771a9",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendContractRequirement",
+          "signature": "plugmatica_protocol::BackendContractRequirement",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendEventTarget": {
-          "fingerprint": "39c1cabd8ad50a489d48d11fa7ea93fe45479e713a5b61035057bf814dc06297",
+          "fingerprint": "4388d8950eb65cb8087d42c2c9916a1a6282abcc4dc160ba848666155ca077ae",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendEventTarget",
+          "signature": "plugmatica_protocol::BackendEventTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendOperationCapabilityTarget": {
-          "fingerprint": "81ae9381911edd0342af3d12f08cf388d7c55bddeb5ab3be0e0acd73705f0e62",
+          "fingerprint": "8925b4d24ad5e0379a0f15bc686b38a7b6575bff51e705316f2edd2733839b95",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendOperationCapabilityTarget",
+          "signature": "plugmatica_protocol::BackendOperationCapabilityTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendOperationPhase": {
-          "fingerprint": "6627acaa71f37a88e53368aea2f855873928264c323f189496b190b6d83993c0",
+          "fingerprint": "60a264c305942dc52d31ade7a597f18dc2a5733196b86170ef4d06bf744da1f1",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendOperationPhase",
+          "signature": "plugmatica_protocol::BackendOperationPhase",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendOperationTarget": {
-          "fingerprint": "37509449e987090fcff7b7e143f5467b94142a52cb2e1587d8961f8010f024b5",
+          "fingerprint": "84ad277aaae54d8a5826bbd2f62f5a075eb945b975be69f62b226cc0a459f5ec",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendOperationTarget",
+          "signature": "plugmatica_protocol::BackendOperationTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BackendSurface": {
-          "fingerprint": "31437de320e68038a7646e799e68a4753e149b4cef6a7ddbdba6860b867fa70c",
+          "fingerprint": "df07679e69e786d4e0fed0d9b2b3185382e5bb6916d976e57b2d39b9c87336b4",
           "kind": "reexport",
-          "signature": "plugin_protocol::BackendSurface",
+          "signature": "plugmatica_protocol::BackendSurface",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobChecksum": {
-          "fingerprint": "5a282fc17972a42943e8a41ea221fcff096821d803a698d39cf01d41ab8a6671",
+          "fingerprint": "e620ee0da35001776922f0b05e95beaec7424952da1fe4b55e2b7d817871f73c",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobChecksum",
+          "signature": "plugmatica_protocol::BlobChecksum",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobChecksumAlgorithm": {
-          "fingerprint": "765076235b8dd550ac736651cf6b30895a066e4b1751c68dc80bb85051ec895c",
+          "fingerprint": "616c58b1c43287e653d743995dd15312f01e6de061ca0fba34e7be4e924c77ea",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobChecksumAlgorithm",
+          "signature": "plugmatica_protocol::BlobChecksumAlgorithm",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobClient": {
@@ -7319,39 +7319,39 @@
           "source": "backend/rust/crates/plugin-sdk/src/blob.rs"
         },
         "BlobCommitRequest": {
-          "fingerprint": "ee2d26156f85fdd782f702aac8bc8b42760fa09afc0b657b48601a2415b1b9ed",
+          "fingerprint": "9f59610fcba44521b2937fc0543dba0510b883d40b40f71e10f96c28a614a833",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobCommitRequest",
+          "signature": "plugmatica_protocol::BlobCommitRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobCreateRequest": {
-          "fingerprint": "55d82b28a624dac691419314020f4b427935989c82f36c06d3933a6219c3d2a3",
+          "fingerprint": "4f6c45bbaf6117c29809a4f788ee89536642081e8bd2a3fbdb85087c9b8dcae7",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobCreateRequest",
+          "signature": "plugmatica_protocol::BlobCreateRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobDeleteRequest": {
-          "fingerprint": "45012777e39811a0d647f5c955d931bb262019ec65f0502ac20dd3de2a9fcff0",
+          "fingerprint": "6f5e5a89ef2ed742656cf4778c4b25575f1c4450b4d0634187dbc5df86ff5eb2",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobDeleteRequest",
+          "signature": "plugmatica_protocol::BlobDeleteRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobLimits": {
-          "fingerprint": "0b89e313421dca01b3eb4d6bccb50378c9605d3dce720ab2f6fa9bfcf428284f",
+          "fingerprint": "8ecbd33b3792002968a78b4cfd6306b4388de1bbb59f9511593637d84b54d7f9",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobLimits",
+          "signature": "plugmatica_protocol::BlobLimits",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobMetadata": {
-          "fingerprint": "358d39132d08e28fb441213704d3964b0f8d34ea4519c3c3b2e00d4bb1edfa70",
+          "fingerprint": "2c47a215dff7e424f6d95912ce550119e163b73186a73a678176f8980ca5575b",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobMetadata",
+          "signature": "plugmatica_protocol::BlobMetadata",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobOwner": {
-          "fingerprint": "8295cc462fdc1985efa305a3498f6010063bd26fdcd86518ce8e29c043b233fe",
+          "fingerprint": "f208dba436ec184054da63cd29649559b166556bc410351abddc48fe980ca5ab",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobOwner",
+          "signature": "plugmatica_protocol::BlobOwner",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobReader": {
@@ -7361,27 +7361,27 @@
           "source": "backend/rust/crates/plugin-sdk/src/blob.rs"
         },
         "BlobRef": {
-          "fingerprint": "4a2e5b4a3c4dd7cfd1a015a06b6528d458cce032ac1f899e899db0872190bdcb",
+          "fingerprint": "5c40415856b5ea6ff8f3b4e4a3374545e251f1fdbe1116067768d755b50e35f1",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobRef",
+          "signature": "plugmatica_protocol::BlobRef",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobStatRequest": {
-          "fingerprint": "5cd7a90d6be915ef70a52192d1a6e72f57cfe2d42bee81cc00962012577ca36b",
+          "fingerprint": "36931f79387248f821249a2b0938b114203784b11ea4f4fbdaf13bd1394b89dc",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobStatRequest",
+          "signature": "plugmatica_protocol::BlobStatRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobState": {
-          "fingerprint": "ad93118695dabb4d39d2afb068e8e74470d1199edbac7b7a7c9df3fe3c94d25d",
+          "fingerprint": "8c785d799af9558cde109399808796606f43d9607c5e616cf8508ccfa4175181",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobState",
+          "signature": "plugmatica_protocol::BlobState",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobStorageClass": {
-          "fingerprint": "2f2d4981fb7acb451adc1332f4d52be72c769e13be079e24979730f083fe9c25",
+          "fingerprint": "17ba0c7f3ec4bbe766ca91e34610b065463e75078f927a75c2bcc0af7a10c73d",
           "kind": "reexport",
-          "signature": "plugin_protocol::BlobStorageClass",
+          "signature": "plugmatica_protocol::BlobStorageClass",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "BlobWriter": {
@@ -7391,27 +7391,27 @@
           "source": "backend/rust/crates/plugin-sdk/src/blob.rs"
         },
         "ConfigurationProtection": {
-          "fingerprint": "fbd0ba4020554293560d828c1fa8627783f30c963b31bf18d43a10ba4df4e31d",
+          "fingerprint": "5b6779c06be445a2bff557a72fb4f800ac85ab61e1abb5cfef3b9f8d64045b25",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConfigurationProtection",
+          "signature": "plugmatica_protocol::ConfigurationProtection",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConfigurationScopePolicy": {
-          "fingerprint": "d540c7c818f2a68e886aee8d9e9b9b8d5901e1c233aadc7f45d5738869bda914",
+          "fingerprint": "0e4c782f0ee020362704328eb549bf534bfb24477c5aede3414cc1cd69431c82",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConfigurationScopePolicy",
+          "signature": "plugmatica_protocol::ConfigurationScopePolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConfigurationValueType": {
-          "fingerprint": "86f1485a958d36cb2926280adf2e2cbce90a4f18f5d5fcacfeeb462e9b2fc6f8",
+          "fingerprint": "ed9ef3893d21a7b0340d02e1455c9c1929a71bc8ecc28a57d34d398838eee4b4",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConfigurationValueType",
+          "signature": "plugmatica_protocol::ConfigurationValueType",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConfigurationVariableDescriptor": {
-          "fingerprint": "d40aedfe170409699348897ed33696ee3100b19a0b1fc6c6e066e16f6547058a",
+          "fingerprint": "3c727964a21f835cb0643d10e7802139e5c1bf821fa5960f2fd63092ac835ffd",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConfigurationVariableDescriptor",
+          "signature": "plugmatica_protocol::ConfigurationVariableDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConfigurationVariablesClient": {
@@ -7427,27 +7427,27 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "ConnectionCatalogueDescriptor": {
-          "fingerprint": "512449348a7e2b42805d89833666247f69985d0f0994b32171a60dd2da891d5d",
+          "fingerprint": "89040a08b59b6786aa81c3ab73dd895fc5e8adcc87009bd19d8e5833ca3adf7c",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConnectionCatalogueDescriptor",
+          "signature": "plugmatica_protocol::ConnectionCatalogueDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConnectionHealthTestDescriptor": {
-          "fingerprint": "c0677dfa1d4cf7c9f1a3b672995c47aa316c978918043aec2be7c2e8731f82f8",
+          "fingerprint": "7e82d762769f9131d9d7d6d4b75334904ea5bcb97418366841740b87182f1171",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConnectionHealthTestDescriptor",
+          "signature": "plugmatica_protocol::ConnectionHealthTestDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConnectionReconnectDescriptor": {
-          "fingerprint": "ab9ea52ac5a6e74452e35daea86a30f306447cd48e35e4998ac5fc338f7eac90",
+          "fingerprint": "83c62a1e2db5610aab67069f48401bc1b8ef693f7d0ecb95f953853bb65ffd80",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConnectionReconnectDescriptor",
+          "signature": "plugmatica_protocol::ConnectionReconnectDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConnectionTypeDescriptor": {
-          "fingerprint": "951a0274470ad456daf84285cb2db68916af5b9f77780645d7d4d9f45bd4e7fa",
+          "fingerprint": "0bb0ec5133dee7cbb11a1132272d8619aa60b96b13795ecc0123289903391742",
           "kind": "reexport",
-          "signature": "plugin_protocol::ConnectionTypeDescriptor",
+          "signature": "plugmatica_protocol::ConnectionTypeDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ConnectionsClient": {
@@ -7469,45 +7469,45 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "EMAIL_DELIVERY_CAPABILITY": {
-          "fingerprint": "7ea67a6484261909b68f80d2bf1f112d9836d34ea16c992290b0c18106f93dae",
+          "fingerprint": "5e29b023352449bcac804e2156d7f01fe8665fe6072aa14fab84813daf4f85dd",
           "kind": "reexport",
-          "signature": "plugin_protocol::EMAIL_DELIVERY_CAPABILITY",
+          "signature": "plugmatica_protocol::EMAIL_DELIVERY_CAPABILITY",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EMAIL_DELIVERY_CONTRACT_ID": {
-          "fingerprint": "51696d6b50160d834ae1e98726aaf34eedce2a09d8f348df55af7b99d817022f",
+          "fingerprint": "b6d0042c3401ce533fefda9d202c88966459a3693697c706465037a924164746",
           "kind": "reexport",
-          "signature": "plugin_protocol::EMAIL_DELIVERY_CONTRACT_ID",
+          "signature": "plugmatica_protocol::EMAIL_DELIVERY_CONTRACT_ID",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EMAIL_DELIVERY_CONTRACT_REQUIREMENT": {
-          "fingerprint": "bc23f208f7ea715b6fb2cf843328fd9a15b6de34ba4b58d42e830e87eca7fcf2",
+          "fingerprint": "97066abfa1c31d6ca71562828f11fd9681dbb2df25b19000affd97f5692a556a",
           "kind": "reexport",
-          "signature": "plugin_protocol::EMAIL_DELIVERY_CONTRACT_REQUIREMENT",
+          "signature": "plugmatica_protocol::EMAIL_DELIVERY_CONTRACT_REQUIREMENT",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EMAIL_DELIVERY_CONTRACT_VERSION": {
-          "fingerprint": "51c59fddd1847b3d9bd8f40e0b846d97fae30dee91e43334dd43516fe861dcbd",
+          "fingerprint": "7dd20441867b27fbeb77d00b19714a533c1d8bb8bd0edacb39f14267dec5d26b",
           "kind": "reexport",
-          "signature": "plugin_protocol::EMAIL_DELIVERY_CONTRACT_VERSION",
+          "signature": "plugmatica_protocol::EMAIL_DELIVERY_CONTRACT_VERSION",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ENTITY_RELATIONSHIP_VERSION": {
-          "fingerprint": "8f95524195d1d5572317d0fea55c8f48709346e6457e27a4ea266055c86c0edb",
+          "fingerprint": "2870f938deb6ca153de59322df3083eace8ab90acaced75ce1d638e541216ada",
           "kind": "reexport",
-          "signature": "plugin_protocol::ENTITY_RELATIONSHIP_VERSION",
+          "signature": "plugmatica_protocol::ENTITY_RELATIONSHIP_VERSION",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EmailDeliveryProviderResult": {
-          "fingerprint": "d357d90b394b9530fe50931aabbb9bfa281d1f72b5622b797c61a2c7401b1c9b",
+          "fingerprint": "974ba83a6cb2933fc326271a5e0c7c6bf480d9b34f39a5e0dc390b08dc160afc",
           "kind": "reexport",
-          "signature": "plugin_protocol::EmailDeliveryProviderResult",
+          "signature": "plugmatica_protocol::EmailDeliveryProviderResult",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EmailDeliveryRequest": {
-          "fingerprint": "8c92a76e6b4ae8e3a2e4c85400475fb7a2bd402cd6c5f855ba4a6056252cbc45",
+          "fingerprint": "d2836d206a81220d89c239a602a721b7ebee018e7d0e4e5af05024166dc50b3e",
           "kind": "reexport",
-          "signature": "plugin_protocol::EmailDeliveryRequest",
+          "signature": "plugmatica_protocol::EmailDeliveryRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityAccessProfile": {
@@ -7517,45 +7517,45 @@
           "source": "backend/rust/crates/plugin-sdk/src/registry.rs"
         },
         "EntityAugmentationDescriptor": {
-          "fingerprint": "2739f268a48b661ff3ba2af7d957f64b047cf49abebac61280a8804a91f2d946",
+          "fingerprint": "cb902a039d9fcdb626cdd1230f1c3c995d3f003208c4aa474cb9603999767c9b",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityAugmentationDescriptor",
+          "signature": "plugmatica_protocol::EntityAugmentationDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityAugmentationTarget": {
-          "fingerprint": "9b6dbaf784141e706141b6dcb56d912102586314bde569b85c432038fbbc1abf",
+          "fingerprint": "e2556b58f0bbb7fc8614779208937506132daa2e46fd3c7643069d4bae0e1ae6",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityAugmentationTarget",
+          "signature": "plugmatica_protocol::EntityAugmentationTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityCountGroup": {
-          "fingerprint": "2872b3a74ac04ff7e8756835d6e6a7633d89870a8bdaf537a5f5f8312a5d3ac6",
+          "fingerprint": "37fe633398110e517221b75653ce20224d240df71bc212077f49b2f751f21a75",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityCountGroup",
+          "signature": "plugmatica_protocol::EntityCountGroup",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityFieldDescriptor": {
-          "fingerprint": "7d49ed400dc7cc4f119217db365b7706854bd0a2bd2fe203c78a4a06b271832b",
+          "fingerprint": "d6a0b09ed9eee9e90f50bea8f99c6845defb03f45ac8b283caff79173f9a5bf6",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityFieldDescriptor",
+          "signature": "plugmatica_protocol::EntityFieldDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityFieldKind": {
-          "fingerprint": "cdb2b8b36e3b880612f777a921d202ebd792d0d70149f5f38d102ac1cccc2f54",
+          "fingerprint": "2b91a22c6e2681b92e25020c3255ebf7054c92db606f6a38edf31ba31cb8e94f",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityFieldKind",
+          "signature": "plugmatica_protocol::EntityFieldKind",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityFilter": {
-          "fingerprint": "4ecf20facd3e76a3a663c1619d0f3feccf2b4e1237fd66d16aaeb4f31937d7d8",
+          "fingerprint": "839173b37d1caa3def64f4fa246ae1c19e8ed5ddd4d7b43be92e5fbba87d1b5c",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityFilter",
+          "signature": "plugmatica_protocol::EntityFilter",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityFilterOperator": {
-          "fingerprint": "69838867fe3599bd1cf00cc13b23f644514ec4dd797e6d819e24fa941239cc02",
+          "fingerprint": "fdda1e5b13d07352c3d1cea0ff18fd9768dce123f0218fc487ba7123b78d70e0",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityFilterOperator",
+          "signature": "plugmatica_protocol::EntityFilterOperator",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityOperation": {
@@ -7565,69 +7565,69 @@
           "source": "backend/rust/crates/plugin-sdk/src/registry.rs"
         },
         "EntityPage": {
-          "fingerprint": "091407f228e36941164e7f05178094d3996488a86dfab035a2233e6ee6653b7d",
+          "fingerprint": "d5341db0ef716e362b9a2bb0262bbd5591fe40854bf2544b7f80ea5b1083c06b",
           "kind": "struct",
-          "signature": "#[derive(Clone,Debug)]pub struct EntityPage<E>{pub items:Vec<StoredEntity<E>>,pub total:u64,pub groups:Vec<plugin_protocol::EntityCountGroup>,pub next_after_pid:Option<String>,}",
+          "signature": "#[derive(Clone,Debug)]pub struct EntityPage<E>{pub items:Vec<StoredEntity<E>>,pub total:u64,pub groups:Vec<plugmatica_protocol::EntityCountGroup>,pub next_after_pid:Option<String>,}",
           "source": "backend/rust/crates/plugin-sdk/src/entity.rs"
         },
         "EntityQuery": {
-          "fingerprint": "e974f5732f6a4d08279102b6e7b6f01cd04191f18e2c633cdb1eac8ca72158ec",
+          "fingerprint": "f0b6c61d3b10e611c984acc9a8439d1ff160de975222789ec1fe64d5a61ac06b",
           "kind": "struct",
-          "signature": "#[derive(Clone,Debug,Default)]pub struct EntityQuery{inner:plugin_protocol::EntityQuery,}",
+          "signature": "#[derive(Clone,Debug,Default)]pub struct EntityQuery{inner:plugmatica_protocol::EntityQuery,}",
           "source": "backend/rust/crates/plugin-sdk/src/entity.rs"
         },
         "EntityRange": {
-          "fingerprint": "95c02f2a347edfdd9b95d232bb0f4628a5278e784dc674e215104948bd82b0db",
+          "fingerprint": "ab77d2fb403ca63a498bd254bc39f6a3136ec6401b943f3aacecbbefd9be9c00",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRange",
+          "signature": "plugmatica_protocol::EntityRange",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityRef": {
-          "fingerprint": "7e315983dedcaf358f8cb1d9a33cc099a1c9f941abc56a1c1382350da373395b",
+          "fingerprint": "df41135aaf443a01f33f3776d7b0ee3328a10588dc83d27832f22cc4f57be583",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRef",
+          "signature": "plugmatica_protocol::EntityRef",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityRefTarget": {
-          "fingerprint": "2d89f43f1324bb9951d2bb847347f493c555cf485799ab543b94eeb6c882d932",
+          "fingerprint": "d161b96de3b106b81c52551643a8ec5b931327717c066c83723e6c0dea87edb2",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRefTarget",
+          "signature": "plugmatica_protocol::EntityRefTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityRelationshipPolicy": {
-          "fingerprint": "d5d2a178e67902fa1f7a801d19d76b4aca2415d71689f4c3796244181ea9f9e9",
+          "fingerprint": "bcb098d54401e5af27d5540bc2117baddbdeaca82d6937f8b12ebfaa2f4f329c",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRelationshipPolicy",
+          "signature": "plugmatica_protocol::EntityRelationshipPolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityRelationshipRequest": {
-          "fingerprint": "b2a1cfd90d2c3f5c152519e3114846a64f8e8e56f5eec723db9bb28d8d2aea98",
+          "fingerprint": "b13ac4ff2ec52e3ba7e21a2fbb7ef232589526b78ac27eb26f33172a476cbd6e",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRelationshipRequest",
+          "signature": "plugmatica_protocol::EntityRelationshipRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityRemovedFieldDescriptor": {
-          "fingerprint": "490b68ca4e98b94acb98f2d0d7435e91a0e983efe7cc467cba1f09c7d89f0a0f",
+          "fingerprint": "76c69cb104beae842f5533045d525a9704cb3debcbc9765f9ed78efda37ce13b",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityRemovedFieldDescriptor",
+          "signature": "plugmatica_protocol::EntityRemovedFieldDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntityScope": {
-          "fingerprint": "89f960eef875053fe010dc6a6660dfc50bfff6e5b42e8c711379825dce3a5d8e",
+          "fingerprint": "9a5570f9cf6943e6f532b5a36a56a73c01d323b7320320188c0b9035eb10fca9",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntityScope",
+          "signature": "plugmatica_protocol::EntityScope",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntitySearch": {
-          "fingerprint": "79ae2318217f28f88579799513014b1aa132fb755bad0fa17df779167e53f6ad",
+          "fingerprint": "92a35a2c3704e7c40d4acf73cb41bb5e742d3cd6f278b858658887dc2b67e9dc",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntitySearch",
+          "signature": "plugmatica_protocol::EntitySearch",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "EntitySort": {
-          "fingerprint": "52faa824b5b71b854776b0c4db8c0aebd8ae0452f5f7543ce583f1aa9f2e7f6c",
+          "fingerprint": "53b49a05a1dd08c5d713105bc50e654d91b31ddc77f5e97af8b7cf634b1ad1a0",
           "kind": "reexport",
-          "signature": "plugin_protocol::EntitySort",
+          "signature": "plugmatica_protocol::EntitySort",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "Error": {
@@ -7655,21 +7655,21 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "EventEnvelope": {
-          "fingerprint": "76862eb07b47e6fe97540fae7024fa0f1dc83a0aa6be569db86e9b93ad1ce4bc",
+          "fingerprint": "febaa37c23c64920ccba7f40078f5e07ee1b8b5f4720c0ec8564a4e9fd540ccb",
           "kind": "reexport",
-          "signature": "plugin_protocol::EventEnvelope",
+          "signature": "plugmatica_protocol::EventEnvelope",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ExtensionVisibility": {
-          "fingerprint": "c5f4206033511a355aafb2c2b9988f2cba11c7b5b75024c2c28640f7057e9bc9",
+          "fingerprint": "082fb453613dc9c08942eaab347e0eac3fcd54965cefbfe115675a1345eac0a4",
           "kind": "reexport",
-          "signature": "plugin_protocol::ExtensionVisibility",
+          "signature": "plugmatica_protocol::ExtensionVisibility",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "FieldSensitivity": {
-          "fingerprint": "c7817204f798cc91aa1c23f8924a4736a1caff73b8f10d363ef09ba05220f6db",
+          "fingerprint": "d0d2208296005f677028cccf2cb6f5dd3860485a944e9e62550bf2528e85aa6a",
           "kind": "reexport",
-          "signature": "plugin_protocol::FieldSensitivity",
+          "signature": "plugmatica_protocol::FieldSensitivity",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ForeignEntityRepository": {
@@ -7727,9 +7727,9 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "ManagedConnection": {
-          "fingerprint": "c03beb86471738f3741ae1c5769c2a3df9a004d79f3ca221e1a5edad2c292fd4",
+          "fingerprint": "5b6086adbecb2c2b0e82ebe873f30ea9c3e700893116b5aabb9c920b24a010d7",
           "kind": "reexport",
-          "signature": "plugin_protocol::ManagedConnection",
+          "signature": "plugmatica_protocol::ManagedConnection",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "Method": {
@@ -7769,21 +7769,21 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "OAuthApplicationDescriptor": {
-          "fingerprint": "032fceb07426a187f5f7c748a95902a1743afe91e81da1a45a49d664bc55133d",
+          "fingerprint": "4171a686df586b94f94752a6c2a770d6884cc7297b94d6c6c6fac06dc7233882",
           "kind": "reexport",
-          "signature": "plugin_protocol::OAuthApplicationDescriptor",
+          "signature": "plugmatica_protocol::OAuthApplicationDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OAuthRegionDiscoveryDescriptor": {
-          "fingerprint": "38712ea164de25b1ee7ec7d5be253caadd046a1b71d69da99e9e1e146eefbc64",
+          "fingerprint": "4ca5e3ff432dfdf58b43934d610f4bf8773ad62ba88d838dc304a8a2c723bcb6",
           "kind": "reexport",
-          "signature": "plugin_protocol::OAuthRegionDiscoveryDescriptor",
+          "signature": "plugmatica_protocol::OAuthRegionDiscoveryDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OAuthRegionPolicyDescriptor": {
-          "fingerprint": "e3977f3d1ffbd2e85543e4cea2f16e6673244e9ea7b60476098b04a81d0395d0",
+          "fingerprint": "ebd643071ee915e62dfe8a7a06be3fe4623de4aaabb4b518db804cc45a545667",
           "kind": "reexport",
-          "signature": "plugin_protocol::OAuthRegionPolicyDescriptor",
+          "signature": "plugmatica_protocol::OAuthRegionPolicyDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "ObjectClient": {
@@ -7805,15 +7805,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "OperationHookResponse": {
-          "fingerprint": "9fa4fbfe438b95e65615fd2d946a00eb006a76444067d211d61329e8468478e3",
+          "fingerprint": "397a9f7882eae3ad68898cd2695e67eef3837ecb6584bcda2bdaa38daf693482",
           "kind": "reexport",
-          "signature": "plugin_protocol::OperationHookResponse",
+          "signature": "plugmatica_protocol::OperationHookResponse",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OperationInvocation": {
-          "fingerprint": "6e321f326e9718e4c620ef7676ee0f24b58b8a8cf8a01637135b81fdd3e9073c",
+          "fingerprint": "713c53ac9a75a421f7e84077d58567e8820e2de7ed38e6677595bd2f2ef3c79d",
           "kind": "reexport",
-          "signature": "plugin_protocol::OperationInvocation",
+          "signature": "plugmatica_protocol::OperationInvocation",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "Operations": {
@@ -7829,33 +7829,33 @@
           "source": "backend/rust/crates/plugin-sdk/src/outbound_http.rs"
         },
         "OutboundHttpRequest": {
-          "fingerprint": "7b500dfb18b27dff559105a702989cef6653d00836cd546ca743c86c39ae0ca7",
+          "fingerprint": "49a4f17898af17dfb64a9ee3ecd1ee489f1291387582b7af6cf8135c0c052db5",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundHttpRequest",
+          "signature": "plugmatica_protocol::OutboundHttpRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundHttpRequestBody": {
-          "fingerprint": "9b9d770efbcc954cce2c28569ba51ab46f7d66ee78b415fba1f0b69e72ee93f2",
+          "fingerprint": "dd8eabafcb7ce6ac3b0d82116824e657d0041354acdf72f9238669cffa35b3e3",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundHttpRequestBody",
+          "signature": "plugmatica_protocol::OutboundHttpRequestBody",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundHttpResponse": {
-          "fingerprint": "579df21e7a0c4654d1a0481967f1961935b66a21e7a823afb242536211de930f",
+          "fingerprint": "c427569628ececba5331c719e6e7db94b35c918b2f7381f554872fde35c44970",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundHttpResponse",
+          "signature": "plugmatica_protocol::OutboundHttpResponse",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundHttpResponseBody": {
-          "fingerprint": "cebf5d285244ca75f5f4d505c3db2097bd9040a756586c2dcb3ed2bda02a9b8e",
+          "fingerprint": "2a4384b58be92039a4eca965487c528b63e66498bd2db4397f3d77ae72a3c403",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundHttpResponseBody",
+          "signature": "plugmatica_protocol::OutboundHttpResponseBody",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundHttpResponseMode": {
-          "fingerprint": "84c506a9edb7b7350de094c9161be94a6b3d7b25c449f18c744c860abbdb5577",
+          "fingerprint": "f5a12d5f8b7cb2f4a7bf0a15a1d4b5a5f205cf2dca66d6f4acfbcf7257d0274b",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundHttpResponseMode",
+          "signature": "plugmatica_protocol::OutboundHttpResponseMode",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundSftpClient": {
@@ -7865,21 +7865,21 @@
           "source": "backend/rust/crates/plugin-sdk/src/sftp.rs"
         },
         "OutboundSftpOperation": {
-          "fingerprint": "c4f29b0544e3a7344b3d8ed90d60da78e7ac5eaf0c28d5106a95a4049bdcbbd7",
+          "fingerprint": "ebd121d39c802f890fd494932a68f51f2153f703454d782d6fe8ead3cd45d7fc",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundSftpOperation",
+          "signature": "plugmatica_protocol::OutboundSftpOperation",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundSftpRequest": {
-          "fingerprint": "582ba577365f51901b4f6653382ccbe72de071c80d50f5b5f6a84bdb473c7366",
+          "fingerprint": "da5c6a2368c9d05921f7074a6e5e3dad7bcb7c7ce77bcd4b218cd60aac8f7222",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundSftpRequest",
+          "signature": "plugmatica_protocol::OutboundSftpRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundSftpResponse": {
-          "fingerprint": "d017ec1322ede5570c71e2e056dadac824b8f65e88b8db4e149808a9eecd915c",
+          "fingerprint": "5f3f86625259615b0a2105ead652e31630b0fe38a7467b348a2e26a5ec482745",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundSftpResponse",
+          "signature": "plugmatica_protocol::OutboundSftpResponse",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundSmtpClient": {
@@ -7889,15 +7889,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/smtp.rs"
         },
         "OutboundSmtpRequest": {
-          "fingerprint": "41355c927707197fa3355fe686b7d401eb53860f79da84c9d19ab6ddafe8fec7",
+          "fingerprint": "9bd1adcb3554db7384e0ee0f55fba876cf1c683ee691ac71bda22e2d811a9508",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundSmtpRequest",
+          "signature": "plugmatica_protocol::OutboundSmtpRequest",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "OutboundSmtpResponse": {
-          "fingerprint": "d5c14309d274e1e1b523942af8b258aa20f9b1875eea52793755ee5db78e9c00",
+          "fingerprint": "5d48482ba5ed70739a1a8207cd34cb9a8db815cc8b2628fcdb348d622a0dcc41",
           "kind": "reexport",
-          "signature": "plugin_protocol::OutboundSmtpResponse",
+          "signature": "plugmatica_protocol::OutboundSmtpResponse",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "PluginClient": {
@@ -8111,9 +8111,9 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "PluginEntity": {
-          "fingerprint": "5e1142f5737e89a0c13f4e8b13ee4416a7c1da3d850153213e66ffe31343a2c9",
+          "fingerprint": "914eff359b1deea801f20d8770e9549dd33982ffdb31a990e50a929f4f43da44",
           "kind": "reexport",
-          "signature": "plugin_sdk_macros::PluginEntity",
+          "signature": "plugmatica_sdk_macros::PluginEntity",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "PluginEntityAugmentation": {
@@ -8129,15 +8129,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/entity.rs"
         },
         "PluginRegistry": {
-          "fingerprint": "e1f2ddeb3d0d8c2f6736da79c5c921158a69374524b6afdeb86d136419e9afde",
+          "fingerprint": "011b13955197fc58ea011cf6c6c1289093818d377fdb9413bd8c385463d04929",
           "kind": "struct",
-          "signature": "#[derive(Clone,Default)]pub struct PluginRegistry{entities:BTreeMap<String,plugin_protocol::EntityDescriptor>,entity_augmentations:BTreeMap<String,EntityAugmentationDescriptor>,routes:Vec<Route>,commands:BTreeMap<String,ValueRegistration>,queries:BTreeMap<String,ValueRegistration>,provider_points:BTreeMap<String,ProviderPointDescriptor>,providers:BTreeMap<String,ProviderRegistration>,events:BTreeMap<String,BackendEventDescriptor>,subscriptions:BTreeMap<String,EventRegistration>,hooks:BTreeMap<String,HookRegistration>,jobs:BTreeMap<String,ValueRegistration>,custom_operations:BTreeMap<(String,String),CustomRegistration>,workflow_nodes:BTreeMap<String,WorkflowNodeDescriptor>,connection_types:BTreeMap<String,ConnectionTypeDescriptor>,configuration_variables:BTreeMap<String,ConfigurationVariableDescriptor>,registration_errors:Vec<String>,}",
+          "signature": "#[derive(Clone,Default)]pub struct PluginRegistry{entities:BTreeMap<String,plugmatica_protocol::EntityDescriptor>,entity_augmentations:BTreeMap<String,EntityAugmentationDescriptor>,routes:Vec<Route>,commands:BTreeMap<String,ValueRegistration>,queries:BTreeMap<String,ValueRegistration>,provider_points:BTreeMap<String,ProviderPointDescriptor>,providers:BTreeMap<String,ProviderRegistration>,events:BTreeMap<String,BackendEventDescriptor>,subscriptions:BTreeMap<String,EventRegistration>,hooks:BTreeMap<String,HookRegistration>,jobs:BTreeMap<String,ValueRegistration>,custom_operations:BTreeMap<(String,String),CustomRegistration>,workflow_nodes:BTreeMap<String,WorkflowNodeDescriptor>,connection_types:BTreeMap<String,ConnectionTypeDescriptor>,configuration_variables:BTreeMap<String,ConfigurationVariableDescriptor>,registration_errors:Vec<String>,}",
           "source": "backend/rust/crates/plugin-sdk/src/registry.rs"
         },
         "ProviderTarget": {
-          "fingerprint": "387e82f6981592ca295344ee6aabcf916c810606a02911876bcaa08d55dba4dc",
+          "fingerprint": "b69f0d8dc1f171e0f73ddaf752a8fc0c993c8018787d8af0d38ac244a70fca1f",
           "kind": "reexport",
-          "signature": "plugin_protocol::ProviderTarget",
+          "signature": "plugmatica_protocol::ProviderTarget",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "PublishedNotification": {
@@ -8243,15 +8243,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/context.rs"
         },
         "SftpEntry": {
-          "fingerprint": "bfef752598e0e8d6d33bea25c490eba3718f252d3ffcf2bb2177389873d0089f",
+          "fingerprint": "80916532b8427c95a3d2a34846a6c532aea06e921dbf84ad9ae4fd463d9e37df",
           "kind": "reexport",
-          "signature": "plugin_protocol::SftpEntry",
+          "signature": "plugmatica_protocol::SftpEntry",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "SftpOperation": {
-          "fingerprint": "4d0c23c25ec6c53dd1d5903a6018d6f15e4fbfbd29fe46ff992e467625652e1d",
+          "fingerprint": "ff1a16f7a6cfa7981dfc516706536ffdb37f62a8a01c7cd104c729db11f0e2cd",
           "kind": "reexport",
-          "signature": "plugin_protocol::SftpOperation",
+          "signature": "plugmatica_protocol::SftpOperation",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "StatusCode": {
@@ -8333,75 +8333,75 @@
           "source": "backend/rust/crates/plugin-sdk/src/workflow.rs"
         },
         "WorkflowEventPolicy": {
-          "fingerprint": "ee0e2c4aa75e63fba7e084621d1e0ced5815fcb5486acf8745215113ef3e9b43",
+          "fingerprint": "0adc10c0d922044987247359585cb7e99988b7195927d766b485fd901adb97a3",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowEventPolicy",
+          "signature": "plugmatica_protocol::WorkflowEventPolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowExecution": {
-          "fingerprint": "7eaea3d30dbaf6a69e37d5e65d129fb491c10415bc4245f1d83592003cfb3e24",
+          "fingerprint": "345d52a39ce4e20a52f2faed0eb49c40ea28d974e64d0cb8fc1a45ea7802c494",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowExecution",
+          "signature": "plugmatica_protocol::WorkflowExecution",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowExecutionStatus": {
-          "fingerprint": "4920aadc918b39e4cd46c687491ab872200372e29b706c46567d0fa772bbc9cd",
+          "fingerprint": "61a3f8162cec4074885dde889d81314b96a97f97983bb889e7886506d45b5592",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowExecutionStatus",
+          "signature": "plugmatica_protocol::WorkflowExecutionStatus",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowManagedResourceKind": {
-          "fingerprint": "aaef90c866d9e48ee2c75ea9367dfda5db690db9ff3672647a259b079d284424",
+          "fingerprint": "1ac1b0a211994348216edeb263bf796de36145f7b632a88d629a3e4b91c2d1a8",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowManagedResourceKind",
+          "signature": "plugmatica_protocol::WorkflowManagedResourceKind",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowManagedResourceRef": {
-          "fingerprint": "40b1a084aa45f5283055be28d77cc61115d677e15e38ab79158211a680467604",
+          "fingerprint": "69bbc33f655cfc8b0e71e6b3602a1cc940f0ecb962dede59f7c8169bca505f3e",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowManagedResourceRef",
+          "signature": "plugmatica_protocol::WorkflowManagedResourceRef",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowNodeIdempotency": {
-          "fingerprint": "9948919d53890251423bccdfb75e7cbbbe0da109cbadfa1c95dc980435547198",
+          "fingerprint": "6f158f2452ba5611beb72fe08f3e77e1bb29e017b39f8f9a11c326d3376d6f3d",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowNodeIdempotency",
+          "signature": "plugmatica_protocol::WorkflowNodeIdempotency",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowNodeSummaryDescriptor": {
-          "fingerprint": "063218b3158a8204d286321cb3290fb1b80e1d0e0f34942c373db47c835a339a",
+          "fingerprint": "fcdaca9497193a7da1a4e62941c60a3589b81f78468b5984b1d48a7af0fa6cde",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowNodeSummaryDescriptor",
+          "signature": "plugmatica_protocol::WorkflowNodeSummaryDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowNodeSummaryDisplay": {
-          "fingerprint": "6d1528ccd1ce01bcaffb133ba81da9c9f15b704240d0281fcbe8ce871f0cb223",
+          "fingerprint": "e0d16174f5572c3a36178f02a3b23e1c1fee1e42def035cf321a635643611b50",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowNodeSummaryDisplay",
+          "signature": "plugmatica_protocol::WorkflowNodeSummaryDisplay",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowNodeSummaryField": {
-          "fingerprint": "3c6c02e4717437bf1b8cef719750bb45dfce88fb63bf568d9b69ab7c63de95dd",
+          "fingerprint": "3d2b0e516af1f96dff87ee7cb8a0b2bd270429e8923f223f9b965016d34eac05",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowNodeSummaryField",
+          "signature": "plugmatica_protocol::WorkflowNodeSummaryField",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowNodeSummarySource": {
-          "fingerprint": "f53a5d84059796accb7abec483d8666acc1898c8a98664051d03cbddd15ed36b",
+          "fingerprint": "63fe79af29274d0858975897ca804ab6f62b4f82ad689f071ddd0edb455b8b3b",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowNodeSummarySource",
+          "signature": "plugmatica_protocol::WorkflowNodeSummarySource",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowResourceBindingDescriptor": {
-          "fingerprint": "51974f69835f92f2243b32a14f9b3b0d62a480ec64bc9e90deeaf669257335ad",
+          "fingerprint": "192ae44c90d51d730ea6de9eaf1b48b6fcb6b2b80399393de3350e465339a451",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowResourceBindingDescriptor",
+          "signature": "plugmatica_protocol::WorkflowResourceBindingDescriptor",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "WorkflowRetryPolicy": {
-          "fingerprint": "72ec6c63a25b1eb03b8e21fd96c9be2072b123f08f8ec914d5626cb5ab4132bf",
+          "fingerprint": "d86ee656245cb7f647ed0ec7ccbfa063a92568e0070e1aea51145602094a6a1d",
           "kind": "reexport",
-          "signature": "plugin_protocol::WorkflowRetryPolicy",
+          "signature": "plugmatica_protocol::WorkflowRetryPolicy",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "bounded_optional_text": {
@@ -8429,15 +8429,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/validation.rs"
         },
         "native_host": {
-          "fingerprint": "4c17997b07f0cc6f556425e2ad3a1db4ba29c79089b27d90cd91182f07944256",
+          "fingerprint": "431c5245771b679b07cb57ab640f2c1bb673a544b9e1cf8982b882def913e89e",
           "kind": "mod",
-          "signature": "#[cfg(not(target_arch=\"wasm32\"))]pub mod native{use plugin_protocol::{HostCallRequest,HostCallResponse,PluginInvocationError};use std::{cell::RefCell,sync::Arc};pub trait NativeHost:Send+Sync+'static{fn host_call(&self,request:HostCallRequest)->HostCallResponse;fn blob_writer_write(&self,handle:u32,bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>;fn blob_reader_read(&self,handle:u32,buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>;}impl<F>NativeHost for F where F:Fn(HostCallRequest)->HostCallResponse+Send+Sync+'static,{fn host_call(&self,request:HostCallRequest)->HostCallResponse{self(request)}fn blob_writer_write(&self,_handle:u32,_bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>{Err(binary_not_supported())}fn blob_reader_read(&self,_handle:u32,_buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>{Err(binary_not_supported())}}fn binary_not_supported()->PluginInvocationError{PluginInvocationError{code:\"native_blob_stream_not_supported\".to_string(),message:\"This native host implements JSON calls but not blob streams\".to_string(),status:Some(501),details:None,}}thread_local!{static SLOT:RefCell<Option<Arc<dyn NativeHost>>>=const{RefCell::new(None)};}pub struct NativeHostGuard{previous:Option<Arc<dyn NativeHost>>,}impl Drop for NativeHostGuard{fn drop(&mut self){SLOT.with(|slot|{*slot.borrow_mut()=self.previous.take();});}}pub fn install<H>(host:H)->NativeHostGuard where H:NativeHost,{let previous=SLOT.with(|slot|slot.borrow_mut().replace(Arc::new(host)));NativeHostGuard{previous}}pub fn clear(){SLOT.with(|slot|{*slot.borrow_mut()=None;});}pub fn dispatch(request:HostCallRequest)->HostCallResponse{match installed(){Ok(host)=>host.host_call(request),Err(error)=>HostCallResponse::failure(error),}}pub fn blob_writer_write(handle:u32,bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>{installed()?.blob_writer_write(handle,bytes)}pub fn blob_reader_read(handle:u32,buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>{installed()?.blob_reader_read(handle,buffer)}fn installed()->std::result::Result<Arc<dyn NativeHost>,PluginInvocationError>{SLOT.with(|slot|slot.borrow().clone()).ok_or_else(||PluginInvocationError{code:\"native_host_not_installed\".to_string(),message:\"Native plugin test host is not installed\".to_string(),status:Some(500),details:None,})}}",
+          "signature": "#[cfg(not(target_arch=\"wasm32\"))]pub mod native{use plugmatica_protocol::{HostCallRequest,HostCallResponse,PluginInvocationError};use std::{cell::RefCell,sync::Arc};pub trait NativeHost:Send+Sync+'static{fn host_call(&self,request:HostCallRequest)->HostCallResponse;fn blob_writer_write(&self,handle:u32,bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>;fn blob_reader_read(&self,handle:u32,buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>;}impl<F>NativeHost for F where F:Fn(HostCallRequest)->HostCallResponse+Send+Sync+'static,{fn host_call(&self,request:HostCallRequest)->HostCallResponse{self(request)}fn blob_writer_write(&self,_handle:u32,_bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>{Err(binary_not_supported())}fn blob_reader_read(&self,_handle:u32,_buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>{Err(binary_not_supported())}}fn binary_not_supported()->PluginInvocationError{PluginInvocationError{code:\"native_blob_stream_not_supported\".to_string(),message:\"This native host implements JSON calls but not blob streams\".to_string(),status:Some(501),details:None,}}thread_local!{static SLOT:RefCell<Option<Arc<dyn NativeHost>>>=const{RefCell::new(None)};}pub struct NativeHostGuard{previous:Option<Arc<dyn NativeHost>>,}impl Drop for NativeHostGuard{fn drop(&mut self){SLOT.with(|slot|{*slot.borrow_mut()=self.previous.take();});}}pub fn install<H>(host:H)->NativeHostGuard where H:NativeHost,{let previous=SLOT.with(|slot|slot.borrow_mut().replace(Arc::new(host)));NativeHostGuard{previous}}pub fn clear(){SLOT.with(|slot|{*slot.borrow_mut()=None;});}pub fn dispatch(request:HostCallRequest)->HostCallResponse{match installed(){Ok(host)=>host.host_call(request),Err(error)=>HostCallResponse::failure(error),}}pub fn blob_writer_write(handle:u32,bytes:&[u8],)->std::result::Result<usize,PluginInvocationError>{installed()?.blob_writer_write(handle,bytes)}pub fn blob_reader_read(handle:u32,buffer:&mut[u8],)->std::result::Result<usize,PluginInvocationError>{installed()?.blob_reader_read(handle,buffer)}fn installed()->std::result::Result<Arc<dyn NativeHost>,PluginInvocationError>{SLOT.with(|slot|slot.borrow().clone()).ok_or_else(||PluginInvocationError{code:\"native_host_not_installed\".to_string(),message:\"Native plugin test host is not installed\".to_string(),status:Some(500),details:None,})}}",
           "source": "backend/rust/crates/plugin-sdk/src/host_abi.rs"
         },
         "normalized_delivery_address": {
-          "fingerprint": "372d75c4f32d534a1a509b4fd56e9210fe2a12766a85952773a033fff47e530f",
+          "fingerprint": "fc4ed88921682f28f82eb9343f39c505f4a067ad5ca0c432024710cef3d7fa39",
           "kind": "reexport",
-          "signature": "plugin_protocol::normalized_delivery_address",
+          "signature": "plugmatica_protocol::normalized_delivery_address",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "optional_text": {
@@ -8447,9 +8447,9 @@
           "source": "backend/rust/crates/plugin-sdk/src/validation.rs"
         },
         "plugin": {
-          "fingerprint": "cee4870bc7d9acde8309e5858852ee17b71099d27a7099130c88ec3b0f514131",
+          "fingerprint": "fb687d645979e759e64bfbf98cf7737a150601f251ece2504003739dd625ce19",
           "kind": "reexport",
-          "signature": "plugin_sdk_macros::plugin",
+          "signature": "plugmatica_sdk_macros::plugin",
           "source": "backend/rust/crates/plugin-sdk/src/lib.rs"
         },
         "prelude": {
@@ -8467,7 +8467,7 @@
       },
       "version": "0.1.0"
     },
-    "plugin-sdk-macros": {
+    "plugmatica-sdk-macros": {
       "source": "src/lib.rs",
       "symbols": {
         "derive_plugin_entity": {
@@ -8485,7 +8485,7 @@
       },
       "version": "0.1.0"
     },
-    "plugin-sdk-tests": {
+    "plugmatica-testing": {
       "source": "src/lib.rs",
       "symbols": {
         "TestRuntime": {
@@ -8495,9 +8495,9 @@
           "source": "backend/rust/crates/plugin-sdk-tests/src/lib.rs"
         },
         "TestRuntime::complete_blob_content": {
-          "fingerprint": "3b83a5a22bdd33a06d13acc2f3e9ba07a585c04494c24df70609d4c07be4e404",
+          "fingerprint": "9aa8dd7b7ac2d17570bf356d251d37b519ef29699d64951e80ca0f3205434e53",
           "kind": "impl-fn",
-          "signature": "pub fn complete_blob_content(&self,blob:&plugin_protocol::BlobRef,uploaded_bytes:u64,checksum:Option<BlobChecksum>,)->BlobMetadata;",
+          "signature": "pub fn complete_blob_content(&self,blob:&plugmatica_protocol::BlobRef,uploaded_bytes:u64,checksum:Option<BlobChecksum>,)->BlobMetadata;",
           "source": "backend/rust/crates/plugin-sdk-tests/src/lib.rs"
         },
         "TestRuntime::complete_workflow_success": {

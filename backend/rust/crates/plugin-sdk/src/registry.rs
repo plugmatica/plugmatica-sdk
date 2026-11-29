@@ -4,7 +4,7 @@ use crate::TypedOperation;
 use crate::{
     Error, Method, PluginContext, PluginEntity, PluginEntityAugmentation, Request, Response, Result,
 };
-use plugin_protocol::{
+use plugmatica_protocol::{
     AccessPolicy, BackendCallableDescriptor, BackendContractDefinition, BackendContractRequirement,
     BackendCustomOperationDescriptor, BackendEventDescriptor, BackendEventTarget,
     BackendOperationPhase, BackendOperationTarget, BackendSurface, ConfigurationVariableDescriptor,
@@ -174,8 +174,8 @@ impl WorkflowAction {
                 resource_bindings: vec![],
                 executor: Some(executor),
                 trigger: None,
-                idempotency: plugin_protocol::WorkflowNodeIdempotency::AtMostOnce,
-                retry_policy: plugin_protocol::WorkflowRetryPolicy {
+                idempotency: plugmatica_protocol::WorkflowNodeIdempotency::AtMostOnce,
+                retry_policy: plugmatica_protocol::WorkflowRetryPolicy {
                     max_attempts: 1,
                     initial_backoff_seconds: 1,
                     max_backoff_seconds: 1,
@@ -251,8 +251,8 @@ impl WorkflowAction {
     }
 
     /// Declares that the backing operation safely accepts the same idempotency key again.
-    pub fn idempotent(mut self, retry_policy: plugin_protocol::WorkflowRetryPolicy) -> Self {
-        self.descriptor.idempotency = plugin_protocol::WorkflowNodeIdempotency::Idempotent;
+    pub fn idempotent(mut self, retry_policy: plugmatica_protocol::WorkflowRetryPolicy) -> Self {
+        self.descriptor.idempotency = plugmatica_protocol::WorkflowNodeIdempotency::Idempotent;
         self.descriptor.retry_policy = retry_policy;
         self
     }
@@ -386,7 +386,7 @@ impl EntityAccessProfile {
 #[derive(Clone, Default)]
 /// Public SDK type for plugin registry.
 pub struct PluginRegistry {
-    entities: BTreeMap<String, plugin_protocol::EntityDescriptor>,
+    entities: BTreeMap<String, plugmatica_protocol::EntityDescriptor>,
     entity_augmentations: BTreeMap<String, EntityAugmentationDescriptor>,
     routes: Vec<Route>,
     commands: BTreeMap<String, ValueRegistration>,
@@ -460,7 +460,7 @@ impl PluginRegistry {
         let key = E::descriptor().key;
         match self.entities.get_mut(&key) {
             Some(entity) => {
-                entity.activity = Some(plugin_protocol::ActivitySubjectPolicy { attach, read })
+                entity.activity = Some(plugmatica_protocol::ActivitySubjectPolicy { attach, read })
             }
             None => self
                 .registration_errors
@@ -481,7 +481,7 @@ impl PluginRegistry {
         match self.entities.get_mut(&key) {
             Some(entity) => {
                 entity.relationships =
-                    Some(plugin_protocol::EntityRelationshipPolicy { attach, read })
+                    Some(plugmatica_protocol::EntityRelationshipPolicy { attach, read })
             }
             None => self.registration_errors.push(format!(
                 "unknown entity '{key}' for relationship association"
@@ -530,7 +530,7 @@ impl PluginRegistry {
     ) -> &mut Self {
         let descriptor = E::descriptor();
         let operation = operation.into();
-        if !plugin_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str()) {
+        if !plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str()) {
             self.registration_errors.push(format!(
                 "unknown standard entity operation '{}:{}'",
                 descriptor.key, operation
@@ -608,8 +608,8 @@ impl PluginRegistry {
     /// `ActivitySubject`s; every association is authorized by the host.
     pub fn event_activity(&mut self, key: &str, subjects_field: impl Into<String>) -> &mut Self {
         let key = key.trim().to_ascii_lowercase();
-        let opt_in = plugin_protocol::ActivityEventOptIn {
-            version: plugin_protocol::ACTIVITY_CONTRACT_VERSION,
+        let opt_in = plugmatica_protocol::ActivityEventOptIn {
+            version: plugmatica_protocol::ACTIVITY_CONTRACT_VERSION,
             subjects_field: subjects_field.into(),
         };
         match self.events.get_mut(&key) {
@@ -694,8 +694,8 @@ impl PluginRegistry {
         self.on_event(
             registration_key,
             BackendEventTarget::new(
-                plugin_protocol::RELATIONSHIP_DELETE_SOURCE,
-                plugin_protocol::RELATIONSHIP_DELETE_EVENT,
+                plugmatica_protocol::RELATIONSHIP_DELETE_SOURCE,
+                plugmatica_protocol::RELATIONSHIP_DELETE_EVENT,
             ),
             order,
             handler,
@@ -1130,7 +1130,7 @@ impl PluginRegistry {
                 );
             }
             for (operation, access) in &entity.operation_access {
-                if !plugin_protocol::EntityDescriptor::STANDARD_OPERATIONS
+                if !plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS
                     .contains(&operation.as_str())
                 {
                     errors.push(format!(
@@ -1160,10 +1160,10 @@ impl PluginRegistry {
                 &mut errors,
             );
             match &augmentation.target {
-                plugin_protocol::EntityAugmentationTarget::Entity { entity, .. } => {
+                plugmatica_protocol::EntityAugmentationTarget::Entity { entity, .. } => {
                     validate_target_key(entity, "entity augmentation target entity", &mut errors);
                 }
-                plugin_protocol::EntityAugmentationTarget::Augmentation {
+                plugmatica_protocol::EntityAugmentationTarget::Augmentation {
                     augmentation, ..
                 } => {
                     validate_target_key(
@@ -1309,11 +1309,11 @@ impl PluginRegistry {
                         "Activity event '{key}' requires a safe fallback title"
                     ));
                 } else if let Err(error) =
-                    plugin_protocol::validate_presentation(&event.title, event.title_key.as_deref())
+                    plugmatica_protocol::validate_presentation(&event.title, event.title_key.as_deref())
                 {
                     errors.push(format!("event '{key}': {error}"));
                 }
-                if event.access.visibility != plugin_protocol::ExtensionVisibility::Public {
+                if event.access.visibility != plugmatica_protocol::ExtensionVisibility::Public {
                     errors.push(format!(
                         "Activity event '{key}' must have public event access in v1"
                     ));
@@ -1502,7 +1502,7 @@ impl PluginRegistry {
                     )
                 })
                 .and_then(|registration| (registration.handler)(context, event))
-                .map(|_| GuestInvocationValue::Unit(plugin_protocol::GuestUnit {})),
+                .map(|_| GuestInvocationValue::Unit(plugmatica_protocol::GuestUnit {})),
             GuestInvocation::OperationHook {
                 registration_key,
                 operation,
@@ -1547,8 +1547,8 @@ impl PluginRegistry {
     fn dispatch_http(
         &self,
         context: PluginContext,
-        protocol_request: plugin_protocol::PluginHttpRequest,
-    ) -> Result<plugin_protocol::PluginHttpResponse> {
+        protocol_request: plugmatica_protocol::PluginHttpRequest,
+    ) -> Result<plugmatica_protocol::PluginHttpResponse> {
         let mut request = Request::from_protocol(protocol_request)?;
         let mut candidates = self
             .routes
@@ -1590,17 +1590,17 @@ impl PluginRegistry {
 }
 
 fn validate_entity_ref_field(
-    field: &plugin_protocol::EntityFieldDescriptor,
+    field: &plugmatica_protocol::EntityFieldDescriptor,
     label: &str,
     errors: &mut Vec<String>,
 ) {
     match (field.kind, field.entity_ref.as_ref()) {
-        (plugin_protocol::EntityFieldKind::EntityRef, Some(target)) => {
+        (plugmatica_protocol::EntityFieldKind::EntityRef, Some(target)) => {
             if let Err(error) = target.validate() {
                 errors.push(format!("{label} has invalid EntityRef target: {error}"));
             }
         }
-        (plugin_protocol::EntityFieldKind::EntityRef, None) => errors.push(format!(
+        (plugmatica_protocol::EntityFieldKind::EntityRef, None) => errors.push(format!(
             "{label} must declare EntityRef target plugin/entity metadata"
         )),
         (_, Some(_)) => errors.push(format!(

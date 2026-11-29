@@ -734,7 +734,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
 
 [[package]]
-name = "plugin-protocol"
+name = "plugmatica-describe"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "plugmatica-protocol",
+ "serde_json",
+ "wasmtime",
+]
+
+[[package]]
+name = "plugmatica-protocol"
 version = "0.1.0"
 dependencies = [
  "percent-encoding",
@@ -742,16 +752,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
-]
-
-[[package]]
-name = "plugmatica-plugin-describe"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "plugin-protocol",
- "serde_json",
- "wasmtime",
 ]
 
 [[package]]

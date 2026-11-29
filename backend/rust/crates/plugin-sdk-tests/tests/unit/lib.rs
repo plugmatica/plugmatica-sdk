@@ -1,9 +1,9 @@
 use super::{assert_descriptor_valid, TestRuntime};
-use plugin_protocol::{
+use plugmatica_protocol::{
     BackendOperationPhase, BackendSurface, EntityDescriptor, ExtensionVisibility, FieldSensitivity,
     GuestInvocation, GuestInvocationValue, PluginExecutionScope,
 };
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PluginEntity)]
 #[serde(rename_all = "camelCase")]
@@ -859,7 +859,7 @@ fn reference_sftp_importer_streams_remote_content_to_blob_response() {
                     scope: PluginExecutionScope::runtime(),
                 },
                 state: BlobState::Committed,
-                storage_class: plugin_protocol::BlobStorageClass::Durable,
+                storage_class: plugmatica_protocol::BlobStorageClass::Durable,
                 revision: 3,
                 file_name: Some("customers.ndjson".to_string()),
                 content_type: None,
@@ -1312,7 +1312,7 @@ fn native_actor_override_reaches_the_registered_handler() {
             key: "test.actor-kind".into(),
             payload: json!({}),
         },
-        plugin_protocol::PluginActor {
+        plugmatica_protocol::PluginActor {
             pid: None,
             kind: Some("guest".into()),
             display_name: None,
@@ -1807,7 +1807,7 @@ fn echo_http_payload(_ctx: PluginContext, input: Value) -> Result<Value> {
 
 #[test]
 fn http_adapters_preserve_status_path_precedence_and_command_dispatch() {
-    use plugin_protocol::PluginHttpRequest;
+    use plugmatica_protocol::PluginHttpRequest;
     fn request(path: &str, body: Option<Value>) -> GuestInvocation {
         GuestInvocation::Http {
             request: PluginHttpRequest {
@@ -1863,7 +1863,7 @@ fn http_adapters_preserve_status_path_precedence_and_command_dispatch() {
     assert_eq!(
         raw.value,
         Some(GuestInvocationValue::Http(
-            plugin_protocol::PluginHttpResponse {
+            plugmatica_protocol::PluginHttpResponse {
                 status: 202,
                 body: json!({"recordPid":"trusted", "label":"safe"}),
                 headers: Default::default(),
@@ -1879,7 +1879,7 @@ fn http_adapters_preserve_status_path_precedence_and_command_dispatch() {
     assert_eq!(
         typed.value,
         Some(GuestInvocationValue::Http(
-            plugin_protocol::PluginHttpResponse {
+            plugmatica_protocol::PluginHttpResponse {
                 status: 201,
                 body: json!({"pid":"trusted", "label":"safe"}),
                 headers: Default::default(),
@@ -1895,7 +1895,7 @@ fn http_adapters_preserve_status_path_precedence_and_command_dispatch() {
     assert_eq!(
         through_host.value,
         Some(GuestInvocationValue::Http(
-            plugin_protocol::PluginHttpResponse {
+            plugmatica_protocol::PluginHttpResponse {
                 status: 200,
                 body: json!({"host":"processed"}),
                 headers: Default::default(),

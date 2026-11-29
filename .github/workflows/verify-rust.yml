@@ -39,7 +39,7 @@ jobs:
         run: |
           rustup target add --toolchain 1.100.1 wasm32-unknown-unknown wasm32-wasip1
           cargo metadata --locked --format-version 1 --manifest-path backend/rust/Cargo.toml > /dev/null
-          cargo build --locked --manifest-path backend/rust/Cargo.toml -p plugin-sdk --target wasm32-unknown-unknown
+          cargo build --locked --manifest-path backend/rust/Cargo.toml -p plugmatica-sdk --target wasm32-unknown-unknown
           cargo build --locked --release --target wasm32-wasip1 --manifest-path backend/rust/tools/plugin-contract/Cargo.toml
           node scripts/public-api/verify.mjs --rust-only
           node --test backend/rust/scripts/export-protocol-artifact.test.mjs

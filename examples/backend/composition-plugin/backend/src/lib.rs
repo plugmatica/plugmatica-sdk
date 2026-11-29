@@ -1,4 +1,4 @@
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 // Deliberately extends Customer via public STRING targets and the required
 // runtime manifest dependency. No Customer plugin package/source is imported.

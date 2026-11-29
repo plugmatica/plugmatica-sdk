@@ -8,7 +8,7 @@ publish = false
 [dependencies]
 anyhow = "1"
 plugin-manifest = { path = "../../crates/plugin-manifest" }
-plugin-protocol = { path = "../../crates/plugin-protocol" }
+plugmatica-protocol = { path = "../../crates/plugin-protocol" }
 serde_json = "1"
 
 [workspace]

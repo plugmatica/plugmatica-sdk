@@ -27,7 +27,7 @@ export type WorkflowError = {
   causationId: string;
 };
 
-/** Current portable workflow authoring graph schema. Keep in sync with plugin-protocol. */
+/** Current portable workflow authoring graph schema. Keep in sync with plugmatica-protocol. */
 export const WORKFLOW_GRAPH_SCHEMA_VERSION = 1 as const;
 
 export type WorkflowGraphNode = {

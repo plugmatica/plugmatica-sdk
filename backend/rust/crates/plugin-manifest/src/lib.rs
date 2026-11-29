@@ -3,7 +3,7 @@
 //! Manifest types are consumed by plugin tooling/packages in addition to the OSS
 //! runtime, so lack of an internal call site is not sufficient evidence of dead code.
 
-use plugin_protocol::{
+use plugmatica_protocol::{
     AccessPolicy, BackendContractDefinition, BackendContractRequirement,
     ConfigurationVariableDescriptor, ConnectionTypeDescriptor, ExtensionVisibility,
     FieldSensitivity, PLUGIN_DESCRIPTOR_VERSION, PLUGIN_HOST_CALL_ABI_VERSION,

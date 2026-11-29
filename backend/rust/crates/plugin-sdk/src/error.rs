@@ -1,4 +1,4 @@
-use plugin_protocol::PluginInvocationError;
+use plugmatica_protocol::PluginInvocationError;
 use serde::Serialize;
 use serde_json::Value;
 use std::fmt;

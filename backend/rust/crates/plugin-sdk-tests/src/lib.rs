@@ -5,7 +5,7 @@
 
 #![deny(missing_docs)]
 
-use plugin_protocol::{
+use plugmatica_protocol::{
     AccessPolicy, BlobChecksum, BlobMetadata, BlobOwner, BlobReaderHandle, BlobState,
     BlobTransferGrant, BlobWriterHandle, GuestInvocation, GuestInvocationRequest,
     GuestInvocationResponse, HostCallRequest, HostCallResponse, ManagedConnection,
@@ -14,7 +14,7 @@ use plugin_protocol::{
     PluginExecutionScope, PluginInvocationContext, PluginInvocationError, StoredEntityWire,
     StoredSettingWire, WorkflowExecution, WorkflowExecutionStatus,
 };
-use plugin_sdk::{native_host, PluginRegistry};
+use plugmatica_sdk::{native_host, PluginRegistry};
 use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -300,7 +300,7 @@ impl TestRuntime {
     /// Marks blob content as complete in the test runtime.
     pub fn complete_blob_content(
         &self,
-        blob: &plugin_protocol::BlobRef,
+        blob: &plugmatica_protocol::BlobRef,
         uploaded_bytes: u64,
         checksum: Option<BlobChecksum>,
     ) -> BlobMetadata {
@@ -453,7 +453,7 @@ pub fn assert_entity_operation_policy(
     expected: &AccessPolicy,
 ) {
     assert!(
-        plugin_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation),
+        plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation),
         "unsupported standard entity operation: {operation}"
     );
     let entity = descriptor
@@ -522,7 +522,7 @@ fn dispatch_host_call(state: &Arc<Mutex<TestState>>, request: HostCallRequest) -
         } => {
             if resource == "relationships" && operation == "authorize" {
                 let parsed =
-                    serde_json::from_value::<plugin_protocol::EntityRelationshipRequest>(payload);
+                    serde_json::from_value::<plugmatica_protocol::EntityRelationshipRequest>(payload);
                 match parsed {
                     Ok(request) if request.validate().is_ok() => {
                         let key = (request.plugin, request.entity, request.pid);
@@ -553,7 +553,7 @@ fn dispatch_host_call(state: &Arc<Mutex<TestState>>, request: HostCallRequest) -
             payload: _,
         } => cross_result(&state, "object_write", &resource, &operation),
         HostCallRequest::BlobCreate { request } => {
-            let blob = plugin_protocol::BlobRef::parse(Uuid::new_v4().to_string())
+            let blob = plugmatica_protocol::BlobRef::parse(Uuid::new_v4().to_string())
                 .expect("generated test blob reference");
             let metadata = BlobMetadata {
                 blob: blob.clone(),
@@ -1014,7 +1014,7 @@ fn dispatch_host_call(state: &Arc<Mutex<TestState>>, request: HostCallRequest) -
                 .map(|(_, row)| row.clone())
                 .filter(|row| {
                     query.filters.iter().all(|f| {
-                        use plugin_protocol::EntityFilterOperator as Operator;
+                        use plugmatica_protocol::EntityFilterOperator as Operator;
 
                         let row_value = row.data.get(&f.field).unwrap_or(&Value::Null);
                         match f.operator {

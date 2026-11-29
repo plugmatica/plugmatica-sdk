@@ -21,11 +21,11 @@
       "@plugmatica/ui-kit": "^0.1.0"
     },
     "crates": {
-      "plugin-protocol": "0.1.0",
-      "plugin-sdk": "0.1.0",
-      "plugin-sdk-macros": "0.1.0",
-      "plugin-sdk-tests": "0.1.0",
-      "plugmatica-plugin-describe": "0.1.0"
+      "plugmatica-describe": "0.1.0",
+      "plugmatica-protocol": "0.1.0",
+      "plugmatica-sdk": "0.1.0",
+      "plugmatica-sdk-macros": "0.1.0",
+      "plugmatica-testing": "0.1.0"
     }
   },
   "starters": [

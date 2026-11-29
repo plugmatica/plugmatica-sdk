@@ -1,5 +1,5 @@
-use plugin_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from, TestRuntime};
+use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
+use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use example_full_stack_minimal::register_plugin;
 
 #[test]
@@ -42,8 +42,8 @@ fn required_variable_descriptor_and_probe_route_are_owned_by_this_plugin() {
         .find(|item| item.key == "example.full-stack-minimal:acceptance.probe")
         .expect("required Variable must be declared in the installed descriptor");
     assert!(variable.required);
-    assert_eq!(variable.protection, plugin_protocol::ConfigurationProtection::Secret);
-    assert_eq!(variable.scope_policy, plugin_protocol::ConfigurationScopePolicy::CurrentScope);
+    assert_eq!(variable.protection, plugmatica_protocol::ConfigurationProtection::Secret);
+    assert_eq!(variable.scope_policy, plugmatica_protocol::ConfigurationScopePolicy::CurrentScope);
     assert!(descriptor.routes.iter().any(|route|
         route.method == "GET" && route.path == "/required-variable"));
 }

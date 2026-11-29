@@ -1,4 +1,4 @@
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PluginEntity)]
 #[plugin_entity(name = "note", version = 1, visibility = "public")]
@@ -62,7 +62,7 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
         .route(Method::Get, "/notes/{notePid}", get_note);
 }
 
-pub fn descriptor() -> plugin_sdk::__private::plugin_protocol::PluginBackendDescriptor {
+pub fn descriptor() -> plugmatica_sdk::__private::plugmatica_protocol::PluginBackendDescriptor {
     let mut registry = PluginRegistry::new();
     register_plugin(&mut registry);
     registry.descriptor()

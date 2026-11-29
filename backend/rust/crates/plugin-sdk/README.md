@@ -1,4 +1,4 @@
-# plugin-sdk
+# plugmatica-sdk
 
 The supported Rust SDK for building Plugmatica backend plugin facets as portable WASM guests.
 
@@ -9,13 +9,13 @@ Backend plugin authors should use this crate for plugin registration, managed en
 ## Installation
 
 ```bash
-cargo add plugin-sdk@0.1.0
+cargo add plugmatica-sdk@0.1.0
 ```
 
 For a typical plugin test suite also add:
 
 ```bash
-cargo add --dev plugin-sdk-tests@0.1.0 plugin-protocol@0.1.0
+cargo add --dev plugmatica-testing@0.1.0 plugmatica-protocol@0.1.0
 ```
 
 ## Requirements
@@ -29,7 +29,7 @@ A backend plugin crate normally uses both `cdylib` (WASM guest) and `rlib` (nati
 ## Quick start
 
 ```rust
-use plugin_sdk::{plugin, Method, PluginContext, PluginRegistry, Request, Response, Result};
+use plugmatica_sdk::{plugin, Method, PluginContext, PluginRegistry, Request, Response, Result};
 
 fn health(_ctx: PluginContext, _request: Request) -> Result<Response> {
     Response::ok().json(serde_json::json!({ "ok": true }))
@@ -47,8 +47,8 @@ For the complete checked example—including entities, native tests, WASM compil
 
 The supported public entry points are:
 
-- the `plugin_sdk` crate root;
-- `plugin_sdk::prelude` for convenient imports in plugin implementations.
+- the `plugmatica_sdk` crate root;
+- `plugmatica_sdk::prelude` for convenient imports in plugin implementations.
 
 The non-WASM `native_host` surface exists for SDK/testing infrastructure. `__private` and ABI internals are not plugin-author API even when technically visible for macro/runtime integration.
 
@@ -60,7 +60,7 @@ This crate is part of the Plugmatica public beta API. Breaking public SDK change
 
 Backend plugin guide and tutorial: https://plugmatica.com/plugmatica/plugin-development/backend/
 
-Rust API documentation: https://docs.rs/plugin-sdk
+Rust API documentation: https://docs.rs/plugmatica-sdk
 
 ## Counting and bounded entity scans (PDX-02)
 
@@ -74,7 +74,7 @@ For aggregates that require inspecting entities, use the canonical bounded
 PID scan; apply the result **only after** checking completion:
 
 ```rust
-use plugin_sdk::{EntityQuery, ScanBudget};
+use plugmatica_sdk::{EntityQuery, ScanBudget};
 
 let mut total_value = 0.0;
 let progress = repository.scan_pages(
@@ -128,7 +128,7 @@ Backend plugins can raise durable in-app notifications through `PluginContext::n
 ```
 
 ```rust
-use plugin_sdk::{NotificationInput, NotificationKind};
+use plugmatica_sdk::{NotificationInput, NotificationKind};
 
 ctx.notifications().publish_self(NotificationInput {
     kind: NotificationKind::Success,

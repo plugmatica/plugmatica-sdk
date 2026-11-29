@@ -1,5 +1,5 @@
 use crate::{Error, PluginContext, Result};
-use plugin_protocol::{HostCallRequest, OutboundSmtpRequest, OutboundSmtpResponse};
+use plugmatica_protocol::{HostCallRequest, OutboundSmtpRequest, OutboundSmtpResponse};
 
 #[derive(Clone)]
 /// Host-mediated SMTP submission client; no socket or credentials reach WASM.

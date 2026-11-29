@@ -1,6 +1,6 @@
 use plugmatica_example_entities::{register_plugin, Customer};
-use plugin_sdk::{EntityAugmentationTarget, PluginEntity};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from};
+use plugmatica_sdk::{EntityAugmentationTarget, PluginEntity};
+use plugmatica_testing::{assert_descriptor_valid, registry_from};
 
 #[test]
 fn entity_contract_is_valid() {
