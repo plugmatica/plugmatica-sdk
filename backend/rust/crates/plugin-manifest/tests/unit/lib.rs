@@ -78,11 +78,11 @@ fn home_manifest() -> Value {
         "permissions": []
     });
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        routes: vec![plugin_protocol::BackendRouteDescriptor {
+        routes: vec![plugmatica_protocol::BackendRouteDescriptor {
             method: "GET".to_string(),
             path: "/summary".to_string(),
             handler: "route:GET:/summary".to_string(),
-            access: plugin_protocol::AccessPolicy::public(),
+            access: plugmatica_protocol::AccessPolicy::public(),
         }],
         ..Default::default()
     })
@@ -165,7 +165,7 @@ fn sample_manifest() -> Value {
 fn backend_provider_manifest(definition_version: &str, requirement_version: &str) -> Value {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        provider_points: vec![plugin_protocol::ProviderPointDescriptor {
+        provider_points: vec![plugmatica_protocol::ProviderPointDescriptor {
             key: "summary.renderer".to_string(),
             contract: BackendContractDefinition::new(
                 "plugmatica.summary-renderer",
@@ -174,9 +174,9 @@ fn backend_provider_manifest(definition_version: &str, requirement_version: &str
             access: AccessPolicy::public(),
             multiple: false,
         }],
-        provider_contributions: vec![plugin_protocol::ProviderContributionDescriptor {
+        provider_contributions: vec![plugmatica_protocol::ProviderContributionDescriptor {
             key: "summary.renderer.default".to_string(),
-            target: plugin_protocol::ProviderTarget::new("plugmatica.home", "summary.renderer"),
+            target: plugmatica_protocol::ProviderTarget::new("plugmatica.home", "summary.renderer"),
             contract: BackendContractRequirement::new(
                 "plugmatica.summary-renderer",
                 requirement_version,
@@ -195,8 +195,8 @@ fn parses_home_manifest() {
     PluginManifest::parse(home_manifest()).expect("home manifest should parse");
 }
 
-fn sftp_connection_type() -> plugin_protocol::ConnectionTypeDescriptor {
-    plugin_protocol::ConnectionTypeDescriptor {
+fn sftp_connection_type() -> plugmatica_protocol::ConnectionTypeDescriptor {
+    plugmatica_protocol::ConnectionTypeDescriptor {
         key: "plugmatica.home:sftp".into(),
         title: "Home SFTP".into(),
         description: "Pinned SFTP connection".into(),
@@ -654,9 +654,9 @@ fn parses_compatible_backend_provider_contract() {
 fn parses_backend_provider_capability_without_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        provider_contributions: vec![plugin_protocol::ProviderContributionDescriptor {
+        provider_contributions: vec![plugmatica_protocol::ProviderContributionDescriptor {
             key: "summary.renderer.external".to_string(),
-            target: plugin_protocol::ProviderTarget::capability("summary.renderer", true),
+            target: plugmatica_protocol::ProviderTarget::capability("summary.renderer", true),
             contract: BackendContractRequirement::new("plugmatica.summary-renderer", "^1.0.0"),
             handler: "summary.renderer.external".to_string(),
             order: 100,
@@ -685,16 +685,16 @@ fn parses_backend_provider_capability_without_plugin_dependency() {
 fn parses_backend_operation_capability_without_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        operation_hooks: vec![plugin_protocol::OperationHookDescriptor {
+        operation_hooks: vec![plugmatica_protocol::OperationHookDescriptor {
             key: "after-customer-create".to_string(),
-            target: plugin_protocol::BackendOperationTarget::capability(
-                plugin_protocol::BackendSurface::Command,
+            target: plugmatica_protocol::BackendOperationTarget::capability(
+                plugmatica_protocol::BackendSurface::Command,
                 "customer.create",
                 "execute",
                 BackendContractRequirement::new("plugmatica.customer.create", "^1.0.0"),
                 true,
             ),
-            phases: vec![plugin_protocol::BackendOperationPhase::After],
+            phases: vec![plugmatica_protocol::BackendOperationPhase::After],
             handler: "after-customer-create".to_string(),
             order: 100,
         }],
@@ -717,15 +717,15 @@ fn parses_backend_operation_capability_without_plugin_dependency() {
 fn direct_backend_operation_target_still_requires_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        operation_hooks: vec![plugin_protocol::OperationHookDescriptor {
+        operation_hooks: vec![plugmatica_protocol::OperationHookDescriptor {
             key: "after-customer-create".to_string(),
-            target: plugin_protocol::BackendOperationTarget::new(
+            target: plugmatica_protocol::BackendOperationTarget::new(
                 "plugmatica.customer",
-                plugin_protocol::BackendSurface::Command,
+                plugmatica_protocol::BackendSurface::Command,
                 "customer.create",
                 "execute",
             ),
-            phases: vec![plugin_protocol::BackendOperationPhase::After],
+            phases: vec![plugmatica_protocol::BackendOperationPhase::After],
             handler: "after-customer-create".to_string(),
             order: 100,
         }],
@@ -743,11 +743,11 @@ fn direct_backend_operation_target_still_requires_plugin_dependency() {
 fn reserved_relationship_deletion_selector_needs_no_wildcard_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        subscriptions: vec![plugin_protocol::EventSubscriptionDescriptor {
+        subscriptions: vec![plugmatica_protocol::EventSubscriptionDescriptor {
             key: "relationship.subject.deleted".into(),
-            target: plugin_protocol::BackendEventTarget::new(
-                plugin_protocol::RELATIONSHIP_DELETE_SOURCE,
-                plugin_protocol::RELATIONSHIP_DELETE_EVENT,
+            target: plugmatica_protocol::BackendEventTarget::new(
+                plugmatica_protocol::RELATIONSHIP_DELETE_SOURCE,
+                plugmatica_protocol::RELATIONSHIP_DELETE_EVENT,
             ),
             handler: "relationship.subject.deleted".into(),
             order: 100,
@@ -764,9 +764,9 @@ fn reserved_relationship_deletion_selector_needs_no_wildcard_plugin_dependency()
 fn other_wildcard_event_target_still_requires_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        subscriptions: vec![plugin_protocol::EventSubscriptionDescriptor {
+        subscriptions: vec![plugmatica_protocol::EventSubscriptionDescriptor {
             key: "unbounded.events".into(),
-            target: plugin_protocol::BackendEventTarget::new("*", "entity.*.updated"),
+            target: plugmatica_protocol::BackendEventTarget::new("*", "entity.*.updated"),
             handler: "unbounded.events".into(),
             order: 100,
         }],
@@ -783,7 +783,7 @@ fn other_wildcard_event_target_still_requires_plugin_dependency() {
 #[test]
 fn relationship_owner_grants_use_normal_manifest_access_policy_validation() {
     let mut manifest = home_manifest();
-    let entity: plugin_protocol::EntityDescriptor = serde_json::from_value(json!({
+    let entity: plugmatica_protocol::EntityDescriptor = serde_json::from_value(json!({
         "key": "case_file",
         "fields": [{"name": "id", "kind": "id", "id": true,
             "nullable": false, "indexed": true}],
@@ -810,9 +810,9 @@ fn relationship_owner_grants_use_normal_manifest_access_policy_validation() {
 fn direct_backend_provider_target_still_requires_plugin_dependency() {
     let mut manifest = home_manifest();
     manifest["backend"]["descriptor"] = serde_json::to_value(PluginBackendDescriptor {
-        provider_contributions: vec![plugin_protocol::ProviderContributionDescriptor {
+        provider_contributions: vec![plugmatica_protocol::ProviderContributionDescriptor {
             key: "summary.renderer.external".to_string(),
-            target: plugin_protocol::ProviderTarget::new(
+            target: plugmatica_protocol::ProviderTarget::new(
                 "plugmatica.external-renderer",
                 "summary.renderer",
             ),
@@ -961,7 +961,7 @@ fn rejects_deployment_url_as_package_entry_point() {
 
 #[test]
 fn plugin_configuration_variables_cannot_be_forged_in_a_manifest() {
-    use plugin_protocol::{
+    use plugmatica_protocol::{
         ConfigurationProtection, ConfigurationValueType, ConfigurationVariableDescriptor,
     };
     let definition = ConfigurationVariableDescriptor {

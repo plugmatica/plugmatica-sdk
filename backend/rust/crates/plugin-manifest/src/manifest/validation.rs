@@ -1,5 +1,5 @@
 fn validate_configuration_variables(manifest: &PluginManifest, errors: &mut Vec<String>) {
-    errors.extend(plugin_protocol::validate_configuration_variables(
+    errors.extend(plugmatica_protocol::validate_configuration_variables(
         &manifest.key, &manifest.configuration_variables,
     ));
     if let Some(backend) = &manifest.backend {

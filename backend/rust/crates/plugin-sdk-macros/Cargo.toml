@@ -1,5 +1,5 @@
 [package]
-name = "plugin-sdk-macros"
+name = "plugmatica-sdk-macros"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
@@ -7,7 +7,7 @@ description = "Procedural macros for the Plugmatica backend plugin SDK."
 repository = "https://github.com/plugmatica/plugmatica-sdk"
 homepage = "https://plugmatica.com"
 readme = "README.md"
-documentation = "https://docs.rs/plugin-sdk-macros"
+documentation = "https://docs.rs/plugmatica-sdk-macros"
 rust-version = "1.94"
 keywords = ["plugmatica", "plugin", "sdk", "macros"]
 

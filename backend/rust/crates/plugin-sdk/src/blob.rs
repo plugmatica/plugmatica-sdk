@@ -1,5 +1,5 @@
 use crate::{Error, Result};
-use plugin_protocol::{
+use plugmatica_protocol::{
     BlobCommitRequest, BlobCreateRequest, BlobDeleteRequest, BlobMetadata, BlobReaderDropRequest,
     BlobReaderHandle, BlobReaderOpenRequest, BlobRef, BlobStatRequest, BlobTransferGrant,
     BlobTransferGrantRequest, BlobTransferOperation, BlobWriterDropRequest,
@@ -24,7 +24,7 @@ impl BlobClient {
     /// Creates short-lived managed content using the separately granted
     /// `temporary` storage scope and native temporary-storage provider.
     pub fn create_temporary(&self, mut request: BlobCreateRequest) -> Result<BlobMetadata> {
-        request.storage_class = plugin_protocol::BlobStorageClass::Temporary;
+        request.storage_class = plugmatica_protocol::BlobStorageClass::Temporary;
         self.create(request)
     }
 
@@ -346,12 +346,12 @@ impl Drop for BlobReader {
     }
 }
 
-fn decode_metadata(response: plugin_protocol::HostCallResponse) -> Result<BlobMetadata> {
+fn decode_metadata(response: plugmatica_protocol::HostCallResponse) -> Result<BlobMetadata> {
     decode_value(response, "blob metadata")
 }
 
 fn decode_value<T: serde::de::DeserializeOwned>(
-    response: plugin_protocol::HostCallResponse,
+    response: plugmatica_protocol::HostCallResponse,
     label: &str,
 ) -> Result<T> {
     serde_json::from_value(response.value.unwrap_or(serde_json::Value::Null))

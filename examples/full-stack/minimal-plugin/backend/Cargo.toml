@@ -8,11 +8,11 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-plugin-sdk = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-sdk" }
+plugmatica-sdk = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-sdk" }
 
 [dev-dependencies]
-plugin-sdk-tests = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-sdk-tests" }
-plugin-protocol = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-protocol" }
+plugmatica-testing = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-sdk-tests" }
+plugmatica-protocol = { version = "0.1.0", path = "../../../../backend/rust/crates/plugin-protocol" }
 
 # Allow native testing of this canonical example without the repository workspace.
 [workspace]

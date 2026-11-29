@@ -3,7 +3,7 @@
 This is an **independent plugin package source example**, not an extra operation
 inside `plugmatica-workflows` or `plugmatica-sftp`. It intentionally uses only
 public frontend `@plugmatica/plugin-sdk`, `@plugmatica/blocks`, `@plugmatica/ui-kit`
-and the public Rust `plugin-sdk`. No plugin may import another plugin's source.
+and the public Rust `plugmatica-sdk`. No plugin may import another plugin's source.
 
 The example implements **Format label**:
 
@@ -51,7 +51,7 @@ built Plugmatica CLI instead; an older published Beta may not list the template.
 The CLI personalizes the package key **in both Rust and TypeScript node IDs**.
 The public starter projection supplies published versions for
 `@plugmatica/plugin-build`, `@plugmatica/plugin-sdk`, `@plugmatica/blocks`,
-`@plugmatica/ui-kit`, `@plugmatica/i18n` and the public `plugin-sdk` Rust crate.
+`@plugmatica/ui-kit`, `@plugmatica/i18n` and the public `plugmatica-sdk` Rust crate.
 It also includes the required React and React Hook Form peers. The checked-in
 source fixture intentionally uses repository-local dependencies; only the
 public projection is portable.

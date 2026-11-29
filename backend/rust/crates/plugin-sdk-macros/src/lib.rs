@@ -47,25 +47,25 @@ pub fn plugin(_attribute: TokenStream, item: TokenStream) -> TokenStream {
         #[cfg(target_arch = "wasm32")]
         #[no_mangle]
         pub extern "C" fn plugin_alloc(len: i32) -> i32 {
-            ::plugin_sdk::__private::abi::alloc(len)
+            ::plugmatica_sdk::__private::abi::alloc(len)
         }
 
         #[cfg(target_arch = "wasm32")]
         #[no_mangle]
         pub extern "C" fn plugin_dealloc(ptr: i32, len: i32) {
-            ::plugin_sdk::__private::abi::dealloc(ptr, len)
+            ::plugmatica_sdk::__private::abi::dealloc(ptr, len)
         }
 
         #[cfg(target_arch = "wasm32")]
         #[no_mangle]
         pub extern "C" fn plugin_handle_invocation(ptr: i32, len: i32) -> i64 {
-            ::plugin_sdk::__private::abi::handle_invocation(#function_name, ptr, len)
+            ::plugmatica_sdk::__private::abi::handle_invocation(#function_name, ptr, len)
         }
 
         #[cfg(target_arch = "wasm32")]
         #[no_mangle]
         pub extern "C" fn plugin_describe() -> i64 {
-            ::plugin_sdk::__private::abi::describe(#function_name)
+            ::plugmatica_sdk::__private::abi::describe(#function_name)
         }
     }
     .into()
@@ -313,8 +313,8 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
         .unwrap_or_else(|| to_snake_case(&ident.to_string()));
     let version = options.version;
     let scope = match options.scope.as_deref().unwrap_or("context") {
-        "context" => quote!(::plugin_sdk::__private::plugin_protocol::EntityScope::Context),
-        "runtime" => quote!(::plugin_sdk::__private::plugin_protocol::EntityScope::Runtime),
+        "context" => quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityScope::Context),
+        "runtime" => quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityScope::Runtime),
         other => {
             return Err(syn::Error::new(
                 Span::call_site(),
@@ -340,11 +340,11 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
         let id = field.id;
         let indexed = field.indexed;
         let sensitivity = if field.secret {
-            quote!(::plugin_sdk::__private::plugin_protocol::FieldSensitivity::Secret)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::FieldSensitivity::Secret)
         } else if field.sensitive {
-            quote!(::plugin_sdk::__private::plugin_protocol::FieldSensitivity::Sensitive)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::FieldSensitivity::Sensitive)
         } else {
-            quote!(::plugin_sdk::__private::plugin_protocol::FieldSensitivity::Normal)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::FieldSensitivity::Normal)
         };
         let read_capability = field
             .read_capability
@@ -357,17 +357,17 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             .map(|value| quote!(Some(#value.to_string())))
             .unwrap_or_else(|| quote!(None));
         let kind = if id {
-            quote!(::plugin_sdk::__private::plugin_protocol::EntityFieldKind::Id)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldKind::Id)
         } else {
             field_kind_tokens(&field.ty)
         };
         let entity_ref = field
             .entity_ref
             .as_ref()
-            .map(|(plugin, entity)| quote!(Some(::plugin_sdk::__private::plugin_protocol::EntityRefTarget::new(#plugin, #entity))))
+            .map(|(plugin, entity)| quote!(Some(::plugmatica_sdk::__private::plugmatica_protocol::EntityRefTarget::new(#plugin, #entity))))
             .unwrap_or_else(|| quote!(None));
         quote! {
-            ::plugin_sdk::__private::plugin_protocol::EntityFieldDescriptor {
+            ::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldDescriptor {
                 name: #name.to_string(),
                 rename_from: #rename_from,
                 kind: #kind,
@@ -375,7 +375,7 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
                 nullable: #nullable,
                 id: #id,
                 indexed: #indexed,
-                access: ::plugin_sdk::__private::plugin_protocol::EntityFieldAccess {
+                access: ::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldAccess {
                     sensitivity: #sensitivity,
                     read_capability: #read_capability,
                     write_capability: #write_capability,
@@ -385,7 +385,7 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
     });
     let removed_fields = options.removed_fields.iter().map(|name| {
         quote! {
-            ::plugin_sdk::__private::plugin_protocol::EntityRemovedFieldDescriptor {
+            ::plugmatica_sdk::__private::plugmatica_protocol::EntityRemovedFieldDescriptor {
                 name: #name.to_string(),
             }
         }
@@ -401,9 +401,9 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
         .map(|field| &field.serialized_name);
 
     Ok(quote! {
-        impl ::plugin_sdk::PluginEntity for #ident {
-            fn descriptor() -> ::plugin_sdk::__private::plugin_protocol::EntityDescriptor {
-                ::plugin_sdk::__private::plugin_protocol::EntityDescriptor {
+        impl ::plugmatica_sdk::PluginEntity for #ident {
+            fn descriptor() -> ::plugmatica_sdk::__private::plugmatica_protocol::EntityDescriptor {
+                ::plugmatica_sdk::__private::plugmatica_protocol::EntityDescriptor {
                     key: #entity_key.to_string(),
                     schema_version: #version,
                     scope: #scope,
@@ -418,14 +418,14 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
 
             fn split_for_storage(
                 &self,
-            ) -> ::plugin_sdk::Result<(
-                ::plugin_sdk::__private::serde_json::Value,
-                ::std::collections::BTreeMap<String, ::plugin_sdk::__private::serde_json::Value>,
+            ) -> ::plugmatica_sdk::Result<(
+                ::plugmatica_sdk::__private::serde_json::Value,
+                ::std::collections::BTreeMap<String, ::plugmatica_sdk::__private::serde_json::Value>,
             )> {
-                let mut value = ::plugin_sdk::__private::serde_json::to_value(self)
-                    .map_err(|error| ::plugin_sdk::Error::bad_request("invalid_entity", error.to_string()))?;
+                let mut value = ::plugmatica_sdk::__private::serde_json::to_value(self)
+                    .map_err(|error| ::plugmatica_sdk::Error::bad_request("invalid_entity", error.to_string()))?;
                 let object = value.as_object_mut().ok_or_else(||
-                    ::plugin_sdk::Error::bad_request("invalid_entity", "PluginEntity must serialize as a JSON object")
+                    ::plugmatica_sdk::Error::bad_request("invalid_entity", "PluginEntity must serialize as a JSON object")
                 )?;
                 let mut secrets = ::std::collections::BTreeMap::new();
                 #(
@@ -441,19 +441,19 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             }
 
             fn merge_from_storage(
-                mut data: ::plugin_sdk::__private::serde_json::Value,
-                secrets: ::std::collections::BTreeMap<String, ::plugin_sdk::__private::serde_json::Value>,
-            ) -> ::plugin_sdk::Result<Self> {
+                mut data: ::plugmatica_sdk::__private::serde_json::Value,
+                secrets: ::std::collections::BTreeMap<String, ::plugmatica_sdk::__private::serde_json::Value>,
+            ) -> ::plugmatica_sdk::Result<Self> {
                 let object = data.as_object_mut().ok_or_else(||
-                    ::plugin_sdk::Error::internal("Stored PluginEntity is not a JSON object")
+                    ::plugmatica_sdk::Error::internal("Stored PluginEntity is not a JSON object")
                 )?;
                 #(
                     if let Some(secret) = secrets.get(#secret_names_merge) {
                         object.insert(#secret_names_merge.to_string(), secret.clone());
                     }
                 )*
-                ::plugin_sdk::__private::serde_json::from_value(data)
-                    .map_err(|error| ::plugin_sdk::Error::internal(format!("Unable to decode stored PluginEntity: {error}")))
+                ::plugmatica_sdk::__private::serde_json::from_value(data)
+                    .map_err(|error| ::plugmatica_sdk::Error::internal(format!("Unable to decode stored PluginEntity: {error}")))
             }
         }
     })
@@ -509,12 +509,12 @@ fn access_tokens(
     required_scope: Option<&str>,
 ) -> syn::Result<proc_macro2::TokenStream> {
     let visibility_tokens = match visibility {
-        "public" => quote!(::plugin_sdk::__private::plugin_protocol::ExtensionVisibility::Public),
+        "public" => quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Public),
         "protected" => {
-            quote!(::plugin_sdk::__private::plugin_protocol::ExtensionVisibility::Protected)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Protected)
         }
         "internal" => {
-            quote!(::plugin_sdk::__private::plugin_protocol::ExtensionVisibility::Internal)
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Internal)
         }
         other => {
             return Err(syn::Error::new(
@@ -550,7 +550,7 @@ fn access_tokens(
         .map(|value| quote!(Some(#value.to_string())))
         .unwrap_or_else(|| quote!(None));
     Ok(quote! {
-        ::plugin_sdk::__private::plugin_protocol::AccessPolicy {
+        ::plugmatica_sdk::__private::plugmatica_protocol::AccessPolicy {
             visibility: #visibility_tokens,
             capability: #capability,
             required_scope: #required_scope,
@@ -621,7 +621,7 @@ fn field_kind_tokens(ty: &Type) -> proc_macro2::TokenStream {
         _ => "Json",
     };
     let ident = syn::Ident::new(kind, Span::call_site());
-    quote!(::plugin_sdk::__private::plugin_protocol::EntityFieldKind::#ident)
+    quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldKind::#ident)
 }
 
 fn type_last_ident(ty: &Type) -> Option<String> {

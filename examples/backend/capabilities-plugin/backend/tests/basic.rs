@@ -1,11 +1,11 @@
 use plugmatica_example_capabilities::register_plugin;
-use plugin_protocol::{
+use plugmatica_protocol::{
     GuestInvocation, GuestInvocationValue, OutboundHttpResponse, OutboundHttpResponseBody,
     OutboundSftpOperation, OutboundSftpRequest, OutboundSftpResponse, SftpEntry,
     WorkflowManagedResourceKind, WorkflowManagedResourceRef,
 };
-use plugin_sdk::PluginRegistry;
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from, TestRuntime};
+use plugmatica_sdk::PluginRegistry;
+use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::{json, Value};
 
 

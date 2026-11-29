@@ -53,23 +53,23 @@
     "dependencyRangeStrategy": "exact-current-public-version-plus-path",
     "public": [
       {
-        "name": "plugin-protocol",
+        "name": "plugmatica-protocol",
         "path": "backend/rust/crates/plugin-protocol"
       },
       {
-        "name": "plugin-sdk-macros",
+        "name": "plugmatica-sdk-macros",
         "path": "backend/rust/crates/plugin-sdk-macros"
       },
       {
-        "name": "plugin-sdk",
+        "name": "plugmatica-sdk",
         "path": "backend/rust/crates/plugin-sdk"
       },
       {
-        "name": "plugin-sdk-tests",
+        "name": "plugmatica-testing",
         "path": "backend/rust/crates/plugin-sdk-tests"
       },
       {
-        "name": "plugmatica-plugin-describe",
+        "name": "plugmatica-describe",
         "path": "backend/rust/tools/plugin-describe"
       }
     ]

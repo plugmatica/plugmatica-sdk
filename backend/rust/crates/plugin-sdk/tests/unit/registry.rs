@@ -43,7 +43,7 @@ fn workflow_action_builder_projects_one_valid_source_less_contract() {
             .description("Create an order through the owning plugin command.")
             .category("Orders")
             .icon("ShoppingCart")
-            .idempotent(plugin_protocol::WorkflowRetryPolicy {
+            .idempotent(plugmatica_protocol::WorkflowRetryPolicy {
                 max_attempts: 3,
                 initial_backoff_seconds: 1,
                 max_backoff_seconds: 30,
@@ -328,7 +328,7 @@ fn activity_opt_in_is_producer_owned_and_updates_only_opted_in_fingerprint() {
         .activity
         .as_ref()
         .expect("opted-in event");
-    assert_eq!(opt_in.version, plugin_protocol::ACTIVITY_CONTRACT_VERSION);
+    assert_eq!(opt_in.version, plugmatica_protocol::ACTIVITY_CONTRACT_VERSION);
     assert_eq!(opt_in.subjects_field, "activitySubjects");
     assert_ne!(before, descriptor.events[0].contract_fingerprint);
     let mut other = PluginRegistry::new();

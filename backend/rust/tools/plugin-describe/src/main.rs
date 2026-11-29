@@ -1,5 +1,5 @@
 use anyhow::{anyhow, bail, Context, Result};
-use plugin_protocol::{reserved_managed_column_for_field, PluginBackendDescriptor, MAX_BACKEND_DESCRIPTOR_BYTES};
+use plugmatica_protocol::{reserved_managed_column_for_field, PluginBackendDescriptor, MAX_BACKEND_DESCRIPTOR_BYTES};
 use std::env;
 use std::fmt::Display;
 use std::fs;
@@ -310,7 +310,7 @@ fn wasmtime_result<T>(
 #[cfg(test)]
 mod tests {
     use super::{inspect, validate_descriptor};
-    use plugin_protocol::{
+    use plugmatica_protocol::{
         managed_storage_identifier, reserved_managed_column_for_field,
         PLUGIN_DESCRIPTOR_VERSION, PLUGIN_HOST_CALL_ABI_VERSION,
         PLUGIN_INVOCATION_ABI_VERSION, PLUGIN_PROTOCOL_VERSION,

@@ -40,7 +40,7 @@ function workflowVisible(event: WorkflowEvent): boolean {
 
 /**
  * Compare the Workflow-facing backend contract using the same version/fingerprint
- * rules enforced by plugin-protocol's authoritative upgrade checker.
+ * rules enforced by plugmatica-protocol's authoritative upgrade checker.
  */
 export function compareBackendWorkflowCompatibility(
   previous: Record<string, unknown>,

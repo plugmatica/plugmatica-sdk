@@ -1,12 +1,12 @@
 # Full-stack package example
 
 One plugin package with frontend and backend facets. The frontend uses the public
-`usePluginApi()` client to call `GET /hello`, implemented by `plugin-sdk`'s
+`usePluginApi()` client to call `GET /hello`, implemented by `plugmatica-sdk`'s
 `PluginRegistry::route_with_access` in the Rust backend. The installed host
 mediates authentication, authorization and guest execution policy.
 
 This is the canonical source for the `full-stack-minimal` portable starter.
-Generated projects carry a native `plugin-sdk-tests` regression, an independent
+Generated projects carry a native `plugmatica-testing` regression, an independent
 Cargo workspace and public dependency versions. They need no monorepo checkout.
 
 From a generated project: `pnpm install`, `pnpm check`, `pnpm build`,

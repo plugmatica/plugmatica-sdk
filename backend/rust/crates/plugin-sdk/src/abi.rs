@@ -1,5 +1,5 @@
 use crate::PluginRegistry;
-use plugin_protocol::{GuestInvocationRequest, GuestInvocationResponse, PluginBackendDescriptor};
+use plugmatica_protocol::{GuestInvocationRequest, GuestInvocationResponse, PluginBackendDescriptor};
 use std::alloc::{alloc as raw_alloc, dealloc as raw_dealloc, Layout};
 
 const MAX_ABI_REQUEST_BYTES: usize = 8 * 1024 * 1024;
@@ -40,7 +40,7 @@ pub fn dealloc(ptr: i32, len: i32) {
 pub fn handle_invocation(factory: fn(&mut PluginRegistry), ptr: i32, len: i32) -> i64 {
     let response = match read_json::<GuestInvocationRequest>(ptr, len) {
         Ok(request) => build_registry(factory).handle(request),
-        Err(code) => GuestInvocationResponse::failure(plugin_protocol::PluginInvocationError {
+        Err(code) => GuestInvocationResponse::failure(plugmatica_protocol::PluginInvocationError {
             code: code.to_string(),
             message: "Guest invocation request could not be decoded".to_string(),
             status: Some(400),

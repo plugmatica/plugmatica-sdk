@@ -154,7 +154,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
-name = "plugin-protocol"
+name = "plugmatica-example-composition"
+version = "1.0.0"
+dependencies = [
+ "plugmatica-protocol",
+ "plugmatica-sdk",
+ "plugmatica-testing",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "plugmatica-protocol"
 version = "0.1.0"
 dependencies = [
  "percent-encoding",
@@ -165,11 +176,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "plugin-sdk"
+name = "plugmatica-sdk"
 version = "0.1.0"
 dependencies = [
- "plugin-protocol",
- "plugin-sdk-macros",
+ "plugmatica-protocol",
+ "plugmatica-sdk-macros",
  "serde",
  "serde_json",
  "serde_urlencoded",
@@ -177,7 +188,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "plugin-sdk-macros"
+name = "plugmatica-sdk-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -186,26 +197,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "plugin-sdk-tests"
+name = "plugmatica-testing"
 version = "0.1.0"
 dependencies = [
- "plugin-protocol",
- "plugin-sdk",
+ "plugmatica-protocol",
+ "plugmatica-sdk",
  "serde",
  "serde_json",
  "sha2",
  "uuid",
-]
-
-[[package]]
-name = "plugmatica-example-composition"
-version = "1.0.0"
-dependencies = [
- "plugin-protocol",
- "plugin-sdk",
- "plugin-sdk-tests",
- "serde",
- "serde_json",
 ]
 
 [[package]]

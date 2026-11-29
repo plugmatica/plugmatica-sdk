@@ -4,7 +4,7 @@
 use super::{normalize_key, CustomRegistration, PluginRegistry, ValueHandler, ValueRegistration};
 use crate::operation::RegisteredValueHandler;
 use crate::TypedOperation;
-use plugin_protocol::{
+use plugmatica_protocol::{
     AccessPolicy, BackendCallableDescriptor, BackendContractDefinition,
     BackendCustomOperationDescriptor,
 };

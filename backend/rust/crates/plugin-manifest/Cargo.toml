@@ -8,10 +8,10 @@ publish = false
 
 [features]
 default = []
-schema = ["dep:schemars", "plugin-protocol/schema"]
+schema = ["dep:schemars", "plugmatica-protocol/schema"]
 
 [dependencies]
-plugin-protocol = { path = "../plugin-protocol" }
+plugmatica-protocol = { path = "../plugin-protocol" }
 semver = "1.0"
 serde_path_to_error = "0.1"
 serde = { workspace = true,  features = ["derive"] }

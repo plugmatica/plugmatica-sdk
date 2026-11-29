@@ -1,4 +1,4 @@
-use plugin_protocol::normalize_plugin_http_method;
+use plugmatica_protocol::normalize_plugin_http_method;
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

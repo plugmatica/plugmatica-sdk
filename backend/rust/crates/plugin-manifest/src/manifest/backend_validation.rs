@@ -462,7 +462,7 @@ fn validate_backend_descriptor(
             }
         }
         for (operation, access) in &entity.operation_access {
-            if !plugin_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str())
+            if !plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str())
             {
                 errors.push(format!(
                     "backend entity '{}' restricts unknown standard operation '{}'",
@@ -503,14 +503,14 @@ fn validate_backend_descriptor(
             errors,
         );
         match &augmentation.target {
-            plugin_protocol::EntityAugmentationTarget::Entity { entity, .. } => {
+            plugmatica_protocol::EntityAugmentationTarget::Entity { entity, .. } => {
                 validate_required_string(
                     entity,
                     "backend.descriptor.entityAugmentations[].target.entity",
                     errors,
                 );
             }
-            plugin_protocol::EntityAugmentationTarget::Augmentation { augmentation, .. } => {
+            plugmatica_protocol::EntityAugmentationTarget::Augmentation { augmentation, .. } => {
                 validate_required_string(
                     augmentation,
                     "backend.descriptor.entityAugmentations[].target.augmentation",
@@ -792,17 +792,17 @@ fn validate_backend_descriptor(
 }
 
 fn validate_entity_ref_descriptor(
-    field: &plugin_protocol::EntityFieldDescriptor,
+    field: &plugmatica_protocol::EntityFieldDescriptor,
     label: &str,
     errors: &mut Vec<String>,
 ) {
     match (field.kind, field.entity_ref.as_ref()) {
-        (plugin_protocol::EntityFieldKind::EntityRef, Some(target)) => {
+        (plugmatica_protocol::EntityFieldKind::EntityRef, Some(target)) => {
             if let Err(error) = target.validate() {
                 errors.push(format!("{label} has invalid entityRef target: {error}"));
             }
         }
-        (plugin_protocol::EntityFieldKind::EntityRef, None) => errors.push(format!(
+        (plugmatica_protocol::EntityFieldKind::EntityRef, None) => errors.push(format!(
             "{label} is EntityRef and must declare entityRef plugin/entity metadata"
         )),
         (_, Some(_)) => errors.push(format!(
@@ -813,7 +813,7 @@ fn validate_entity_ref_descriptor(
 }
 
 fn validate_callable_descriptors(
-    values: &[plugin_protocol::BackendCallableDescriptor],
+    values: &[plugmatica_protocol::BackendCallableDescriptor],
     label: &str,
     errors: &mut Vec<String>,
 ) {
@@ -914,8 +914,8 @@ fn descriptor_external_target_plugins<'a>(
         // selector is exempt: all other external event targets still require
         // a concrete declared dependency. The backend graph independently
         // enforces the exact relationships.authorize manifest capability.
-        if target == plugin_protocol::RELATIONSHIP_DELETE_SOURCE
-            && value.target.event == plugin_protocol::RELATIONSHIP_DELETE_EVENT
+        if target == plugmatica_protocol::RELATIONSHIP_DELETE_SOURCE
+            && value.target.event == plugmatica_protocol::RELATIONSHIP_DELETE_EVENT
         {
             continue;
         }

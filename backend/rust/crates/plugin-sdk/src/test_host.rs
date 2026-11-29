@@ -1,7 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn dispatch(
-    request: plugin_protocol::HostCallRequest,
-) -> plugin_protocol::HostCallResponse {
+    request: plugmatica_protocol::HostCallRequest,
+) -> plugmatica_protocol::HostCallResponse {
     crate::host_abi::native::dispatch(request)
 }
 

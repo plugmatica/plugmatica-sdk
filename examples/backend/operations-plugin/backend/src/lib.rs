@@ -1,4 +1,4 @@
-use plugin_sdk::prelude::*;
+use plugmatica_sdk::prelude::*;
 
 #[derive(Deserialize)]
 struct RouteQuery { verbose: Option<bool> }

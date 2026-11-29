@@ -1,5 +1,5 @@
 use crate::{Error, Method, Result};
-use plugin_protocol::{PluginHttpRequest, PluginHttpResponse};
+use plugmatica_protocol::{PluginHttpRequest, PluginHttpResponse};
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
 use std::{collections::HashMap, str::FromStr};

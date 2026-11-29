@@ -8,11 +8,11 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-plugin-sdk = { version = "0.1.0" }
+plugmatica-sdk = { version = "0.1.0" }
 
 [dev-dependencies]
-plugin-sdk-tests = { version = "0.1.0" }
-plugin-protocol = { version = "0.1.0" }
+plugmatica-testing = { version = "0.1.0" }
+plugmatica-protocol = { version = "0.1.0" }
 
 # Allow native testing of this canonical example without the repository workspace.
 [workspace]

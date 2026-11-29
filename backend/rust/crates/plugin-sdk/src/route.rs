@@ -1,5 +1,5 @@
 use crate::{Method, Request, Response, Result};
-use plugin_protocol::{BackendRouteDescriptor, PluginRoutePattern};
+use plugmatica_protocol::{BackendRouteDescriptor, PluginRoutePattern};
 use std::sync::Arc;
 
 /// Type alias for HTTP handler.
@@ -11,7 +11,7 @@ pub(crate) struct Route {
     handler_name: String,
     handler: Arc<dyn Fn(crate::PluginContext, Request) -> Result<Response> + Send + Sync>,
     pattern: PluginRoutePattern,
-    access: plugin_protocol::AccessPolicy,
+    access: plugmatica_protocol::AccessPolicy,
 }
 
 impl Route {
@@ -21,7 +21,7 @@ impl Route {
         path: impl Into<String>,
         handler_name: impl Into<String>,
         handler: impl Fn(crate::PluginContext, Request) -> Result<Response> + Send + Sync + 'static,
-        access: plugin_protocol::AccessPolicy,
+        access: plugmatica_protocol::AccessPolicy,
     ) -> std::result::Result<Self, String> {
         let path = path.into();
         let pattern = PluginRoutePattern::parse(&path)?;
@@ -50,7 +50,7 @@ impl Route {
         &*self.handler
     }
     /// Match path.
-    pub fn match_path(&self, path: &str) -> Option<plugin_protocol::PluginRouteMatch> {
+    pub fn match_path(&self, path: &str) -> Option<plugmatica_protocol::PluginRouteMatch> {
         self.pattern.match_path(path)
     }
     /// Performs the `descriptor` operation exposed by `Route`.

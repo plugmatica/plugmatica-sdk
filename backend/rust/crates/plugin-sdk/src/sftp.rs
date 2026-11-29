@@ -1,5 +1,5 @@
 use crate::{Error, PluginContext, Result};
-use plugin_protocol::{HostCallRequest, OutboundSftpRequest, OutboundSftpResponse};
+use plugmatica_protocol::{HostCallRequest, OutboundSftpRequest, OutboundSftpResponse};
 
 #[derive(Clone)]
 /// Client for invoking outbound SFTP host services.

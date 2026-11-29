@@ -1,5 +1,5 @@
 use super::*;
-use plugin_protocol::{
+use plugmatica_protocol::{
     HostCallResponse, PluginActor, PluginExecutionScope, PluginInvocationContext,
 };
 use serde::Deserialize;
@@ -97,7 +97,7 @@ fn object_read_uses_generic_host_call() {
 #[test]
 fn object_read_propagates_host_failure() {
     let _guard = crate::native_host::install(|_| {
-        HostCallResponse::failure(plugin_protocol::PluginInvocationError {
+        HostCallResponse::failure(plugmatica_protocol::PluginInvocationError {
             code: "capability_denied".to_string(),
 
             message: "object read is not permitted".to_string(),
@@ -253,7 +253,7 @@ fn versioned_setting_get_decodes_value_and_revision() {
         HostCallRequest::SettingGetVersioned { key } => {
             assert_eq!(key, "defaults");
             HostCallResponse::value(
-                serde_json::to_value(plugin_protocol::StoredSettingWire {
+                serde_json::to_value(plugmatica_protocol::StoredSettingWire {
                     revision: 7,
                     value: json!({ "status": "active" }),
                 })
@@ -378,7 +378,7 @@ fn user_setting_get_uses_current_user_host_call() {
         HostCallRequest::UserSettingGetVersioned { key } => {
             assert_eq!(key, "customer.list");
             HostCallResponse::value(
-                serde_json::to_value(plugin_protocol::StoredSettingWire {
+                serde_json::to_value(plugmatica_protocol::StoredSettingWire {
                     revision: 5,
                     value: json!({ "pageSize": 25 }),
                 })
@@ -409,7 +409,7 @@ fn conditional_user_setting_write_propagates_revision_conflict() {
             assert_eq!(key, "customer.list");
             assert_eq!(value, json!({ "pageSize": 50 }));
             assert_eq!(expected_revision, 2);
-            HostCallResponse::failure(plugin_protocol::PluginInvocationError {
+            HostCallResponse::failure(plugmatica_protocol::PluginInvocationError {
                 code: "setting_revision_conflict".to_string(),
                 message: "Setting revision does not match".to_string(),
                 status: Some(409),
@@ -442,7 +442,7 @@ fn conditional_setting_write_propagates_revision_conflict() {
             assert_eq!(key, "defaults");
             assert_eq!(value, json!({ "status": "inactive" }));
             assert_eq!(expected_revision, 3);
-            HostCallResponse::failure(plugin_protocol::PluginInvocationError {
+            HostCallResponse::failure(plugmatica_protocol::PluginInvocationError {
                 code: "setting_revision_conflict".to_string(),
                 message: "Setting revision does not match".to_string(),
                 status: Some(409),

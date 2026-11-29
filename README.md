@@ -31,11 +31,15 @@ for the SDK release contract.
 
 | Crate | Purpose |
 | --- | --- |
-| [`plugin-protocol`](backend/rust/crates/plugin-protocol/README.md) | Backend wire types and protocol contracts. |
-| [`plugin-sdk`](backend/rust/crates/plugin-sdk/README.md) | Rust SDK for backend plugins compiled to WASM. |
-| [`plugin-sdk-macros`](backend/rust/crates/plugin-sdk-macros/README.md) | Procedural macros for backend plugin development. |
-| [`plugin-sdk-tests`](backend/rust/crates/plugin-sdk-tests/README.md) | Native plugin testing helpers and fixtures. |
-| [`plugmatica-plugin-describe`](backend/rust/tools/plugin-describe/README.md) | WASM descriptor generation and schema-upgrade validation. |
+| [`plugmatica-protocol`](backend/rust/crates/plugin-protocol/README.md) | Backend wire types and protocol contracts. |
+| [`plugmatica-sdk`](backend/rust/crates/plugin-sdk/README.md) | Rust SDK for backend plugins compiled to WASM. |
+| [`plugmatica-sdk-macros`](backend/rust/crates/plugin-sdk-macros/README.md) | Procedural macros for backend plugin development. |
+| [`plugmatica-testing`](backend/rust/crates/plugin-sdk-tests/README.md) | Native plugin testing helpers and fixtures. |
+| [`plugmatica-describe`](backend/rust/tools/plugin-describe/README.md) | WASM descriptor generation and schema-upgrade validation. |
+
+Published Rust crates use the `plugmatica-<responsibility>` naming convention.
+The `plugmatica-describe` crate installs the `plugmatica-plugin-describe`
+executable used by Plugin Build.
 
 The five crates above are intended for registry publication. The repository also
 owns the [manifest](backend/rust/crates/plugin-manifest/README.md),

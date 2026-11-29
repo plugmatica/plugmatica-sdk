@@ -1,6 +1,6 @@
 use super::*;
 use crate::native_host;
-use plugin_protocol::{
+use plugmatica_protocol::{
     HostCallResponse, PluginActor, PluginExecutionScope, PluginInvocationContext,
     WorkflowExecutionStatus,
 };

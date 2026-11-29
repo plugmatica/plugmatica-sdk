@@ -1,5 +1,5 @@
-use plugin_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
-use plugin_sdk_tests::{assert_descriptor_valid, registry_from, TestRuntime};
+use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
+use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use plugmatica_example_notes::register_plugin;
 use serde_json::json;
 
