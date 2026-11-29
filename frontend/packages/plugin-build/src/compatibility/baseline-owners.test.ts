@@ -66,6 +66,43 @@ test("repository/Git baseline owners preserve version, diagnostics and provenanc
   assert.equal(tagged?.installedAt, undefined);
 }));
 
+test("Git baselines resolve directory aliases and historical-only paths without allowing repository escapes", async () => fixture(async (root) => {
+  const repositoryRoot = path.join(root, "repo");
+  const projectRoot = path.join(repositoryRoot, "plugin");
+  const historyPath = path.join(projectRoot, "old", "baseline.json");
+  writeContractBaselineFile(historyPath, { formatVersion: 1, pluginId, pluginVersion: "1.4.2", contract });
+  const git = (...args: string[]) => {
+    const result = spawnSync("git", args, { cwd: repositoryRoot, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr ?? String(result.error));
+  };
+  git("init", "--quiet"); git("add", ".");
+  git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "baseline");
+  git("tag", "v1");
+  // Junctions work without symlink privileges on Windows; on POSIX this is a directory symlink.
+  const alias = path.join(root, "alias");
+  fs.symlinkSync(repositoryRoot, alias, "junction");
+  const aliasedProject = path.join(alias, "plugin");
+  fs.rmSync(path.dirname(historyPath), { recursive: true });
+  const canonicalProject = fs.realpathSync.native(projectRoot);
+  const canonicalRepository = fs.realpathSync.native(repositoryRoot);
+  const cases = [
+    [aliasedProject, "old/baseline.json"],
+    [canonicalProject, path.join(aliasedProject, "old", "baseline.json")],
+    [aliasedProject, path.join(canonicalProject, "old", "baseline.json")],
+  ];
+  for (const [project, baselinePath] of cases) {
+    const baseline = await new GitTagContractBaselineProvider({ tag: "v1", baselinePath }).resolve(context(project));
+    assert.deepEqual(baseline?.contract, contract);
+    assert.equal(baseline?.provenance.reference, "git:v1:plugin/old/baseline.json");
+  }
+  for (const baselinePath of ["../../outside.json", "..", path.dirname(canonicalRepository), canonicalRepository,
+    path.join(root, "repo-other", "missing", "baseline.json")]) {
+    await assert.rejects(new GitTagContractBaselineProvider({ tag: "v1", baselinePath }).resolve(context(aliasedProject)), /outside repository/);
+  }
+  assert.equal(await new GitTagContractBaselineProvider({ tag: "missing", baselinePath: "old/baseline.json" }).resolve(context(aliasedProject)), null);
+  assert.equal(await new GitTagContractBaselineProvider({ tag: "v1", baselinePath: "old/missing.json" }).resolve(context(aliasedProject)), null);
+}));
+
 test("registry keeps publication and cache metadata without exposing installed time or bypassing publish authority", async () => fixture(async (root) => {
   let calls = 0;
   const registry = new RegistryContractBaselineProvider({
