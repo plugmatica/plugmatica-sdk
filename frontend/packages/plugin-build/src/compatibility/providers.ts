@@ -163,25 +163,30 @@ export class GitTagContractBaselineProvider implements ContractBaselineProvider 
     });
     if (rootResult.status !== 0 || !rootResult.stdout.trim()) return null;
 
-    const repositoryRoot = path.resolve(rootResult.stdout.trim());
+    // Git and Node can spell the same directory differently (for example,
+    // macOS /var versus /private/var or Windows short directory names).
+    const repositoryRoot = fs.realpathSync.native(rootResult.stdout.trim());
     const configured = this.options.baselinePath ?? "plugmatica.contract.json";
-    const baselineFile = path.isAbsolute(configured)
+    const absolute = path.isAbsolute(configured);
+    const baselineFile = absolute
       ? path.resolve(configured)
-      : path.resolve(context.projectRoot, configured);
-    const relativeBaseline = path
-      .relative(repositoryRoot, baselineFile)
-      .replaceAll(path.sep, "/");
-    if (
-      !relativeBaseline ||
-      relativeBaseline.startsWith("../") ||
-      path.isAbsolute(relativeBaseline)
-    ) {
+      : path.resolve(fs.realpathSync.native(context.projectRoot), configured);
+    let relativeBaseline = path.relative(repositoryRoot, baselineFile);
+    if (absolute && isOutsideRepository(relativeBaseline)) {
+      // An absolute path may use another alias for the repository. Resolve
+      // existing parent directories, not the historical Git object's filename.
+      relativeBaseline = path.relative(
+        repositoryRoot,
+        path.join(realPathWithMissingParents(path.dirname(baselineFile)), path.basename(baselineFile)),
+      );
+    }
+    if (!relativeBaseline || isOutsideRepository(relativeBaseline)) {
       throw new Error(
         `Git Contract Baseline '${baselineFile}' is outside repository '${repositoryRoot}'.`,
       );
     }
 
-    const reference = `${this.options.tag}:${relativeBaseline}`;
+    const reference = `${this.options.tag}:${relativeBaseline.replaceAll(path.sep, "/")}`;
     const show = spawnSync(git, ["show", reference], {
       cwd: repositoryRoot,
       encoding: "utf8",
@@ -200,6 +205,23 @@ export class GitTagContractBaselineProvider implements ContractBaselineProvider 
         mismatchLabel: "Git Contract Baseline",
       },
     );
+  }
+}
+
+function isOutsideRepository(relative: string): boolean {
+  return relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+}
+
+// A path in a historical Git tree need not exist in the current working tree.
+// Retain missing path components while canonicalizing the existing ancestor.
+function realPathWithMissingParents(directory: string): string {
+  try {
+    return fs.realpathSync.native(directory);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    const parent = path.dirname(directory);
+    if ((code !== "ENOENT" && code !== "ENOTDIR") || parent === directory) throw error;
+    return path.join(realPathWithMissingParents(parent), path.basename(directory));
   }
 }
 

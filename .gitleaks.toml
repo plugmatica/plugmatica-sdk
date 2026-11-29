@@ -1,3 +1,45 @@
 title = "SDK secret scanning"
 [extend]
 useDefault = true
+
+# Keep all default detection rules. Allow only reviewed non-secret literals
+# in their owning files, and only for the generic API-key rule.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Fixed UUID input to deterministic PluginId unit test; not an authentication key"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^9f244e07-f9dd-4d1f-b746-3813edaa729e$''']
+paths = [
+    '''^backend/rust/crates/plugin-sdk/src/entity\.rs$''',
+]
+
+[[rules.allowlists]]
+description = "Local development JDBC port and database name; not a credential"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^5432/keycloak$''']
+paths = [
+    '''^frontend/packages/plugin-build/dev-target/compose\.yaml$''',
+]
+
+[[rules.allowlists]]
+description = "Ordinary i18n documentation wording; not a credential"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^duplicate/variant$''']
+paths = [
+    '''^frontend/packages/plugin-build/README\.md$''',
+]
+
+[[rules.allowlists]]
+description = "ScopedI18nApi is a TypeScript type, not a credential (also present in the API snapshot)"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^ScopedI18nApi$''']
+paths = [
+    '''^frontend/packages/plugin-sdk/src/types\.ts$''',
+    '''^release/api-baseline\.json$''',
+]
