@@ -72,6 +72,13 @@
         "apiEntryPoint": "src/lib.rs"
       },
       {
+        "name": "plugmatica-manifest",
+        "path": "backend/rust/crates/plugin-manifest",
+        "stability": "beta",
+        "publishOrder": 15,
+        "apiEntryPoint": "src/lib.rs"
+      },
+      {
         "name": "plugmatica-sdk-macros",
         "path": "backend/rust/crates/plugin-sdk-macros",
         "stability": "beta",

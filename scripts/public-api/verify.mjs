@@ -45,7 +45,7 @@ const current = buildPublicApiSurface(root, {
 });
 const expected = rustOnly ? {...prior,npm:{}} : prior;
 assert.equal(Object.keys(current.npm).length,rustOnly?0:6);
-assert.equal(Object.keys(current.crates).length,4);
+assert.equal(Object.keys(current.crates).length,5);
 const changes = diffSurface(expected,current);
 if(changes.length){console.error(JSON.stringify({fingerprint:changeFingerprint(changes),targets:affectedVersions(changes,current),changes},null,2));throw new Error('SDK public API drift; review changes against the accepted baseline.');}
-console.log(`SDK public API compatibility PASS (${rustOnly?'4 Rust library crates': '6 npm packages, 4 Rust library crates'}; ${mode}).`);
+console.log(`SDK public API compatibility PASS (${rustOnly?'5 Rust library crates': '6 npm packages, 5 Rust library crates'}; ${mode}).`);

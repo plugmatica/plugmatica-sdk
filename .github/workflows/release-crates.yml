@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Release libraries first; descriptor after libraries are published'
+        description: 'Initial libraries, descriptor or independent manifest release'
         type: choice
-        options: [libraries, descriptor]
+        options: [libraries, descriptor, manifest]
         default: libraries
       publish:
         description: 'Publish to crates.io (false = verification only)'
@@ -51,6 +51,11 @@ jobs:
       - name: Verify descriptor package after library publication
         if: inputs.target == 'descriptor'
         run: cargo publish --dry-run --locked --registry crates-io --manifest-path backend/rust/tools/plugin-describe/Cargo.toml
+      - name: Verify manifest with schema support
+        if: inputs.target == 'manifest'
+        run: |
+          cargo test --locked --manifest-path backend/rust/Cargo.toml -p plugmatica-manifest --all-features
+          cargo publish --dry-run --locked --all-features --registry crates-io --manifest-path backend/rust/Cargo.toml -p plugmatica-manifest
       - run: git diff --exit-code
   publish:
     if: inputs.publish && !github.event.repository.private && github.repository == 'plugmatica/plugmatica-sdk' && github.ref == 'refs/heads/main'
@@ -80,6 +85,9 @@ jobs:
               ;;
             descriptor)
               cargo publish --locked --registry crates-io --manifest-path backend/rust/tools/plugin-describe/Cargo.toml
+              ;;
+            manifest)
+              cargo publish --locked --all-features --registry crates-io --manifest-path backend/rust/Cargo.toml -p plugmatica-manifest
               ;;
             *) exit 1 ;;
           esac
@@ -130,3 +138,56 @@ jobs:
         run: |
           cargo +1.100.1 install --locked --registry crates-io --version '=0.1.0' --root "$RUNNER_TEMP/sdk-tools" plugmatica-describe
           test "$("$RUNNER_TEMP/sdk-tools/bin/plugmatica-plugin-describe" --version)" = 'plugmatica-plugin-describe 0.1.0'
+      - name: Independent registry manifest consumer
+        if: inputs.target == 'manifest'
+        working-directory: ${{ runner.temp }}
+        run: |
+          cargo +1.100.1 new manifest-consumer --lib --vcs none --edition 2024
+          cd manifest-consumer
+          cat >> Cargo.toml <<'MANIFEST'
+          plugmatica-manifest = { version = "=0.1.0", features = ["schema"] }
+          plugmatica-protocol = "=0.1.0"
+          serde_json = "1"
+          schemars = "1"
+          MANIFEST
+          cat > src/lib.rs <<'RUST'
+          #[cfg(test)]
+          mod tests {
+              use plugmatica_manifest::{PluginManifest, ProtocolMetadata, PLUGIN_MANIFEST_VERSION};
+              use plugmatica_protocol::{PluginBackendDescriptor, PLUGIN_PROTOCOL_VERSION};
+              use serde_json::json;
+
+              #[test]
+              fn manifest_and_host_share_protocol_types() {
+                  let descriptor = PluginBackendDescriptor::default();
+                  let value = json!({
+                      "manifestVersion": PLUGIN_MANIFEST_VERSION,
+                      "protocolVersion": PLUGIN_PROTOCOL_VERSION,
+                      "key": "plugmatica.registry-consumer",
+                      "name": "Registry consumer",
+                      "version": "0.1.0",
+                      "description": "Independent manifest validation test",
+                      "author": "Plugmatica",
+                      "backend": {
+                          "entryPoint": "backend/plugin.wasm",
+                          "capabilities": [],
+                          "descriptor": descriptor
+                      }
+                  });
+                  let manifest = PluginManifest::parse_detailed(value.clone()).unwrap();
+                  let actual: PluginBackendDescriptor = manifest.backend.unwrap().descriptor;
+                  assert_eq!(actual, descriptor);
+                  assert_eq!(ProtocolMetadata::current().protocol_version, PLUGIN_PROTOCOL_VERSION);
+                  let schema = schemars::schema_for!(PluginManifest);
+                  assert!(serde_json::to_value(schema).unwrap().is_object());
+                  let mut invalid = value;
+                  invalid["manifestVersion"] = json!(0);
+                  assert!(!PluginManifest::parse_detailed(invalid).unwrap_err().diagnostics.is_empty());
+              }
+          }
+          RUST
+          cargo +1.100.1 generate-lockfile
+          cargo +1.100.1 metadata --locked --format-version 1 | jq -e '
+            [.packages[] | select(.name == "plugmatica-protocol" or .name == "plugmatica-manifest")]
+            | length == 2 and all(.version == "0.1.0" and (.source | startswith("registry+")))'
+          cargo +1.100.1 test --locked

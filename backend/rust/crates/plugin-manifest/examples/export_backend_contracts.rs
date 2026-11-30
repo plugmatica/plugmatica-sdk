@@ -1,4 +1,4 @@
-use plugin_manifest::{PluginManifest, ProtocolMetadata};
+use plugmatica_manifest::{PluginManifest, ProtocolMetadata};
 use plugmatica_protocol::PluginBackendDescriptor;
 use serde::Serialize;
 use std::{env, fs, path::PathBuf};

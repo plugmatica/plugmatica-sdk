@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {buildPublicApiSurface,loadTypeScript} from './public-api-extractor.mjs';
+import {buildPublicApiSurface,loadTypeScript,extractRustPublicImplMembers} from './public-api-extractor.mjs';
 import {diffSurface} from './public-api-changes.mjs';
 const snap={kind:'TypeAliasDeclaration',signature:'export type Upstream=string;',source:'upstream/src/index.ts'};
 test('canonical snapshot reexports are expanded; removing or changing an SDK symbol is detected',t=>{
@@ -46,4 +46,31 @@ test('compiler resolution requires an exact owner-local installation, never an e
   if(version==='5.9.3') assert.equal(loadTypeScript(owner.manifest).version,version);
   else assert.throws(()=>loadTypeScript(owner.manifest),/Expected TypeScript 5\.9\.3, found 5\.8\.3/);
  }
+});
+
+
+test('Rust item includes expose types and inherent methods with actual source paths', t => {
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'sdk-rust-includes-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const src=path.join(root,'src');fs.mkdirSync(path.join(src,'parts'),{recursive:true});
+ fs.writeFileSync(path.join(root,'Cargo.toml'),'[package]\nname="test-manifest"\nversion="0.1.0"\n');
+ const policy=path.join(root,'policy.json'), entry=path.join(src,'lib.rs');
+ fs.writeFileSync(policy,JSON.stringify({npm:{public:[]},crates:{public:[{name:'test-manifest',path:'.',publishOrder:1,apiEntryPoint:'src/lib.rs'}]}}));
+ fs.writeFileSync(entry,'include!("parts/model.rs"); include!("parts/impls.rs");');
+ fs.writeFileSync(path.join(src,'parts/model.rs'),'pub struct Manifest { pub name: String }');
+ const impls=path.join(src,'parts/impls.rs');
+ fs.writeFileSync(impls,'impl Manifest { pub fn validate(&self) -> bool { true } pub const fn kind(&self) -> u32 { 1 } pub const fn order(&self) -> u32 { 2 } }');
+ const read=()=>buildPublicApiSurface(root,{includeTypeScript:false,requireTypeScript:false,releasePolicyPath:policy});
+ const before=read(), symbols=before.crates['test-manifest'].symbols;
+ assert.equal(symbols.Manifest.source,'src/parts/model.rs');
+ assert.equal(symbols['Manifest::validate'].source,'src/parts/impls.rs');
+ assert.equal(symbols['Manifest::kind'].kind,'impl-fn');
+ assert.equal(symbols['Manifest::order'].kind,'impl-fn');
+ assert(!symbols['Manifest::fn']);
+ assert(extractRustPublicImplMembers(entry,'Manifest').every(member=>member.source===impls.split(path.sep).join('/')));
+ fs.writeFileSync(impls,'impl Manifest { pub fn validate(&self) -> String { String::new() } }');
+ assert(diffSurface(before,read()).some(change=>change.symbol==='Manifest::validate'&&change.change==='signature'));
+ fs.writeFileSync(impls,'include!("impls.rs");');
+ assert.throws(read,/Cyclic Rust include/);
+ fs.writeFileSync(entry,'include!("../outside.rs");');
+ assert.throws(read,/Unsupported Rust item include/);
 });

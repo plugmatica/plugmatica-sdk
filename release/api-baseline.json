@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generator": "plugmatica-source-surface-v2",
-  "surfaceDigest": "2f0ff672f369b75be9b546df2bd6dd52b544aeb196f861a753e29f23b5c82392",
+  "surfaceDigest": "5ae68c11bd1d39571558fc0d33b137da0340f1ec496cf33b7ed5c7eb28d224c0",
   "npm": {
     "@plugmatica/blocks": {
       "entryPoints": {
@@ -5401,6 +5401,444 @@
     }
   },
   "crates": {
+    "plugmatica-manifest": {
+      "source": "src/lib.rs",
+      "symbols": {
+        "BackendPlugin": {
+          "fingerprint": "5a53640b5b04771d479952b106eee612f75080bd36686bdbdcbb240bc75eae21",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct BackendPlugin{pub entry_point:String,#[serde(default)]pub capabilities:Vec<PluginCapability>,pub descriptor:PluginBackendDescriptor,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "ExtensionContractDefinition": {
+          "fingerprint": "4ae7dc395aafa6df7eb781c3a503dc0608c3c6830e76d9a681f746b0746684f1",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct ExtensionContractDefinition{pub id:String,pub version:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "ExtensionContractRequirement": {
+          "fingerprint": "e9865087042fe2745da95c97d045cb8b9eb9171ff5c585fcfba0b39612ea7324",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct ExtensionContractRequirement{pub id:String,pub version:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "ExtensionKind": {
+          "fingerprint": "7a7282ebedbdd89bcc9145f601d7e77dfc7b4ae9f1419dc0401648d8d561d06f",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum ExtensionKind{Ui,OperationHook,EventHandler,Provider,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "ExtensionSurface": {
+          "fingerprint": "7a81d46122f4334cf5ca035cf186ed0d0a95f3751d4ec8d68b4e86f62184a8f8",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum ExtensionSurface{Page,PageHeader,Grid,NavMenu,Form,Field,Card,Action,Table,Chart,Metric,Tabs,Panel,Dialog,SettingsSection,Wizard,Slot,SlotFrame,SlotContainer,Custom,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "FrontendPlugin": {
+          "fingerprint": "d4d499592423ff1d447bb919c3655b74c77d973ebd2a50b4e52c747266eeb0aa",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct FrontendPlugin{pub entry_point:String,pub module_name:String,pub exposes:Vec<String>,pub styles:Vec<String>,pub extension_surfaces:Vec<PluginExtensionSurface>,pub extension_events:Vec<PluginExtensionEvent>,pub extension_providers:Vec<PluginExtensionProvider>,pub extensions:Vec<PluginExtensionContribution>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "LocalizationPackManifest": {
+          "fingerprint": "4bc9304a1a7eb76e717f5c5d54b332a593d6d8cf4b08c132da1adcf7c5e46caa",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct LocalizationPackManifest{#[serde(default)]pub resources:Vec<LocalizationPackResource>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "LocalizationPackResource": {
+          "fingerprint": "9036469ee356a3521284abb4b60a507dad97e7d600ac307ab5a1a2671ea0c97e",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct LocalizationPackResource{pub namespace:String,pub locale:String,pub path:String,#[serde(default)]pub target:Option<LocalizationResourceTarget>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "LocalizationResourceTarget": {
+          "fingerprint": "db3848033e28d15f173694220d5801c42b71e0a790e8a9b2ae325b889d7f0c60",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"kind\",rename_all=\"snake_case\",rename_all_fields=\"camelCase\",deny_unknown_fields)]pub enum LocalizationResourceTarget{Plugin{key:PluginKey,version:String,#[serde(default)]catalog_checksum:Option<String>,},Shared{version:String},}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "ManifestDiagnostic": {
+          "fingerprint": "58a8300c388e40073c8344a3ceec4cdec10fd3266176aae5e69a614c0d1d243e",
+          "kind": "struct",
+          "signature": "#[derive(Debug,Clone,PartialEq,Eq,Serialize)]#[serde(rename_all=\"camelCase\")]pub struct ManifestDiagnostic{pub code:String,pub path:String,pub message:String,#[serde(skip_serializing_if=\"Option::is_none\")]pub hint:Option<String>,#[serde(skip_serializing_if=\"Option::is_none\")]pub extension_key:Option<String>,#[serde(skip_serializing_if=\"Option::is_none\")]pub extension_kind:Option<String>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "ManifestParseError": {
+          "fingerprint": "013ec183a01fc5f381bb2509e11381eca4aa9366a2dbb59e3afb270eeab9c256",
+          "kind": "struct",
+          "signature": "#[derive(Debug,Clone)]pub struct ManifestParseError{pub plugin_key:Option<String>,pub plugin_version:Option<String>,pub stage:ManifestValidationStage,pub diagnostics:Vec<ManifestDiagnostic>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "ManifestValidationStage": {
+          "fingerprint": "b982d35546f2cc35bc62db8e031a9dd56af96e165d89d40c5e95f059116b8092",
+          "kind": "enum",
+          "signature": "#[derive(Debug,Clone,Copy,PartialEq,Eq)]pub enum ManifestValidationStage{Structure,Deserialization,Validation,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "ManifestValidationStage::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
+          "signature": "pub const fn as_str(self)->&'static str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "OperationExtensionPhase": {
+          "fingerprint": "acb01bfce07ca2962865e830fd37fdb07e26f918b49501cc87c61a2ba70eb834",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum OperationExtensionPhase{Before,After,Error,Finally,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "OperationExtensionPhase::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
+          "signature": "pub const fn as_str(self)->&'static str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "PLUGIN_MANIFEST_VERSION": {
+          "fingerprint": "62740a85ed6aec8c5371129535f4a99e8083e1b170232b7049284cdee3cf687d",
+          "kind": "const",
+          "signature": "pub const PLUGIN_MANIFEST_VERSION:u32=1;",
+          "source": "backend/rust/crates/plugin-manifest/src/lib.rs"
+        },
+        "PluginCapability": {
+          "fingerprint": "2d4596979c43a23b1340a7eac2788084dedf4b9f8d615550c6e30b54548b868f",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"type\",rename_all=\"snake_case\")]pub enum PluginCapability{ObjectRead{resource:String,#[serde(default)]operations:Vec<String>,},ObjectWrite{resource:String,#[serde(default)]operations:Vec<String>,},Storage{scope:StorageScope,operations:Vec<StorageOperation>,},EventEmit{event:String,},WorkflowExecute{workflow:String,},NetworkHttp{hosts:Vec<String>,methods:Vec<String>,},NetworkSftp{operations:Vec<SftpOperation>,paths:Vec<String>,},NetworkSmtp{ports:Vec<u16>,},Use{capability:String,},}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "PluginDependencies": {
+          "fingerprint": "4627d0ed1e8b5760a5ce36289dae60eff1cbca80d1204cb0104d7dd300340870",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug,Default)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginDependencies{pub plugins:Vec<PluginDependency>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginDependency": {
+          "fingerprint": "90232bb149610e4ee294e1a6a27cc0ca855f0710e59f6b7d3c10b27ae2b15346",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginDependency{pub key:PluginKey,pub version:String,#[serde(default=\"default_true\")]pub required:bool,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginEventHandlerTarget": {
+          "fingerprint": "5caa65fdd0d193fdc4dd3de31f60c223113967f3d8a63de90212ee39df5f7890",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginEventHandlerTarget{#[serde(default,skip_serializing_if=\"Option::is_none\")]pub plugin:Option<PluginKey>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub capability:Option<PluginExtensionCapabilityTarget>,pub event:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionCapabilityTarget": {
+          "fingerprint": "625e778feb3de575060080b5b400c59e9204b9fb4ef76645867ac3613e0c3190",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginExtensionCapabilityTarget{#[serde(default=\"default_true\")]pub required:bool,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution": {
+          "fingerprint": "4a70ec59312b2b643a3e402b85a1bf2c91ec289396880906b2cda8f52c732b79",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"kind\",rename_all=\"snake_case\",rename_all_fields=\"camelCase\",deny_unknown_fields)]pub enum PluginExtensionContribution{Ui{key:String,target:PluginUiExtensionTarget,module:String,#[serde(default=\"default_order\")]order:i32,contract:ExtensionContractRequirement,#[serde(default)]label:Option<String>,#[serde(default)]label_key:Option<String>,#[serde(default)]required_scope:Option<String>,#[serde(default)]metadata:Value,},OperationHook{key:String,target:PluginOperationHookTarget,phases:Vec<OperationExtensionPhase>,module:String,#[serde(default=\"default_order\")]order:i32,contract:ExtensionContractRequirement,#[serde(default)]label:Option<String>,#[serde(default)]label_key:Option<String>,#[serde(default)]required_scope:Option<String>,#[serde(default)]metadata:Value,},EventHandler{key:String,target:PluginEventHandlerTarget,module:String,#[serde(default=\"default_order\")]order:i32,contract:ExtensionContractRequirement,#[serde(default)]label:Option<String>,#[serde(default)]label_key:Option<String>,#[serde(default)]required_scope:Option<String>,#[serde(default)]metadata:Value,},Provider{key:String,target:PluginProviderTarget,module:String,#[serde(default=\"default_order\")]order:i32,contract:ExtensionContractRequirement,#[serde(default)]label:Option<String>,#[serde(default)]label_key:Option<String>,#[serde(default)]required_scope:Option<String>,#[serde(default)]metadata:Value,},}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::contract": {
+          "fingerprint": "8ef9e10ccb7a5f0b33f3a61a9d2a204a47efef98f42509b11f144e7e734057f5",
+          "kind": "impl-fn",
+          "signature": "pub fn contract(&self)->&ExtensionContractRequirement;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::key": {
+          "fingerprint": "263969d4387e73f54c17f2acc82c7737af5f611d0992f37c5faf8fc43ed111a5",
+          "kind": "impl-fn",
+          "signature": "pub fn key(&self)->&str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::kind": {
+          "fingerprint": "30a5ff9f429a2441fb447a1736fd1cf00b2b2425e9b70363c8eeb00519c0016f",
+          "kind": "impl-fn",
+          "signature": "pub const fn kind(&self)->ExtensionKind;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::label": {
+          "fingerprint": "7e346e7f080ac43683e10fc3933a4a67d09d11e556cb78c9d06ecf33a657168d",
+          "kind": "impl-fn",
+          "signature": "pub fn label(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::label_key": {
+          "fingerprint": "95e3c5f395b0d4c616172d654fb5e4a7c2a85b0d3152409273609ec21e17e4a4",
+          "kind": "impl-fn",
+          "signature": "pub fn label_key(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::metadata": {
+          "fingerprint": "ae3003c41c18534993b53306e0a2742c2a7770d294bc9cbcfd924a42e81b156d",
+          "kind": "impl-fn",
+          "signature": "pub fn metadata(&self)->&Value;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::module": {
+          "fingerprint": "c2589a7a301233b420166ebce1bdad9a4f390c972785a2e535cd1668b744522f",
+          "kind": "impl-fn",
+          "signature": "pub fn module(&self)->&str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::order": {
+          "fingerprint": "25aab1fff5d4ebb298ba0b5ef8e5929a4284027c05ad88ca7b01b6545ef60b0b",
+          "kind": "impl-fn",
+          "signature": "pub const fn order(&self)->i32;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::required_scope": {
+          "fingerprint": "0d491915a052a3407f228e73d3826a070e68b12270b4b9de1fd7917c05064279",
+          "kind": "impl-fn",
+          "signature": "pub fn required_scope(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::target_capability": {
+          "fingerprint": "fa88be533726aabe78c12a7ff8c29132c1563e7cddb8701faa84bf1da6ee5fd9",
+          "kind": "impl-fn",
+          "signature": "pub fn target_capability(&self)->Option<&PluginExtensionCapabilityTarget>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionContribution::target_plugin": {
+          "fingerprint": "76abfea7651c32018c083a12ab54b9f23ae458cb79ba397c1d92dea58817cb55",
+          "kind": "impl-fn",
+          "signature": "pub fn target_plugin(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionEvent": {
+          "fingerprint": "245af05482c421bafdb802f2ba05d20a585ccd79113cd2fcde4fbe1add66a9a3",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginExtensionEvent{pub key:String,pub contract:ExtensionContractDefinition,#[serde(default=\"default_true\")]pub multiple:bool,#[serde(default)]pub metadata:Value,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionProvider": {
+          "fingerprint": "e5109a29028c825802e097b7894599ca9605ecb39a1bbd2b6a17be3d14d5ace5",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginExtensionProvider{pub key:String,pub contract:ExtensionContractDefinition,#[serde(default)]pub multiple:bool,#[serde(default)]pub metadata:Value,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionSurface": {
+          "fingerprint": "e28b99499c64470cf902a30ebf6ad4ed6749a6d2e5520ec57ab25449a32e81fb",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginExtensionSurface{pub key:String,pub surface:ExtensionSurface,pub contract:ExtensionContractDefinition,pub points:Vec<PluginExtensionSurfacePoint>,#[serde(default)]pub operations:Vec<String>,#[serde(default)]pub metadata:Value,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginExtensionSurfacePoint": {
+          "fingerprint": "eefc50a570001a751243608bbb92ce265d0a7ab005027498439d1fbc04ede070",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginExtensionSurfacePoint{pub key:String,#[serde(default)]pub multiple:bool,#[serde(default)]pub owner_anchors:Vec<String>,#[serde(default)]pub owner_anchors_complete:bool,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginI18nDependency": {
+          "fingerprint": "c8a5f2c19d10ae4077cee65fe50a1b3c160ab3fb84ffd558650347eeafe93e7a",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginI18nDependency{pub namespace:String,pub version:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "PluginI18nManifest": {
+          "fingerprint": "0aeb37f17bc8bdfa036516986b95c7e203f3f449628c12301096e79b07840da5",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginI18nManifest{pub namespace:String,pub default_locale:String,pub catalog:String,pub catalog_checksum:String,#[serde(default)]pub resources:Vec<PluginI18nResource>,#[serde(default)]pub requires:Vec<PluginI18nDependency>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "PluginI18nResource": {
+          "fingerprint": "4a3fa92c111d92538ae933d087c3e4c8451214b9db8dbf18cc864432dbaea444",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginI18nResource{pub locale:String,pub path:String,pub checksum:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "PluginKey": {
+          "fingerprint": "22265287c5102010994d875a8052e1c952475a43f4ef1cd345f8f41bc385b98a",
+          "kind": "type",
+          "signature": "pub type PluginKey=String;",
+          "source": "backend/rust/crates/plugin-manifest/src/lib.rs"
+        },
+        "PluginManifest": {
+          "fingerprint": "045d0a8ddbf915b1ea6bf5aa7c87b1fd271ab7dbf8e854d837990f123a27e00a",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginManifest{pub manifest_version:u32,pub protocol_version:String,pub key:PluginKey,pub name:String,pub version:String,pub description:String,pub author:String,#[serde(default)]pub dependencies:PluginDependencies,#[serde(default)]pub shell:PluginShell,#[serde(default)]pub frontend:Option<FrontendPlugin>,#[serde(default)]pub backend:Option<BackendPlugin>,#[serde(default)]pub permissions:Vec<String>,#[serde(default)]pub connection_types:Vec<ConnectionTypeDescriptor>,#[serde(default)]pub configuration_variables:Vec<ConfigurationVariableDescriptor>,#[serde(default)]pub workflow_nodes:Vec<WorkflowNodeDescriptor>,#[serde(default)]pub i18n:Option<PluginI18nManifest>,#[serde(default)]pub localization:Option<LocalizationPackManifest>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginManifest::parse": {
+          "fingerprint": "8c3650c81be14293b1b3997575f4060100ab83d7ada371193d5ec832616a7bb2",
+          "kind": "impl-fn",
+          "signature": "pub fn parse(value:Value)->Result<Self,String>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginManifest::parse_detailed": {
+          "fingerprint": "fdc39db74833d1693d29bfe12c6ad4d728b8ec0a8f538a22fbfc8d1b162793bf",
+          "kind": "impl-fn",
+          "signature": "pub fn parse_detailed(value:Value)->Result<Self,ManifestParseError>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginManifest::validate": {
+          "fingerprint": "01132b07dd44c4b63a3eb96146c1a69f69dac89abebf87f24bcc444ad3ea1c6f",
+          "kind": "impl-fn",
+          "signature": "pub fn validate(&self)->Vec<String>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/model.rs"
+        },
+        "PluginOperationHookTarget": {
+          "fingerprint": "1a913239590122e16043f9a1437bab2b312f76abf3104f4b4327239c4c58431c",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginOperationHookTarget{#[serde(default,skip_serializing_if=\"Option::is_none\")]pub plugin:Option<PluginKey>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub capability:Option<PluginExtensionCapabilityTarget>,pub surface:ExtensionSurface,pub key:String,pub operation:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginProviderTarget": {
+          "fingerprint": "b0dd4f63320b2e2c63deb58a5ab76a3e36db8f58ea990a16e5e79f81add7affc",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginProviderTarget{#[serde(default,skip_serializing_if=\"Option::is_none\")]pub plugin:Option<PluginKey>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub capability:Option<PluginExtensionCapabilityTarget>,pub provider:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "PluginShell": {
+          "fingerprint": "621092d98d60d2793c470231b548251073dd14b121cf305ccee06a230af02162",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug,Default)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginShell{pub apps:Vec<ShellApp>,pub navigation:Vec<ShellNavigationItem>,pub pages:Vec<ShellPage>,pub guest_surfaces:Vec<ShellGuestSurface>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "PluginShell::is_empty": {
+          "fingerprint": "efb0dc51abc3ea52e50ca1374a1a4105c06f2238e47d9db1d01454b377458a62",
+          "kind": "impl-fn",
+          "signature": "pub fn is_empty(&self)->bool;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "PluginUiExtensionTarget": {
+          "fingerprint": "171115b0c272ee8d58e63693bc8019ed055650c20f6777b6c8a7c10426713c70",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct PluginUiExtensionTarget{#[serde(default,skip_serializing_if=\"Option::is_none\")]pub plugin:Option<PluginKey>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub capability:Option<PluginExtensionCapabilityTarget>,pub surface:ExtensionSurface,pub key:String,pub point:String,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/extensions.rs"
+        },
+        "ProtocolMetadata": {
+          "fingerprint": "0563a4800c767067627f7955803c14505142eb1ebcf45d9be7d07ab5a3f5ac93",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"camelCase\")]pub struct ProtocolMetadata{pub manifest_version:u32,pub protocol_version:String,pub descriptor_version:u32,pub invocation_abi_version:u32,pub host_call_abi_version:u32,pub extension_surfaces:Vec<String>,pub operation_extension_phases:Vec<String>,pub extension_kinds:Vec<String>,pub backend_capability_types:Vec<String>,pub backend_surfaces:Vec<String>,pub entity_field_kinds:Vec<String>,pub standard_entity_operations:Vec<String>,pub supported_plugin_http_methods:Vec<String>,pub supported_outbound_http_methods:Vec<String>,pub supported_sftp_operations:Vec<String>,pub access_visibilities:Vec<String>,pub max_backend_descriptor_bytes:usize,pub entity_query_default_limit:u64,pub entity_query_max_limit:u64,pub outbound_http_max_url_bytes:usize,pub outbound_http_max_header_count:usize,pub outbound_http_max_header_bytes:usize,pub outbound_http_max_redirects:u32,pub outbound_http_max_timeout_ms:u64,pub outbound_http_max_inline_body_bytes:u64,pub sftp_max_profile_key_bytes:usize,pub sftp_max_path_bytes:usize,pub max_blob_stream_chunk_bytes:u32,pub max_blob_pending_ttl_seconds:u64,pub max_blob_transfer_grant_ttl_seconds:u64,pub reserved_managed_entity_columns:Vec<String>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/metadata.rs"
+        },
+        "ProtocolMetadata::current": {
+          "fingerprint": "b07f2416310c5b041bfad4184a81233dbdc3fba8fbdd067bdfd02650f6db8b68",
+          "kind": "impl-fn",
+          "signature": "pub fn current()->Self;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/metadata.rs"
+        },
+        "RESERVED_I18N_NAMESPACES": {
+          "fingerprint": "91a8f2caab092bf81f59f04945dd7efa4c35eec51e58f02f28fd62ffba4b7229",
+          "kind": "const",
+          "signature": "pub const RESERVED_I18N_NAMESPACES:[&str;3]=[\"common\",\"terms\",\"runtime-shell\"];",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "ShellApp": {
+          "fingerprint": "ee8605de09d04b771a47f21cc820b9da773639fc43c82ecbbb16d89627a6906c",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellApp{pub key:String,pub label:String,pub description:Option<String>,pub icon:Option<String>,pub path:String,pub category:Option<String>,pub pinned:bool,pub order:i32,pub permissions:Vec<String>,pub layout:ShellLayoutMode,pub navigation:Vec<ShellNavigationItem>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellAppTarget": {
+          "fingerprint": "8bc9a8fcafb434fca18624ed04a70fad93a8d92c9e4d68af5f8abb5fc1ce949d",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellAppTarget{pub key:String,#[serde(default=\"default_true\")]pub required:bool,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellGuestMode": {
+          "fingerprint": "2081ea5b819ec596c7e41a53204fb55bedaa7e1abf25e0c7e4e251edb724ac48",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum ShellGuestMode{Public,Kiosk,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellGuestSurface": {
+          "fingerprint": "079d802a54f8e530f7c192c3acf2534742dba41d4cce6694dc0c4d76122c2780",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug,Default)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellGuestSurface{pub key:String,pub page_key:String,pub capabilities:Vec<String>,pub modes:Vec<ShellGuestMode>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellLayoutMode": {
+          "fingerprint": "c4e7afe89c576fa9be9fc0735c63b20949ac8d435f5ad95240b979b9e4afa28a",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum ShellLayoutMode{Default,FullWidth,FullScreen,Blank,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellNavigationItem": {
+          "fingerprint": "7382e4a2a4eecb47db426d376db3149e49c2df12c9ce9ed435a97a9808488d16",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellNavigationItem{pub key:String,pub label:String,pub icon:Option<String>,pub path:String,pub order:i32,pub permissions:Vec<String>,pub layout:Option<ShellLayoutMode>,pub app_key:Option<String>,#[serde(skip_serializing_if=\"Option::is_none\")]pub app_target:Option<ShellAppTarget>,pub placement:Option<ShellNavigationPlacement>,pub children:Vec<ShellNavigationItem>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellNavigationItem::capability_app_target": {
+          "fingerprint": "c874836a5a65de76f2ba798ab8de54c3cceed86b5ccdeeb14a2c8b6e96433ce5",
+          "kind": "impl-fn",
+          "signature": "pub fn capability_app_target(&self)->Option<&ShellAppTarget>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellNavigationItem::target_app_key": {
+          "fingerprint": "486fbb5a2f91e39d58516e3149a4cc0e4daf38e23d03687bbb33a262cacdcdc5",
+          "kind": "impl-fn",
+          "signature": "pub fn target_app_key(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellNavigationPlacement": {
+          "fingerprint": "5180ee7c20ca49cbc8b5d6b3b851d93c253ae87418657fb09f37ba344c4490d8",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Eq,Debug,Default)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellNavigationPlacement{pub before:Option<String>,pub after:Option<String>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellPage": {
+          "fingerprint": "daf6643955118b015bfffe9c87531a0ffe980be5170078fa72073e986b66e110",
+          "kind": "struct",
+          "signature": "#[derive(Serialize,Deserialize,Clone,PartialEq,Debug)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct ShellPage{pub key:String,#[serde(skip_serializing_if=\"String::is_empty\")]pub app_key:String,#[serde(skip_serializing_if=\"Option::is_none\")]pub app_target:Option<ShellAppTarget>,pub path:String,pub module:String,pub layout:Option<ShellLayoutMode>,pub permissions:Vec<String>,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellPage::capability_app_target": {
+          "fingerprint": "c874836a5a65de76f2ba798ab8de54c3cceed86b5ccdeeb14a2c8b6e96433ce5",
+          "kind": "impl-fn",
+          "signature": "pub fn capability_app_target(&self)->Option<&ShellAppTarget>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "ShellPage::target_app_key": {
+          "fingerprint": "486fbb5a2f91e39d58516e3149a4cc0e4daf38e23d03687bbb33a262cacdcdc5",
+          "kind": "impl-fn",
+          "signature": "pub fn target_app_key(&self)->Option<&str>;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/shell.rs"
+        },
+        "StorageOperation": {
+          "fingerprint": "ad8004bccdb626a148e08c99f877f84758fddb64ce78f6bbef05276e95c65840",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum StorageOperation{Create,Read,Write,Commit,Delete,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "StorageOperation::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
+          "signature": "pub const fn as_str(self)->&'static str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "StorageScope": {
+          "fingerprint": "8569aa1258bde4d93dcc2663f8533cd0b3a5cac8a5050eebeee28078b2aad3c8",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Copy,PartialEq,Eq,Debug,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum StorageScope{Plugin,Temporary,}",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "StorageScope::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
+          "signature": "pub const fn as_str(self)->&'static str;",
+          "source": "backend/rust/crates/plugin-manifest/src/manifest/capabilities.rs"
+        },
+        "is_reserved_namespace": {
+          "fingerprint": "386565b39680d3c53bce381e8863dabf0d746170b035ff55cb4d05c329c58be1",
+          "kind": "fn",
+          "signature": "pub fn is_reserved_namespace(namespace:&str)->bool;",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "validate_localization_pack": {
+          "fingerprint": "2188df65e1274f8734a387878c49e696f99cd3665102e935a99a8421c5d24caa",
+          "kind": "fn",
+          "signature": "pub fn validate_localization_pack(pack:Option<&LocalizationPackManifest>,errors:&mut Vec<String>,);",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        },
+        "validate_plugin_i18n": {
+          "fingerprint": "02aad9591d06bee0980dd425a6b9d1353c26b1048fcccd151d696c9b220fbcfb",
+          "kind": "fn",
+          "signature": "pub fn validate_plugin_i18n(plugin_key:&str,i18n:Option<&PluginI18nManifest>,errors:&mut Vec<String>,);",
+          "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
+        }
+      },
+      "version": "0.1.0"
+    },
     "plugmatica-protocol": {
       "source": "src/lib.rs",
       "symbols": {
@@ -5428,9 +5866,9 @@
           "signature": "#[derive(Serialize,Deserialize,Clone,Debug,Default,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct AccessPolicy{pub visibility:ExtensionVisibility,pub capability:Option<String>,pub required_scope:Option<String>,}",
           "source": "backend/rust/crates/plugin-protocol/src/access.rs"
         },
-        "AccessPolicy::fn": {
-          "fingerprint": "34fd1678ca63a952ccd5750faee270a4c3e5e5b01cf85e236ce2a575536426b2",
-          "kind": "impl-const",
+        "AccessPolicy::internal": {
+          "fingerprint": "2942c6171be373517a219107c93dc505dc7df5a6d9eb6557d9a0f2a7ff75b3bd",
+          "kind": "impl-fn",
           "signature": "pub const fn internal()->Self;",
           "source": "backend/rust/crates/plugin-protocol/src/access.rs"
         },
@@ -5438,6 +5876,12 @@
           "fingerprint": "6118bf3053ff769cc40db61df4fadc6e4ea1db0d99e3f8464e27620fc35fbfb8",
           "kind": "impl-fn",
           "signature": "pub fn protected(capability:impl Into<String>)->Self;",
+          "source": "backend/rust/crates/plugin-protocol/src/access.rs"
+        },
+        "AccessPolicy::public": {
+          "fingerprint": "31f7fb238ce62969f7709a3e00afecbca4faa95476704e7ee99422ef893d96c6",
+          "kind": "impl-fn",
+          "signature": "pub const fn public()->Self;",
           "source": "backend/rust/crates/plugin-protocol/src/access.rs"
         },
         "AccessPolicy::requiring_scope": {
@@ -5626,9 +6070,9 @@
           "signature": "pub const ALL:[Self;4]=[Self::Before,Self::After,Self::Error,Self::Finally];",
           "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
-        "BackendOperationPhase::fn": {
-          "fingerprint": "f5e85f3a43af780ef3205307f53b9205c0e3b0fabd0ea69a75d26ee0c806ae67",
-          "kind": "impl-const",
+        "BackendOperationPhase::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
           "signature": "pub const fn as_str(self)->&'static str;",
           "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
@@ -6556,9 +7000,9 @@
           "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"kind\",rename_all=\"snake_case\",rename_all_fields=\"camelCase\")]pub enum OutboundSftpOperation{List{path:String,},Stat{path:String,},Download{path:String,#[serde(default)]file_name:Option<String>,},Upload{path:String,blob:BlobRef,},Move{from:String,to:String,},Delete{path:String,},CreateDirectory{path:String,},}",
           "source": "backend/rust/crates/plugin-protocol/src/sftp.rs"
         },
-        "OutboundSftpOperation::fn": {
-          "fingerprint": "31057c6815ba103b3c3c26cf2d92c72fd5847028d3613ffe7ff896bbd84ec18b",
-          "kind": "impl-const",
+        "OutboundSftpOperation::kind": {
+          "fingerprint": "854467cd38684865cc35c1dd342a0425e475d943030a417156df53e2543e39d5",
+          "kind": "impl-fn",
           "signature": "pub const fn kind(&self)->SftpOperation;",
           "source": "backend/rust/crates/plugin-protocol/src/sftp.rs"
         },
@@ -6802,9 +7246,9 @@
           "signature": "#[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq,Eq,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum SftpOperation{List,Stat,Download,Upload,Move,Delete,CreateDirectory,}",
           "source": "backend/rust/crates/plugin-protocol/src/sftp.rs"
         },
-        "SftpOperation::fn": {
-          "fingerprint": "f5e85f3a43af780ef3205307f53b9205c0e3b0fabd0ea69a75d26ee0c806ae67",
-          "kind": "impl-const",
+        "SftpOperation::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
           "signature": "pub const fn as_str(self)->&'static str;",
           "source": "backend/rust/crates/plugin-protocol/src/sftp.rs"
         },
@@ -6892,9 +7336,9 @@
           "signature": "#[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq,Eq)]#[serde(rename_all=\"snake_case\")]pub enum WorkflowExecutionStatus{Pending,Processing,Retry,Succeeded,Failed,}",
           "source": "backend/rust/crates/plugin-protocol/src/workflow.rs"
         },
-        "WorkflowExecutionStatus::fn": {
-          "fingerprint": "f5e85f3a43af780ef3205307f53b9205c0e3b0fabd0ea69a75d26ee0c806ae67",
-          "kind": "impl-const",
+        "WorkflowExecutionStatus::as_str": {
+          "fingerprint": "261ff69acf4ca9ced2978d87ee63dc9b47bf1dacb31b5af1a56cfff14e8cc3bc",
+          "kind": "impl-fn",
           "signature": "pub const fn as_str(self)->&'static str;",
           "source": "backend/rust/crates/plugin-protocol/src/workflow.rs"
         },
