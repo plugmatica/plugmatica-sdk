@@ -6,7 +6,7 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
-plugin-manifest = { path = "../../crates/plugin-manifest" }
+plugmatica-manifest = { path = "../../crates/plugin-manifest" }
 plugmatica-protocol = { path = "../../crates/plugin-protocol" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

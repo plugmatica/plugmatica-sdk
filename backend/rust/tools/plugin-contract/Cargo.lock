@@ -84,14 +84,14 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 name = "plugin-contract"
 version = "0.1.0"
 dependencies = [
- "plugin-manifest",
+ "plugmatica-manifest",
  "plugmatica-protocol",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "plugin-manifest"
+name = "plugmatica-manifest"
 version = "0.1.0"
 dependencies = [
  "plugmatica-protocol",

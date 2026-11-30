@@ -1,5 +1,5 @@
 use anyhow::{bail, Context, Result};
-use plugin_manifest::{PluginManifest, PLUGIN_MANIFEST_VERSION};
+use plugmatica_manifest::{PluginManifest, PLUGIN_MANIFEST_VERSION};
 use plugmatica_protocol::{PluginBackendDescriptor, PLUGIN_PROTOCOL_VERSION};
 use serde_json::Value;
 use std::{env, fs, path::{Path, PathBuf}};

@@ -1,6 +1,6 @@
 # SDK public API compatibility
 
-`node scripts/public-api/verify.mjs` compares six npm libraries and four Rust
+`node scripts/public-api/verify.mjs` compares six npm libraries and five Rust
 library crates against `release/api-baseline.json`. The baseline records the reviewed standalone SDK contract. SDK source labels
 are relative to this repository; upstream semantic-contracts labels use
 `upstream/semantic-contracts/` and are not local filesystem dependencies.

@@ -1,9 +1,9 @@
 # Releasing Plugmatica SDK
 
 This repository owns SDK builds, public API contracts and publication. Its six
-npm packages and five crates intended for crates.io publication are listed in
-[README.md](README.md). The root npm workspace package is private; the manifest
-crate and the contract and packaging tools are source-only.
+npm packages and six crates intended for crates.io publication are listed in
+[README.md](README.md). The root npm workspace package is private; the contract
+and packaging tools are source-only.
 
 ## Release contract
 
@@ -16,7 +16,8 @@ reviewed versions, in dependency order:
   and `@plugmatica/plugin-testing` follow Plugin SDK.
 - crates.io: `plugmatica-protocol` and `plugmatica-sdk-macros` before `plugmatica-sdk`,
   followed by `plugmatica-testing`. `plugmatica-describe` requires
-  `plugmatica-protocol`.
+  `plugmatica-protocol`. `plugmatica-manifest` also requires the published
+  protocol crate and has a separate release target.
 
 Registry versions cannot be overwritten. Release artifacts must correspond to
 an approved source revision and be tested before publication. Verify actual
@@ -58,13 +59,15 @@ passing a dry run does not authorize registry writes.
 - [Rust release](.github/workflows/release-crates.yml): verifies the frozen
   Rust source and uses native Cargo multi-package publication. Select
   `libraries` first (the four public library crates), then `descriptor` once
-  the libraries are available on crates.io. Each target runs Cargo's verified
+  the libraries are available on crates.io. Select `manifest` to publish only
+  `plugmatica-manifest` after the protocol crate is available. Each target runs Cargo's verified
   publication dry run before the protected `crates-release` job. The first
   release uses scoped bootstrap authentication. Cargo verifies the packages
   again when publishing, from the same source revision; this is not an
   exact-archive promotion mechanism. The registry consumer builds the four
-  libraries natively and for WASM, or installs the descriptor binary with
-  its packaged lockfile. This initial release workflow tests registry version
+  libraries natively and for WASM, installs the descriptor binary with
+  its packaged lockfile, or exercises the manifest library with its schema
+  feature and the same registry protocol identity. This initial release workflow tests registry version
   0.1.0; update the consumer pins for subsequent release versions.
 
 Neither registry supports overwriting a published version. An interrupted

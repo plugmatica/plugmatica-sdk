@@ -1,4 +1,4 @@
-use plugin_manifest::ProtocolMetadata;
+use plugmatica_manifest::ProtocolMetadata;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(

@@ -33,6 +33,7 @@ for the SDK release contract.
 | Crate | Purpose |
 | --- | --- |
 | [`plugmatica-protocol`](backend/rust/crates/plugin-protocol/README.md) | Backend wire types and protocol contracts. |
+| [`plugmatica-manifest`](backend/rust/crates/plugin-manifest/README.md) | Canonical plugin manifest models, diagnostics and validation for hosts and tooling. |
 | [`plugmatica-sdk`](backend/rust/crates/plugin-sdk/README.md) | Rust SDK for backend plugins compiled to WASM. |
 | [`plugmatica-sdk-macros`](backend/rust/crates/plugin-sdk-macros/README.md) | Procedural macros for backend plugin development. |
 | [`plugmatica-testing`](backend/rust/crates/plugin-sdk-tests/README.md) | Native plugin testing helpers and fixtures. |
@@ -42,9 +43,9 @@ Published Rust crates use the `plugmatica-<responsibility>` naming convention.
 The `plugmatica-describe` crate installs the `plugmatica-plugin-describe`
 executable used by Plugin Build.
 
-The five crates above are intended for registry publication. The repository also
-owns the [manifest](backend/rust/crates/plugin-manifest/README.md),
-[contract validator](backend/rust/tools/plugin-contract/README.md) and
+The six crates above are intended for registry publication. The manifest crate
+is a host/tooling library, not a required guest SDK dependency. The repository
+also owns the [contract validator](backend/rust/tools/plugin-contract/README.md) and
 [plugin packager](backend/rust/tools/plugin-package/README.md), which are not
 currently designated for crates.io publication.
 

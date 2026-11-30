@@ -1,4 +1,4 @@
-use plugin_manifest::{ManifestDiagnostic, PluginManifest};
+use plugmatica_manifest::{ManifestDiagnostic, PluginManifest};
 use plugmatica_protocol::PluginBackendDescriptor;
 use serde::Serialize;
 use serde_json::Value;

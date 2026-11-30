@@ -617,7 +617,7 @@ function stripLeadingRustAttributes(item) {
 
 function rustItemName(body) {
   const match = body.match(
-    /^pub\s+(?:unsafe\s+|async\s+|const\s+|extern\s+"[^"]+"\s+)*?(struct|enum|union|trait|type|const|static|fn|macro)\s+([A-Za-z_][A-Za-z0-9_]*)/,
+    /^pub\s+(?:unsafe\s+|async\s+|const\s+|extern\s+"[^"]+"\s+)*(struct|enum|union|trait|type|const|static|fn|macro)\s+([A-Za-z_][A-Za-z0-9_]*)/,
   );
   if (match) return { kind: match[1], name: match[2] };
   const mod = body.match(/^pub\s+mod\s+([A-Za-z_][A-Za-z0-9_]*)/);
@@ -775,6 +775,33 @@ function rustImplTargetName(target) {
   return withoutGenerics.split("::").at(-1)?.trim() ?? withoutGenerics;
 }
 
+// Item-position include! expands declarations in the same Rust module.
+// Follow only literal, local Rust source includes and keep their source labels.
+function rustSourceItems(file, active = new Set()) {
+  const absolute = path.resolve(file);
+  const real = fs.realpathSync(absolute);
+  if (active.has(real)) throw new Error(`Cyclic Rust include: ${absolute}`);
+  active.add(real);
+  try {
+    return splitRustTopLevel(fs.readFileSync(absolute, "utf8")).flatMap(item => {
+      const { attrs, body } = stripLeadingRustAttributes(item);
+      if (!/^include!\s*\(/.test(body)) return [{ item, source: absolute }];
+      if (attrs.some(attr => /\bcfg\s*\(\s*test\s*\)/.test(attr))) return [];
+      const match = body.match(/^include!\s*\(\s*"([^"\\]+\.rs)"\s*\)\s*;$/);
+      if (!match || attrs.length || path.isAbsolute(match[1]) || match[1].split("/").includes("..")) {
+        throw new Error(`Unsupported Rust item include in ${absolute}: ${body}`);
+      }
+      const child = path.resolve(path.dirname(absolute), match[1]);
+      if (!fs.realpathSync(child).startsWith(path.dirname(real) + path.sep)) {
+        throw new Error(`Rust item include escapes source directory: ${child}`);
+      }
+      return rustSourceItems(child, active);
+    });
+  } finally {
+    active.delete(real);
+  }
+}
+
 export function extractRustPublicImplMembers(file, publicTypeName) {
   const wanted = String(publicTypeName ?? "")
     .split("::")
@@ -792,11 +819,11 @@ export function extractRustPublicImplMembers(file, publicTypeName) {
     const absolute = path.resolve(sourceFile);
     if (visited.has(absolute) || !fs.existsSync(absolute)) return [];
     visited.add(absolute);
-    const items = splitRustTopLevel(fs.readFileSync(absolute, "utf8"));
+    const items = rustSourceItems(absolute);
     const members = [];
     const shadowsOwner =
       absolute !== start &&
-      items.some((item) => {
+      items.some(({ item }) => {
         const named = rustItemName(stripLeadingRustAttributes(item).body);
         return (
           named?.name === wanted &&
@@ -805,10 +832,10 @@ export function extractRustPublicImplMembers(file, publicTypeName) {
       });
     if (shadowsOwner) return [];
 
-    for (const item of items) {
+    for (const { item, source } of items) {
       for (const member of publicImplMembers(item)) {
         if (rustImplTargetName(member.target) === wanted)
-          members.push({ ...member, source: normalizePath(absolute) });
+          members.push({ ...member, source: normalizePath(source) });
       }
       const { attrs, body } = stripLeadingRustAttributes(item);
       if (attrs.some((attr) => /\bcfg\s*\(\s*test\s*\)/.test(attr))) continue;
@@ -838,11 +865,11 @@ function extractRustModule(file, cache) {
     implMembers: [],
   };
   cache.set(absolute, result);
-  const items = splitRustTopLevel(fs.readFileSync(absolute, "utf8"));
+  const items = rustSourceItems(absolute);
 
   const pendingUses = [];
   const pendingPublicModules = [];
-  for (const item of items) {
+  for (const { item, source } of items) {
     const parsedItem = stripLeadingRustAttributes(item);
     const { body } = parsedItem;
     const docHidden = parsedItem.attrs.some((attr) =>
@@ -869,13 +896,13 @@ function extractRustModule(file, cache) {
       const record = {
         kind: named.kind,
         signature,
-        source: normalizePath(absolute),
+        source: normalizePath(source),
         fingerprint: sha256(`${named.kind}\n${signature}`),
       };
       result.locals.set(named.name, record);
       result.exports.set(named.name, record);
     }
-    result.implMembers.push(...publicImplMembers(item));
+    result.implMembers.push(...publicImplMembers(item).map(member => ({ ...member, source })));
   }
 
   for (const [moduleName, child] of pendingPublicModules) {
@@ -956,7 +983,7 @@ function extractRustModule(file, cache) {
     const record = {
       kind: member.kind,
       signature: member.signature,
-      source: normalizePath(absolute),
+      source: normalizePath(member.source),
     };
     record.fingerprint = sha256(`${record.kind}\n${record.signature}`);
     result.exports.set(`${member.target}::${member.name}`, record);
