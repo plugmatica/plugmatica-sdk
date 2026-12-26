@@ -11,10 +11,17 @@ export default function Page() {
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
     let active = true;
-    api.get<Greeting>("/hello")
-      .then((result) => { if (active) setGreeting(result.message); })
-      .catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
+    api
+      .get<Greeting>("/hello")
+      .then((result) => {
+        if (active) setGreeting(result.message);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [api]);
 
   return (
@@ -23,7 +30,11 @@ export default function Page() {
         {t("page.title")}
       </Typography.Text>
       <Callout>{t("page.body")}</Callout>
-      <Callout>{failed ? t("page.backend.error") : greeting ?? t("page.backend.loading")}</Callout>
+      <Callout>
+        {failed
+          ? t("page.backend.error")
+          : (greeting ?? t("page.backend.loading"))}
+      </Callout>
     </Stack>
   );
 }

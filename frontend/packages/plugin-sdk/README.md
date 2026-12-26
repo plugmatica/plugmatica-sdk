@@ -111,7 +111,6 @@ Backend authorization remains authoritative for every request.
 
 `matchPluginRoute` returns ordinary plain-object route parameters. Even a valid but unusual parameter named `:__proto__` is preserved as an own enumerable property without altering the result prototype; standard parameter names, optional final segments and catch-alls are unaffected. See the [SDK boundary recipes](https://plugmatica.com/plugmatica/sdk/plugin-runtime-boundaries).
 
-
 ## Beta stability
 
 This package is part of the Plugmatica public beta API. Breaking public API changes are deliberate, versioned, release-noted and checked against the public API baseline. Host-only entry points may evolve more aggressively than the normal package-root plugin API and are documented as such.

@@ -15,24 +15,39 @@ export default function ConditionalFieldsDemo() {
 
   return (
     <Stack gap="md">
-      <Button type="button" variant="outlined" onClick={() => setShowInternal((v) => !v)}>
+      <Button
+        type="button"
+        variant="outlined"
+        onClick={() => setShowInternal((v) => !v)}
+      >
         {showInternal ? "Hide internal reference" : "Show internal reference"}
       </Button>
       <FormBlock<Values>
         extension="examples.forms.conditional"
         form={form}
         fields={[
-          { kind: "text", name: "name", label: "Customer name", required: true },
           {
-            kind: "text", name: "internalReference", label: "Internal reference",
+            kind: "text",
+            name: "name",
+            label: "Customer name",
+            required: true,
+          },
+          {
+            kind: "text",
+            name: "internalReference",
+            label: "Internal reference",
             hidden: !showInternal,
           },
         ]}
-        actions={[{ key: "save", type: "submit", label: "Preview submitted values" }]}
+        actions={[
+          { key: "save", type: "submit", label: "Preview submitted values" },
+        ]}
         onSubmit={(values) => setSubmitted({ ...values })}
       />
       <Typography.Text color="muted">
-        {submitted ? `Submitted: ${JSON.stringify(submitted)}` : "Show, edit, and hide the reference, then submit to inspect the payload."}
+        {submitted
+          ? `Submitted: ${JSON.stringify(submitted)}`
+          : "Show, edit, and hide the reference, then submit to inspect the payload."}
       </Typography.Text>
     </Stack>
   );

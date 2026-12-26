@@ -10,26 +10,26 @@ import { formatScanIssues } from "../generate";
 import { scanPluginI18nSource, fixPluginI18n } from "../i18n";
 
 vitestTest("compiler — compiler contracts", async () => {
-
-function withScratch(prefix: string, run: (dir: string) => void): void {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  try {
-    run(dir);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+  function withScratch(prefix: string, run: (dir: string) => void): void {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    try {
+      run(dir);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   }
-}
 
-function withSource(source: string, run: (dir: string) => void): void {
-  withScratch("plugmatica-compiler-", (dir) => {
-    fs.writeFileSync(path.join(dir, "Page.tsx"), source);
-    run(dir);
-  });
-}
+  function withSource(source: string, run: (dir: string) => void): void {
+    withScratch("plugmatica-compiler-", (dir) => {
+      fs.writeFileSync(path.join(dir, "Page.tsx"), source);
+      run(dir);
+    });
+  }
 
-// Dialog actions are one compiler-visible ordered collection, even when hidden
-// at runtime. Their public identity remains stable as the array is reordered.
-withSource(`
+  // Dialog actions are one compiler-visible ordered collection, even when hidden
+  // at runtime. Their public identity remains stable as the array is reordered.
+  withSource(
+    `
   import { Dialog } from "@plugmatica/ui-kit";
   export function Roles() {
     return <Dialog extension="users-access.roles-dialog"
@@ -43,26 +43,33 @@ withSource(`
       onAction={() => undefined}
     />;
   }
-`, (dir) => {
-  const result = compilePluginSource(dir);
-  assert.deepEqual(result.issues, []);
-  const keys = result.surfaces.map((surface) => `${surface.surface}:${surface.key}`);
-  assert.deepEqual(keys, [
-    "action:users-access.audit.open",
-    "action:users-access.roles-dialog.cancel",
-    "action:users-access.roles-dialog.preview",
-    "action:users-access.roles-dialog.save",
-    "dialog:users-access.roles-dialog",
-  ]);
-  const owner = result.nodes.find((node) => node.surface === "dialog");
-  assert.equal(owner?.key, "users-access.roles-dialog");
-  const saved = result.nodes.find((node) => node.key === "users-access.roles-dialog.save");
-  assert.equal(saved?.source.component, "Dialog.actions");
-});
+`,
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      const keys = result.surfaces.map(
+        (surface) => `${surface.surface}:${surface.key}`,
+      );
+      assert.deepEqual(keys, [
+        "action:users-access.audit.open",
+        "action:users-access.roles-dialog.cancel",
+        "action:users-access.roles-dialog.preview",
+        "action:users-access.roles-dialog.save",
+        "dialog:users-access.roles-dialog",
+      ]);
+      const owner = result.nodes.find((node) => node.surface === "dialog");
+      assert.equal(owner?.key, "users-access.roles-dialog");
+      const saved = result.nodes.find(
+        (node) => node.key === "users-access.roles-dialog.save",
+      );
+      assert.equal(saved?.source.component, "Dialog.actions");
+    },
+  );
 
-// SettingsSection has the same ordered, compiler-visible action identities as
-// Dialog, while retaining its older JSX action-content compatibility path.
-withSource(`
+  // SettingsSection has the same ordered, compiler-visible action identities as
+  // Dialog, while retaining its older JSX action-content compatibility path.
+  withSource(
+    `
   import { SettingsSection } from "@plugmatica/ui-kit";
   export function Preferences() {
     return <SettingsSection extension="settings.preferences"
@@ -75,33 +82,48 @@ withSource(`
       onReset={() => undefined}
     />;
   }
-`, (dir) => {
-  const result = compilePluginSource(dir);
-  assert.deepEqual(result.issues, []);
-  assert.deepEqual(result.surfaces.map((entry) => `${entry.surface}:${entry.key}`), [
-    "action:settings.preferences.preview",
-    "action:settings.preferences.reset",
-    "action:settings.preferences.save",
-    "settings_section:settings.preferences",
-  ]);
-  const preview = result.nodes.find((entry) => entry.key === "settings.preferences.preview");
-  assert.equal(preview?.source.component, "SettingsSection.actions");
-});
+`,
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.deepEqual(
+        result.surfaces.map((entry) => `${entry.surface}:${entry.key}`),
+        [
+          "action:settings.preferences.preview",
+          "action:settings.preferences.reset",
+          "action:settings.preferences.save",
+          "settings_section:settings.preferences",
+        ],
+      );
+      const preview = result.nodes.find(
+        (entry) => entry.key === "settings.preferences.preview",
+      );
+      assert.equal(preview?.source.component, "SettingsSection.actions");
+    },
+  );
 
-withSource(`
+  withSource(
+    `
   import { Button, SettingsSection } from "@plugmatica/ui-kit";
   export function Legacy() {
     return <SettingsSection extension="settings.legacy"
       actions={<Button extension="preview" action={() => undefined}>Preview</Button>}
     />;
   }
-`, (dir) => {
-  const result = compilePluginSource(dir);
-  assert.deepEqual(result.issues, []);
-  assert.ok(result.surfaces.some((entry) => entry.key === "settings.legacy.preview"));
-});
+`,
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.ok(
+        result.surfaces.some(
+          (entry) => entry.key === "settings.legacy.preview",
+        ),
+      );
+    },
+  );
 
-withSource(`
+  withSource(
+    `
   import { Button, SettingsSection } from "@plugmatica/ui-kit";
   export function LegacyList() {
     return <SettingsSection extension="settings.legacy-list"
@@ -111,14 +133,24 @@ withSource(`
       ]}
     />;
   }
-`, (dir) => {
-  const result = compilePluginSource(dir);
-  assert.deepEqual(result.issues, []);
-  assert.ok(result.surfaces.some((entry) => entry.key === "settings.legacy-list.first"));
-  assert.ok(result.surfaces.some((entry) => entry.key === "settings.legacy-list.second"));
-});
+`,
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.ok(
+        result.surfaces.some(
+          (entry) => entry.key === "settings.legacy-list.first",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (entry) => entry.key === "settings.legacy-list.second",
+        ),
+      );
+    },
+  );
 
-const representativeSource = `
+  const representativeSource = `
 import {
   Form,
   Button,
@@ -173,107 +205,112 @@ export function CustomerDetail() {
 }
 `;
 
-withSource(representativeSource, (dir) => {
-  const compiled = compilePluginSource(dir);
-  assert.deepEqual(compiled.issues, []);
+  withSource(representativeSource, (dir) => {
+    const compiled = compilePluginSource(dir);
+    assert.deepEqual(compiled.issues, []);
 
-  const surfaces = compiled.surfaces.map(
-    (surface) => `${surface.surface}:${surface.key}`,
-  );
-  assert.deepEqual(surfaces, [
-    "action:customer.detail.form.reset",
-    "action:customer.detail.form.save",
-    "action:customer.detail.form.save-customer",
-    "action:customer.detail.form.submit",
-    "action:customer.detail.form.table.edit",
-    "card:customer.detail.form.card",
-    "field:customer.detail.form.billing-email",
-    "field:customer.detail.form.email",
-    "form:customer.detail.form",
-    "panel:customer.detail.form.panel",
-    "settings_section:customer.detail.form.settings",
-    "table:customer.detail.form.table",
-    "tabs:customer.detail.form.tabs",
-    "wizard:customer.detail.form.wizard",
-  ]);
-
-  const anchors = compiled.nodes
-    .filter((node) => !node.emitsSurface)
-    .map((node) => `${node.semanticKind}:${node.key}`);
-  assert.deepEqual(anchors, [
-    "table-column:customer.detail.form.table.email",
-    "table-column:customer.detail.form.table.status",
-    "tab-item:customer.detail.form.tabs.activity",
-    "tab-item:customer.detail.form.tabs.history",
-    "wizard-step:customer.detail.form.wizard.identity",
-    "wizard-step:customer.detail.form.wizard.review",
-  ]);
-
-  const email = compiled.nodes.find(
-    (node) => node.semanticKind === "field" && node.key.endsWith(".email"),
-  );
-  assert.equal(email?.source.component, "Form.Input");
-  assert.equal(email?.source.semanticSourceName, "email");
-  assert.equal(typeof email?.source.range?.line, "number");
-
-  // Diagnostic source metadata must never be persisted into generated public surfaces.
-  for (const surface of compiled.surfaces) {
-    const metadata = JSON.stringify(surface.metadata ?? {});
-    assert.equal(metadata.includes("Page.tsx"), false);
-    assert.equal(metadata.includes('"line"'), false);
-    assert.equal(metadata.includes('"column"'), false);
-  }
-
-  const file = compiled.files[0];
-  const transformed = transformCompiledSource(file.sourceText, file);
-  assert.equal(transformed.includes('extension="customer.detail.form"'), false);
-
-  const runtimeNodes = compiled.nodes.filter((candidate) => candidate.runtime);
-  assert.equal(
-    transformed.split("__pmExtension=").length - 1,
-    runtimeNodes.length,
-  );
-  for (const node of runtimeNodes) {
-    assert.ok(
-      transformed.includes(`key: "${node.key}"`),
-      `runtime transform is missing private metadata key=${node.key}`,
+    const surfaces = compiled.surfaces.map(
+      (surface) => `${surface.surface}:${surface.key}`,
     );
-    assert.ok(
-      transformed.includes(`surface: "${node.surface}"`),
-      `runtime transform is missing private metadata surface=${node.surface}`,
-    );
-    assert.ok(
-      transformed.includes(`id: "${node.contract.id}"`),
-      `runtime transform is missing standard contract id=${node.contract.id}`,
-    );
-    assert.ok(
-      transformed.includes(`version: "${node.contract.version}"`),
-      `runtime transform is missing standard contract version=${node.contract.version}`,
-    );
-    assert.equal(node.runtime?.contract.id, node.contract.id);
-    assert.equal(node.runtime?.contract.version, node.contract.version);
-  }
-  assert.equal(
-    transformed.includes('extensionKey="customer.detail.form"'),
-    false,
-  );
-  assert.equal(
-    transformed.includes('actionKey="customer.detail.form.save"'),
-    false,
-  );
+    assert.deepEqual(surfaces, [
+      "action:customer.detail.form.reset",
+      "action:customer.detail.form.save",
+      "action:customer.detail.form.save-customer",
+      "action:customer.detail.form.submit",
+      "action:customer.detail.form.table.edit",
+      "card:customer.detail.form.card",
+      "field:customer.detail.form.billing-email",
+      "field:customer.detail.form.email",
+      "form:customer.detail.form",
+      "panel:customer.detail.form.panel",
+      "settings_section:customer.detail.form.settings",
+      "table:customer.detail.form.table",
+      "tabs:customer.detail.form.tabs",
+      "wizard:customer.detail.form.wizard",
+    ]);
 
-  const runtimeSurfaceKeys = new Set(
-    compiled.nodes
-      .filter((node) => node.emitsSurface && node.runtime)
-      .map((node) => `${node.surface}:${node.runtime!.key}`),
-  );
-  assert.deepEqual(new Set(surfaces), runtimeSurfaceKeys);
-});
+    const anchors = compiled.nodes
+      .filter((node) => !node.emitsSurface)
+      .map((node) => `${node.semanticKind}:${node.key}`);
+    assert.deepEqual(anchors, [
+      "table-column:customer.detail.form.table.email",
+      "table-column:customer.detail.form.table.status",
+      "tab-item:customer.detail.form.tabs.activity",
+      "tab-item:customer.detail.form.tabs.history",
+      "wizard-step:customer.detail.form.wizard.identity",
+      "wizard-step:customer.detail.form.wizard.review",
+    ]);
 
-// defineActions() is compiler-recognisable and preserves the declaration key
-// even when plugin code aliases/destructures an action before rendering it.
-withSource(
-  `
+    const email = compiled.nodes.find(
+      (node) => node.semanticKind === "field" && node.key.endsWith(".email"),
+    );
+    assert.equal(email?.source.component, "Form.Input");
+    assert.equal(email?.source.semanticSourceName, "email");
+    assert.equal(typeof email?.source.range?.line, "number");
+
+    // Diagnostic source metadata must never be persisted into generated public surfaces.
+    for (const surface of compiled.surfaces) {
+      const metadata = JSON.stringify(surface.metadata ?? {});
+      assert.equal(metadata.includes("Page.tsx"), false);
+      assert.equal(metadata.includes('"line"'), false);
+      assert.equal(metadata.includes('"column"'), false);
+    }
+
+    const file = compiled.files[0];
+    const transformed = transformCompiledSource(file.sourceText, file);
+    assert.equal(
+      transformed.includes('extension="customer.detail.form"'),
+      false,
+    );
+
+    const runtimeNodes = compiled.nodes.filter(
+      (candidate) => candidate.runtime,
+    );
+    assert.equal(
+      transformed.split("__pmExtension=").length - 1,
+      runtimeNodes.length,
+    );
+    for (const node of runtimeNodes) {
+      assert.ok(
+        transformed.includes(`key: "${node.key}"`),
+        `runtime transform is missing private metadata key=${node.key}`,
+      );
+      assert.ok(
+        transformed.includes(`surface: "${node.surface}"`),
+        `runtime transform is missing private metadata surface=${node.surface}`,
+      );
+      assert.ok(
+        transformed.includes(`id: "${node.contract.id}"`),
+        `runtime transform is missing standard contract id=${node.contract.id}`,
+      );
+      assert.ok(
+        transformed.includes(`version: "${node.contract.version}"`),
+        `runtime transform is missing standard contract version=${node.contract.version}`,
+      );
+      assert.equal(node.runtime?.contract.id, node.contract.id);
+      assert.equal(node.runtime?.contract.version, node.contract.version);
+    }
+    assert.equal(
+      transformed.includes('extensionKey="customer.detail.form"'),
+      false,
+    );
+    assert.equal(
+      transformed.includes('actionKey="customer.detail.form.save"'),
+      false,
+    );
+
+    const runtimeSurfaceKeys = new Set(
+      compiled.nodes
+        .filter((node) => node.emitsSurface && node.runtime)
+        .map((node) => `${node.surface}:${node.runtime!.key}`),
+    );
+    assert.deepEqual(new Set(surfaces), runtimeSurfaceKeys);
+  });
+
+  // defineActions() is compiler-recognisable and preserves the declaration key
+  // even when plugin code aliases/destructures an action before rendering it.
+  withSource(
+    `
   import { Button, Form } from "@plugmatica/ui-kit";
   import { defineActions as actionsOf } from "@plugmatica/plugin-sdk";
 
@@ -291,29 +328,29 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.deepEqual(result.issues, []);
-    const actionKeys = result.surfaces
-      .filter((surface) => surface.surface === "action")
-      .map((surface) => surface.key);
-    assert.deepEqual(actionKeys, [
-      "customer.detail.form.refresh",
-      "customer.detail.form.save-customer",
-    ]);
-    assert.equal(
-      actionKeys.some((key) => key.endsWith(".persist")),
-      false,
-    );
-    assert.equal(
-      actionKeys.some((key) => key.endsWith(".reload")),
-      false,
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      const actionKeys = result.surfaces
+        .filter((surface) => surface.surface === "action")
+        .map((surface) => surface.key);
+      assert.deepEqual(actionKeys, [
+        "customer.detail.form.refresh",
+        "customer.detail.form.save-customer",
+      ]);
+      assert.equal(
+        actionKeys.some((key) => key.endsWith(".persist")),
+        false,
+      );
+      assert.equal(
+        actionKeys.some((key) => key.endsWith(".reload")),
+        false,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import {
     defineActions,
     defineEventHandler,
@@ -329,49 +366,51 @@ withSource(
   const hook = defineOperationHook({ target: customer.detail.form.submit, before: () => undefined });
   void actions; void ui; void provider; void handler; void hook;
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.deepEqual(
-      result.sdkDefinitions.map((definition) => definition.helper),
-      [
-        "defineActions",
-        "defineExtension",
-        "defineProvider",
-        "defineEventHandler",
-        "defineOperationHook",
-      ],
-    );
-    assert.deepEqual(result.sdkDefinitions[0]?.semanticKeys, [
-      "refresh",
-      "save",
-    ]);
-    assert.equal(
-      result.sdkDefinitions[1]?.targetExpression,
-      "customer.detail.related",
-    );
-    assert.equal(
-      result.sdkDefinitions[2]?.targetExpression,
-      "customer.providers.displayName",
-    );
-    assert.equal(
-      result.sdkDefinitions[3]?.targetExpression,
-      "customer.events.saved",
-    );
-    assert.equal(
-      result.sdkDefinitions[4]?.targetExpression,
-      "customer.detail.form.submit",
-    );
-    assert.deepEqual(result.currentExtensionContract, {
-      surfaces: [],
-      events: [],
-      providers: [],
-    });
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(
+        result.sdkDefinitions.map((definition) => definition.helper),
+        [
+          "defineActions",
+          "defineExtension",
+          "defineProvider",
+          "defineEventHandler",
+          "defineOperationHook",
+        ],
+      );
+      assert.deepEqual(result.sdkDefinitions[0]?.semanticKeys, [
+        "refresh",
+        "save",
+      ]);
+      assert.equal(
+        result.sdkDefinitions[1]?.targetExpression,
+        "customer.detail.related",
+      );
+      assert.equal(
+        result.sdkDefinitions[2]?.targetExpression,
+        "customer.providers.displayName",
+      );
+      assert.equal(
+        result.sdkDefinitions[3]?.targetExpression,
+        "customer.events.saved",
+      );
+      assert.equal(
+        result.sdkDefinitions[4]?.targetExpression,
+        "customer.detail.form.submit",
+      );
+      assert.deepEqual(result.currentExtensionContract, {
+        surfaces: [],
+        events: [],
+        providers: [],
+      });
+    },
+  );
 
-// Compiler diagnostics must remain precise, actionable, and safe for CLI output.
-withScratch("plugmatica-compiler-diagnostics-", (dir) => {
-  fs.writeFileSync(path.join(dir, "Bad.tsx"), `
+  // Compiler diagnostics must remain precise, actionable, and safe for CLI output.
+  withScratch("plugmatica-compiler-diagnostics-", (dir) => {
+    fs.writeFileSync(
+      path.join(dir, "Bad.tsx"),
+      `
     import { Button, Card, DataTable, Form } from "@plugmatica/ui-kit";
     import { defineActions } from "@plugmatica/plugin-sdk";
     const actions = defineActions({ save: async () => undefined });
@@ -381,97 +420,137 @@ withScratch("plugmatica-compiler-diagnostics-", (dir) => {
     export function Translated(){ return <Card extension={t("customer.card")} />; }
     export function TranslatedColumn(){ return <DataTable extension="customer.table" columns={columns} data={[]} />; }
     export function Random(){ return <Card extension={String(Math.random())} />; }
-  `);
-  const issues = compilePluginSource(dir).issues;
-  for (const code of ["duplicate_action_identity", "translated_label_identity", "dynamic_explicit_identity"])
-    assert.ok(issues.some((issue) => issue.code === code), code);
-  const output = formatScanIssues(issues);
-  assert.match(output, /Bad\.tsx:\d+:\d+/);
-  assert.match(output, /> .*<Card extension=/);
-  assert.match(output, /Fix:/);
-  assert.doesNotMatch(output, /^ERROR dynamic_explicit_identity/m);
-});
+  `,
+    );
+    const issues = compilePluginSource(dir).issues;
+    for (const code of [
+      "duplicate_action_identity",
+      "translated_label_identity",
+      "dynamic_explicit_identity",
+    ])
+      assert.ok(
+        issues.some((issue) => issue.code === code),
+        code,
+      );
+    const output = formatScanIssues(issues);
+    assert.match(output, /Bad\.tsx:\d+:\d+/);
+    assert.match(output, /> .*<Card extension=/);
+    assert.match(output, /Fix:/);
+    assert.doesNotMatch(output, /^ERROR dynamic_explicit_identity/m);
+  });
 
-// Authored .test/.spec/__tests__ files cannot enter shipping semantic or i18n input.
-withScratch("plugmatica-non-shipping-tests-", (root) => {
-  const src = path.join(root, "src");
-  fs.mkdirSync(path.join(src, "__tests__"), { recursive: true });
-  const fixture = 'import { Card, Typography } from "@plugmatica/ui-kit"; export default () => <Card extension="shipping.card"><Typography>Only a test fixture</Typography></Card>;';
-  const fixtures = ["Panel.test.tsx", "Panel.spec.jsx", "__tests__/Fixture.tsx"];
-  fs.writeFileSync(path.join(src, "Page.tsx"),
-    'import { Card } from "@plugmatica/ui-kit"; export default () => <Card extension="shipping.card" />;');
-  for (const file of fixtures) fs.writeFileSync(path.join(src, file), fixture);
-  const compiled = compilePluginSource(src);
-  assert.deepEqual(compiled.files.map((file) => file.file), ["Page.tsx"]);
-  assert.equal(compiled.issues.some((issue) => issue.severity === "error"), false);
-  assert.deepEqual(scanPluginI18nSource(src, "fixture.shipping", true).issues, []);
-  fixPluginI18n({ pluginKey: "fixture.shipping", sourceDir: src, frontendRoot: root });
-  for (const file of fixtures) assert.equal(fs.readFileSync(path.join(src, file), "utf8"), fixture);
-  fs.writeFileSync(path.join(src, "Contest.tsx"), fixture);
-  assert.ok(compilePluginSource(src).files.some((file) => file.file === "Contest.tsx"));
-  assert.ok(scanPluginI18nSource(src, "fixture.shipping", true).issues.some((issue) => issue.code.startsWith("raw_ui_")));
-});
+  // Authored .test/.spec/__tests__ files cannot enter shipping semantic or i18n input.
+  withScratch("plugmatica-non-shipping-tests-", (root) => {
+    const src = path.join(root, "src");
+    fs.mkdirSync(path.join(src, "__tests__"), { recursive: true });
+    const fixture =
+      'import { Card, Typography } from "@plugmatica/ui-kit"; export default () => <Card extension="shipping.card"><Typography>Only a test fixture</Typography></Card>;';
+    const fixtures = [
+      "Panel.test.tsx",
+      "Panel.spec.jsx",
+      "__tests__/Fixture.tsx",
+    ];
+    fs.writeFileSync(
+      path.join(src, "Page.tsx"),
+      'import { Card } from "@plugmatica/ui-kit"; export default () => <Card extension="shipping.card" />;',
+    );
+    for (const file of fixtures)
+      fs.writeFileSync(path.join(src, file), fixture);
+    const compiled = compilePluginSource(src);
+    assert.deepEqual(
+      compiled.files.map((file) => file.file),
+      ["Page.tsx"],
+    );
+    assert.equal(
+      compiled.issues.some((issue) => issue.severity === "error"),
+      false,
+    );
+    assert.deepEqual(
+      scanPluginI18nSource(src, "fixture.shipping", true).issues,
+      [],
+    );
+    fixPluginI18n({
+      pluginKey: "fixture.shipping",
+      sourceDir: src,
+      frontendRoot: root,
+    });
+    for (const file of fixtures)
+      assert.equal(fs.readFileSync(path.join(src, file), "utf8"), fixture);
+    fs.writeFileSync(path.join(src, "Contest.tsx"), fixture);
+    assert.ok(
+      compilePluginSource(src).files.some(
+        (file) => file.file === "Contest.tsx",
+      ),
+    );
+    assert.ok(
+      scanPluginI18nSource(src, "fixture.shipping", true).issues.some((issue) =>
+        issue.code.startsWith("raw_ui_"),
+      ),
+    );
+  });
 
-// Historical state, generated files and registry availability are not compiler inputs.
-const clean = fs.mkdtempSync(
-  path.join(os.tmpdir(), "plugmatica-compiler-clean-"),
-);
-const established = fs.mkdtempSync(
-  path.join(os.tmpdir(), "plugmatica-compiler-established-"),
-);
-try {
-  fs.writeFileSync(path.join(clean, "Page.tsx"), representativeSource);
-  fs.writeFileSync(path.join(established, "Page.tsx"), representativeSource);
-  fs.writeFileSync(
-    path.join(established, "plugmatica.contract.json"),
-    JSON.stringify({ surfaces: [{ key: "historical.must.not.win" }] }),
+  // Historical state, generated files and registry availability are not compiler inputs.
+  const clean = fs.mkdtempSync(
+    path.join(os.tmpdir(), "plugmatica-compiler-clean-"),
   );
-  fs.mkdirSync(path.join(established, "registry-cache"));
-  fs.writeFileSync(
-    path.join(established, "registry-cache", "published-manifest.json"),
-    JSON.stringify({ extensionSurfaces: [{ key: "registry.must.not.win" }] }),
+  const established = fs.mkdtempSync(
+    path.join(os.tmpdir(), "plugmatica-compiler-established-"),
   );
-  fs.mkdirSync(path.join(established, "dist"));
-  fs.writeFileSync(
-    path.join(established, "dist", "manifest.json"),
-    JSON.stringify({ extensionSurfaces: [{ key: "generated.must.not.win" }] }),
-  );
-
-  const cleanResult = compilePluginSource(clean);
-  const establishedResult = compilePluginSource(established);
-  assert.deepEqual(
-    establishedResult.currentExtensionContract,
-    cleanResult.currentExtensionContract,
-  );
-  assert.deepEqual(
-    establishedResult.nodes.map(
-      ({ key, semanticKind, surface, scope, point, operation }) => ({
-        key,
-        semanticKind,
-        surface,
-        scope,
-        point,
-        operation,
+  try {
+    fs.writeFileSync(path.join(clean, "Page.tsx"), representativeSource);
+    fs.writeFileSync(path.join(established, "Page.tsx"), representativeSource);
+    fs.writeFileSync(
+      path.join(established, "plugmatica.contract.json"),
+      JSON.stringify({ surfaces: [{ key: "historical.must.not.win" }] }),
+    );
+    fs.mkdirSync(path.join(established, "registry-cache"));
+    fs.writeFileSync(
+      path.join(established, "registry-cache", "published-manifest.json"),
+      JSON.stringify({ extensionSurfaces: [{ key: "registry.must.not.win" }] }),
+    );
+    fs.mkdirSync(path.join(established, "dist"));
+    fs.writeFileSync(
+      path.join(established, "dist", "manifest.json"),
+      JSON.stringify({
+        extensionSurfaces: [{ key: "generated.must.not.win" }],
       }),
-    ),
-    cleanResult.nodes.map(
-      ({ key, semanticKind, surface, scope, point, operation }) => ({
-        key,
-        semanticKind,
-        surface,
-        scope,
-        point,
-        operation,
-      }),
-    ),
-  );
-} finally {
-  fs.rmSync(clean, { recursive: true, force: true });
-  fs.rmSync(established, { recursive: true, force: true });
-}
+    );
 
-withSource(
-  `
+    const cleanResult = compilePluginSource(clean);
+    const establishedResult = compilePluginSource(established);
+    assert.deepEqual(
+      establishedResult.currentExtensionContract,
+      cleanResult.currentExtensionContract,
+    );
+    assert.deepEqual(
+      establishedResult.nodes.map(
+        ({ key, semanticKind, surface, scope, point, operation }) => ({
+          key,
+          semanticKind,
+          surface,
+          scope,
+          point,
+          operation,
+        }),
+      ),
+      cleanResult.nodes.map(
+        ({ key, semanticKind, surface, scope, point, operation }) => ({
+          key,
+          semanticKind,
+          surface,
+          scope,
+          point,
+          operation,
+        }),
+      ),
+    );
+  } finally {
+    fs.rmSync(clean, { recursive: true, force: true });
+    fs.rmSync(established, { recursive: true, force: true });
+  }
+
+  withSource(
+    `
   import { Form, Card } from "@plugmatica/ui-kit";
   export function Page() {
     return <Form extension="customer.detail.form" form={{} as any} onSubmit={() => undefined}>
@@ -480,22 +559,24 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    const ambiguity = result.issues.filter(
-      (issue) => issue.code === "ambiguous_semantic_container",
-    );
-    assert.equal(ambiguity.length, 2);
-    assert.ok(ambiguity.every((issue) => issue.message.includes("Page.tsx:")));
-    assert.equal(
-      result.surfaces.some((surface) => surface.key.includes("card-1")),
-      false,
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      const ambiguity = result.issues.filter(
+        (issue) => issue.code === "ambiguous_semantic_container",
+      );
+      assert.equal(ambiguity.length, 2);
+      assert.ok(
+        ambiguity.every((issue) => issue.message.includes("Page.tsx:")),
+      );
+      assert.equal(
+        result.surfaces.some((surface) => surface.key.includes("card-1")),
+        false,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form } from "@plugmatica/ui-kit";
   export function Page() {
     return <Form extension="customer.detail.form" form={{} as any} onSubmit={() => undefined}>
@@ -504,22 +585,22 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    const duplicates = result.issues.filter(
-      (issue) => issue.code === "duplicate_extension_identity",
-    );
-    assert.equal(duplicates.length, 2);
-    assert.ok(
-      duplicates.every((issue) =>
-        issue.message.match(/Page\.tsx:\d+:\d+.*Page\.tsx:\d+:\d+/),
-      ),
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      const duplicates = result.issues.filter(
+        (issue) => issue.code === "duplicate_extension_identity",
+      );
+      assert.equal(duplicates.length, 2);
+      assert.ok(
+        duplicates.every((issue) =>
+          issue.message.match(/Page\.tsx:\d+:\d+.*Page\.tsx:\d+:\d+/),
+        ),
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Button } from "@plugmatica/ui-kit";
   export function Page() {
     return <>
@@ -528,35 +609,37 @@ withSource(
     </>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    const duplicates = result.issues.filter(
-      (issue) => issue.code === "duplicate_action_identity",
-    );
-    assert.equal(duplicates.length, 2);
-    assert.notEqual(duplicates[0]?.line, duplicates[1]?.line);
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      const duplicates = result.issues.filter(
+        (issue) => issue.code === "duplicate_action_identity",
+      );
+      assert.equal(duplicates.length, 2);
+      assert.notEqual(duplicates[0]?.line, duplicates[1]?.line);
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Button } from "@plugmatica/ui-kit";
   export function Page() {
     const actions = <Button extension="customer.node.menu">Menu</Button>;
     return <section>{actions}</section>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.equal(
-      result.issues.some((issue) => issue.code === "duplicate_action_identity"),
-      false,
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.equal(
+        result.issues.some(
+          (issue) => issue.code === "duplicate_action_identity",
+        ),
+        false,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Card, Grid } from "@plugmatica/ui-kit";
   export function Page() {
     const cards = [
@@ -569,22 +652,22 @@ withSource(
     </Grid>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    const repeated = result.issues.filter(
-      (issue) =>
-        issue.code === "static_semantic_instances_share_public_identity",
-    );
-    assert.equal(repeated.length, 1);
-    assert.equal(repeated[0]?.severity, "error");
-    assert.ok(
-      repeated[0]?.message.includes("'total', 'active', 'newThisMonth'"),
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      const repeated = result.issues.filter(
+        (issue) =>
+          issue.code === "static_semantic_instances_share_public_identity",
+      );
+      assert.equal(repeated.length, 1);
+      assert.equal(repeated[0]?.severity, "error");
+      assert.ok(
+        repeated[0]?.message.includes("'total', 'active', 'newThisMonth'"),
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Card, Grid } from "@plugmatica/ui-kit";
   export function Page() {
     const cards = [
@@ -596,18 +679,18 @@ withSource(
     </Grid>;
   }
   `,
-  (dir) => {
-    const repeated = compilePluginSource(dir).issues.filter(
-      (issue) =>
-        issue.code === "static_semantic_instances_share_public_identity",
-    );
-    assert.equal(repeated.length, 1);
-    assert.ok(repeated[0]?.message.includes("'customer.metrics.card'"));
-  },
-);
+    (dir) => {
+      const repeated = compilePluginSource(dir).issues.filter(
+        (issue) =>
+          issue.code === "static_semantic_instances_share_public_identity",
+      );
+      assert.equal(repeated.length, 1);
+      assert.ok(repeated[0]?.message.includes("'customer.metrics.card'"));
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Card, Grid } from "@plugmatica/ui-kit";
   import { defineRepeatedInstances } from "@plugmatica/plugin-sdk";
   export function Page() {
@@ -620,17 +703,17 @@ withSource(
     </Grid>;
   }
   `,
-  (dir) => {
-    const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
-    assert.equal(
-      codes.includes("static_semantic_instances_share_public_identity"),
-      false,
-    );
-  },
-);
+    (dir) => {
+      const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
+      assert.equal(
+        codes.includes("static_semantic_instances_share_public_identity"),
+        false,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Card, Grid } from "@plugmatica/ui-kit";
   export function Page({ rows }: { rows: Array<{ id: string }> }) {
     return <Grid extension="customer.results">
@@ -638,17 +721,17 @@ withSource(
     </Grid>;
   }
   `,
-  (dir) => {
-    const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
-    assert.equal(
-      codes.includes("static_semantic_instances_share_public_identity"),
-      false,
-    );
-  },
-);
+    (dir) => {
+      const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
+      assert.equal(
+        codes.includes("static_semantic_instances_share_public_identity"),
+        false,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form, Button } from "@plugmatica/ui-kit";
   const dynamicScope = getScope();
   export function Page({ fieldName }: { fieldName: string }) {
@@ -658,14 +741,14 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
-    assert.ok(codes.includes("dynamic_explicit_identity"));
-  },
-);
+    (dir) => {
+      const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
+      assert.ok(codes.includes("dynamic_explicit_identity"));
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form, Button } from "@plugmatica/ui-kit";
   export function Page({ fieldName }: { fieldName: string }) {
     return <Form extension="customer.detail.form" form={{} as any} onSubmit={() => undefined}>
@@ -674,15 +757,15 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
-    assert.ok(codes.includes("dynamic_field_identity"));
-    assert.ok(codes.includes("ambiguous_action_identity"));
-  },
-);
+    (dir) => {
+      const codes = compilePluginSource(dir).issues.map((issue) => issue.code);
+      assert.ok(codes.includes("dynamic_field_identity"));
+      assert.ok(codes.includes("ambiguous_action_identity"));
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form, Card, Button } from "@plugmatica/ui-kit";
   const actions = { save: () => undefined };
   export function Page() {
@@ -693,32 +776,32 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.ok(
-      result.issues.some(
-        (issue) => issue.code === "semantic_extensions_opt_out_removed",
-      ),
-    );
-    assert.ok(
-      result.surfaces.some(
-        (surface) =>
-          surface.surface === "card" &&
-          surface.key === "customer.detail.form.card",
-      ),
-    );
-    assert.ok(
-      result.surfaces.some(
-        (surface) =>
-          surface.surface === "action" &&
-          surface.key === "customer.detail.form.card.save",
-      ),
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.ok(
+        result.issues.some(
+          (issue) => issue.code === "semantic_extensions_opt_out_removed",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "card" &&
+            surface.key === "customer.detail.form.card",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "action" &&
+            surface.key === "customer.detail.form.card.save",
+        ),
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form, Card } from "@plugmatica/ui-kit";
   export function Page({ enabled }: { enabled: boolean }) {
     return <Form extension="customer.detail.form" form={{} as any} onSubmit={() => undefined}>
@@ -726,19 +809,19 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.ok(
-      result.issues.some(
-        (issue) => issue.code === "semantic_extensions_opt_out_removed",
-      ),
-    );
-    assert.ok(result.surfaces.some((surface) => surface.surface === "card"));
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.ok(
+        result.issues.some(
+          (issue) => issue.code === "semantic_extensions_opt_out_removed",
+        ),
+      );
+      assert.ok(result.surfaces.some((surface) => surface.surface === "card"));
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
   import { Form, FormInput, FormDatePicker, FormInputNumber } from "@plugmatica/ui-kit";
   export function Page() {
     return <Form extension="customer.detail.form" form={{} as any} onSubmit={() => undefined}>
@@ -748,55 +831,55 @@ withSource(
     </Form>;
   }
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.deepEqual(result.issues, []);
-    assert.deepEqual(
-      result.surfaces
-        .filter((surface) => surface.surface === "field")
-        .map((surface) => surface.key),
-      [
-        "customer.detail.form.birthday",
-        "customer.detail.form.email",
-        "customer.detail.form.quantity",
-      ],
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.deepEqual(
+        result.surfaces
+          .filter((surface) => surface.surface === "field")
+          .map((surface) => surface.key),
+        [
+          "customer.detail.form.birthday",
+          "customer.detail.form.email",
+          "customer.detail.form.quantity",
+        ],
+      );
+    },
+  );
 
-// Capability-resolved target tokens materialise without naming a provider plugin.
-withSource(
-  `
+  // Capability-resolved target tokens materialise without naming a provider plugin.
+  withSource(
+    `
   import { defineExtension } from "@plugmatica/plugin-sdk";
   const relatedTarget = { __pmTarget: "ui", resolution: "capability", required: true, surface: "tabs", key: "customer.detail.related", point: "items", contract: { id: "plugmatica.ui.tabs", version: "^1.0.0" } } as const;
   const CustomerContacts = () => null;
   export const related = defineExtension({ target: relatedTarget, module: "./CustomerContacts", component: CustomerContacts });
   `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.deepEqual(result.issues, []);
-    assert.deepEqual(result.contributions, [
-      {
-        kind: "ui",
-        key: "customer-contacts",
-        module: "./CustomerContacts",
-        order: 1000,
-        contract: { id: "plugmatica.ui.tabs", version: "^1.0.0" },
-        target: {
-          capability: { required: true },
-          surface: "tabs",
-          key: "customer.detail.related",
-          point: "items",
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.deepEqual(result.contributions, [
+        {
+          kind: "ui",
+          key: "customer-contacts",
+          module: "./CustomerContacts",
+          order: 1000,
+          contract: { id: "plugmatica.ui.tabs", version: "^1.0.0" },
+          target: {
+            capability: { required: true },
+            surface: "tabs",
+            key: "customer.detail.related",
+            point: "items",
+          },
         },
-      },
-    ]);
-  },
-);
+      ]);
+    },
+  );
 
-// Generated dependency target tokens are resolved by the TypeScript checker and
-// materialised into complete backend-facing contribution descriptors. No target
-// plugin/surface/key/point/contract strings are repeated by the consumer.
-withScratch("plugmatica-typed-targets-", (dir) => {
+  // Generated dependency target tokens are resolved by the TypeScript checker and
+  // materialised into complete backend-facing contribution descriptors. No target
+  // plugin/surface/key/point/contract strings are repeated by the consumer.
+  withScratch("plugmatica-typed-targets-", (dir) => {
     fs.mkdirSync(path.join(dir, "extensions"), { recursive: true });
     fs.writeFileSync(
       path.join(dir, "extensions", "index.ts"),
@@ -900,28 +983,28 @@ withScratch("plugmatica-typed-targets-", (dir) => {
     ]);
   });
 
-// A self-closing custom header delegates JSX through a prop. It must be
-// traversed once, in the same way as a paired JSX element.
-withSource(
-  `
+  // A self-closing custom header delegates JSX through a prop. It must be
+  // traversed once, in the same way as a paired JSX element.
+  withSource(
+    `
 import { Button, Card } from "@plugmatica/ui-kit";
 function Header(props: { actions: unknown }) { return null; }
 export function Page() {
   return <Card extension="customer"><Header actions={<Button extension="save" onClick={() => {}}>Save</Button>} /></Card>;
 }
 `,
-  (dir) => {
-    const result = compilePluginSource(dir);
-    assert.deepEqual(result.issues, []);
-    assert.equal(
-      result.nodes.filter((node) => node.key === "customer.save").length,
-      1,
-    );
-  },
-);
+    (dir) => {
+      const result = compilePluginSource(dir);
+      assert.deepEqual(result.issues, []);
+      assert.equal(
+        result.nodes.filter((node) => node.key === "customer.save").length,
+        1,
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
 import { Card, Grid, Page, PageHeader } from "@plugmatica/ui-kit";
 export default function OverviewRoute() {
   return <Page>
@@ -930,55 +1013,55 @@ export default function OverviewRoute() {
   </Page>;
 }
 `,
-  (dir) => {
-    const result = compilePluginSource(dir, {
-      pageRoutes: [{ key: "customer.overview", module: "./Page" }],
-    });
-    assert.deepEqual(result.issues, []);
-    assert.ok(
-      result.surfaces.some(
+    (dir) => {
+      const result = compilePluginSource(dir, {
+        pageRoutes: [{ key: "customer.overview", module: "./Page" }],
+      });
+      assert.deepEqual(result.issues, []);
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "page" && surface.key === "customer.overview",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "page_header" &&
+            surface.key === "customer.overview.header",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "grid" &&
+            surface.key === "customer.overview.layout",
+        ),
+      );
+      assert.ok(
+        result.surfaces.some(
+          (surface) =>
+            surface.surface === "card" &&
+            surface.key === "customer.overview.growth",
+        ),
+      );
+
+      const page = result.surfaces.find(
         (surface) =>
           surface.surface === "page" && surface.key === "customer.overview",
-      ),
-    );
-    assert.ok(
-      result.surfaces.some(
-        (surface) =>
-          surface.surface === "page_header" &&
-          surface.key === "customer.overview.header",
-      ),
-    );
-    assert.ok(
-      result.surfaces.some(
-        (surface) =>
-          surface.surface === "grid" &&
-          surface.key === "customer.overview.layout",
-      ),
-    );
-    assert.ok(
-      result.surfaces.some(
-        (surface) =>
-          surface.surface === "card" &&
-          surface.key === "customer.overview.growth",
-      ),
-    );
+      );
+      const pageItems = page?.points.find((point) => point.key === "items");
+      assert.deepEqual(pageItems?.ownerAnchors, [
+        "customer.overview",
+        "customer.overview.header",
+        "customer.overview.layout",
+      ]);
+      assert.equal(pageItems?.ownerAnchorsComplete, undefined);
+    },
+  );
 
-    const page = result.surfaces.find(
-      (surface) =>
-        surface.surface === "page" && surface.key === "customer.overview",
-    );
-    const pageItems = page?.points.find((point) => point.key === "items");
-    assert.deepEqual(pageItems?.ownerAnchors, [
-      "customer.overview",
-      "customer.overview.header",
-      "customer.overview.layout",
-    ]);
-    assert.equal(pageItems?.ownerAnchorsComplete, undefined);
-  },
-);
-
-withSource(
-  `
+  withSource(
+    `
 import { Grid } from "@plugmatica/ui-kit";
 import { Stat } from "@plugmatica/data-viz";
 export function Dashboard() {
@@ -988,22 +1071,22 @@ export function Dashboard() {
   </Grid>;
 }
 `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    const duplicates = compiled.issues.filter(
-      (issue) => issue.code === "duplicate_extension_identity",
-    );
-    assert.equal(duplicates.length, 2);
-    assert.ok(
-      duplicates.every((issue) =>
-        issue.suggestion?.includes('extension="healthy"'),
-      ),
-    );
-  },
-);
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      const duplicates = compiled.issues.filter(
+        (issue) => issue.code === "duplicate_extension_identity",
+      );
+      assert.equal(duplicates.length, 2);
+      assert.ok(
+        duplicates.every((issue) =>
+          issue.suggestion?.includes('extension="healthy"'),
+        ),
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
 import { Grid } from "@plugmatica/ui-kit";
 import { Stat } from "@plugmatica/data-viz";
 export function Dashboard() {
@@ -1013,20 +1096,20 @@ export function Dashboard() {
   </Grid>;
 }
 `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    assert.deepEqual(compiled.issues, []);
-    assert.deepEqual(
-      compiled.surfaces
-        .filter((surface) => surface.surface === "metric")
-        .map((surface) => surface.key),
-      ["health.stats.critical", "health.stats.healthy"],
-    );
-  },
-);
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      assert.deepEqual(compiled.issues, []);
+      assert.deepEqual(
+        compiled.surfaces
+          .filter((surface) => surface.surface === "metric")
+          .map((surface) => surface.key),
+        ["health.stats.critical", "health.stats.healthy"],
+      );
+    },
+  );
 
-withSource(
-  `
+  withSource(
+    `
 import { LineChart, Sparkline, Stat } from "@plugmatica/data-viz";
 const data = [{ at: "2026-01-01", value: 10 }];
 export function Dashboard() {
@@ -1050,27 +1133,27 @@ export function Dashboard() {
   </>;
 }
 `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    assert.deepEqual(compiled.issues, []);
-    assert.deepEqual(
-      compiled.surfaces.map((surface) => `${surface.surface}:${surface.key}`),
-      ["chart:orders.sparkline", "chart:orders.trend", "metric:orders.total"],
-    );
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      assert.deepEqual(compiled.issues, []);
+      assert.deepEqual(
+        compiled.surfaces.map((surface) => `${surface.surface}:${surface.key}`),
+        ["chart:orders.sparkline", "chart:orders.trend", "metric:orders.total"],
+      );
 
-    const transformed = transformCompiledSource(
-      compiled.files[0]!.sourceText,
-      compiled.files[0]!,
-    );
-    assert.ok(transformed.includes('surface: "chart"'));
-    assert.ok(transformed.includes('surface: "metric"'));
-  },
-);
+      const transformed = transformCompiledSource(
+        compiled.files[0]!.sourceText,
+        compiled.files[0]!,
+      );
+      assert.ok(transformed.includes('surface: "chart"'));
+      assert.ok(transformed.includes('surface: "metric"'));
+    },
+  );
 
-// Explicit overrides that resolve to exactly the compiler-derived semantic key are
-// safe to remove. Intentional ABI overrides remain untouched and warning-free.
-withSource(
-  `
+  // Explicit overrides that resolve to exactly the compiler-derived semantic key are
+  // safe to remove. Intentional ABI overrides remain untouched and warning-free.
+  withSource(
+    `
   import { Form } from "@plugmatica/ui-kit";
 
   export function ContactForm() {
@@ -1082,27 +1165,27 @@ withSource(
     );
   }
   `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    const redundant = compiled.issues.filter(
-      (issue) => issue.code === "redundant_extension_override",
-    );
-    assert.equal(redundant.length, 1);
-    assert.equal(redundant[0]?.severity, "warning");
-    assert.match(redundant[0]?.message ?? "", /contact\.form\.email/);
-    assert.equal(redundant[0]?.fix?.kind, "remove-range");
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      const redundant = compiled.issues.filter(
+        (issue) => issue.code === "redundant_extension_override",
+      );
+      assert.equal(redundant.length, 1);
+      assert.equal(redundant[0]?.severity, "warning");
+      assert.match(redundant[0]?.message ?? "", /contact\.form\.email/);
+      assert.equal(redundant[0]?.fix?.kind, "remove-range");
 
-    const billing = compiled.nodes.find(
-      (node) => node.key === "contact.form.legacy-email",
-    );
-    assert.equal(billing?.identitySource, "extension");
-  },
-);
+      const billing = compiled.nodes.find(
+        (node) => node.key === "contact.form.legacy-email",
+      );
+      assert.equal(billing?.identitySource, "extension");
+    },
+  );
 
-// Ordinary extracted React components may carry stable form-field semantics
-// across a caller boundary. The reusable source keeps one relative runtime
-// identity while the public contract materialises the field under each form.
-withScratch("plugmatica-extracted-field-", (dir) => {
+  // Ordinary extracted React components may carry stable form-field semantics
+  // across a caller boundary. The reusable source keeps one relative runtime
+  // identity while the public contract materialises the field under each form.
+  withScratch("plugmatica-extracted-field-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "CustomerField.tsx"),
       `
@@ -1179,9 +1262,9 @@ withScratch("plugmatica-extracted-field-", (dir) => {
     assert.equal(transformed.includes("contact.edit.form.customerPid"), false);
   });
 
-// Extracted semantic containers/actions inherit the concrete caller scope and
-// Form ancestry. The reusable source keeps relative runtime metadata only.
-withScratch("plugmatica-extracted-section-", (dir) => {
+  // Extracted semantic containers/actions inherit the concrete caller scope and
+  // Form ancestry. The reusable source keeps relative runtime metadata only.
+  withScratch("plugmatica-extracted-section-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "ContactSection.tsx"),
       `
@@ -1267,17 +1350,22 @@ withScratch("plugmatica-extracted-section-", (dir) => {
     assert.equal(transformed.includes("contact.edit.form"), false);
   });
 
-// Named aliases and namespace imports inside an extracted component must
-// materialise the same published contract as directly authored semantic JSX.
-withScratch("plugmatica-extracted-aliased-imports-", (dir) => {
-  fs.writeFileSync(path.join(dir, "Section.tsx"), `
+  // Named aliases and namespace imports inside an extracted component must
+  // materialise the same published contract as directly authored semantic JSX.
+  withScratch("plugmatica-extracted-aliased-imports-", (dir) => {
+    fs.writeFileSync(
+      path.join(dir, "Section.tsx"),
+      `
     import { Grid as Layout, Form as Fields } from "@plugmatica/ui-kit";
     import * as UI from "@plugmatica/ui-kit";
     export function Section() {
       return <Layout><Fields.Input name="email" /><UI.Button type="submit">Save</UI.Button></Layout>;
     }
-  `);
-  fs.writeFileSync(path.join(dir, "Page.tsx"), `
+  `,
+    );
+    fs.writeFileSync(
+      path.join(dir, "Page.tsx"),
+      `
     import { Form as Editor } from "@plugmatica/ui-kit";
     import { Section } from "./Section";
     export default function Page() {
@@ -1285,45 +1373,50 @@ withScratch("plugmatica-extracted-aliased-imports-", (dir) => {
         <Section />
       </Editor>;
     }
-  `);
-  const compiled = compilePluginSource(dir);
-  assert.deepEqual(compiled.issues, []);
-  assert.deepEqual(compiled.surfaces.map(({ surface, key }) => `${surface}:${key}`), [
-    "action:contact.alias.form.layout.submit",
-    "field:contact.alias.form.layout.email",
-    "form:contact.alias.form",
-    "grid:contact.alias.form.layout",
-  ]);
-  const section = compiled.files.find((file) => file.file === "Section.tsx");
-  assert.ok(section);
-  const transformed = transformCompiledSource(section.sourceText, section);
-  for (const key of ["layout", "email", "submit"]) assert.ok(transformed.includes(`key: "${key}"`));
-  assert.equal(transformed.includes("contact.alias.form"), false);
-});
+  `,
+    );
+    const compiled = compilePluginSource(dir);
+    assert.deepEqual(compiled.issues, []);
+    assert.deepEqual(
+      compiled.surfaces.map(({ surface, key }) => `${surface}:${key}`),
+      [
+        "action:contact.alias.form.layout.submit",
+        "field:contact.alias.form.layout.email",
+        "form:contact.alias.form",
+        "grid:contact.alias.form.layout",
+      ],
+    );
+    const section = compiled.files.find((file) => file.file === "Section.tsx");
+    assert.ok(section);
+    const transformed = transformCompiledSource(section.sourceText, section);
+    for (const key of ["layout", "email", "submit"])
+      assert.ok(transformed.includes(`key: "${key}"`));
+    assert.equal(transformed.includes("contact.alias.form"), false);
+  });
 
-// A relative semantic template is only valid once a real caller materialises
-// it. Unused/orphaned components must retain the normal ambiguity diagnostic.
-withSource(
-  `
+  // A relative semantic template is only valid once a real caller materialises
+  // it. Unused/orphaned components must retain the normal ambiguity diagnostic.
+  withSource(
+    `
   import { Grid } from "@plugmatica/ui-kit";
 
   export function OrphanSection() {
     return <Grid />;
   }
   `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    assert.ok(
-      compiled.issues.some(
-        (issue) => issue.code === "ambiguous_semantic_container",
-      ),
-    );
-  },
-);
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      assert.ok(
+        compiled.issues.some(
+          (issue) => issue.code === "ambiguous_semantic_container",
+        ),
+      );
+    },
+  );
 
-// Relative semantic templates are generic owner namespaces, not Form-only.
-// This is the reference pattern used by ContactGridCard under the list Grid.
-withScratch("plugmatica-extracted-card-", (dir) => {
+  // Relative semantic templates are generic owner namespaces, not Form-only.
+  // This is the reference pattern used by ContactGridCard under the list Grid.
+  withScratch("plugmatica-extracted-card-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "ContactCard.tsx"),
       `
@@ -1380,10 +1473,10 @@ withScratch("plugmatica-extracted-card-", (dir) => {
     );
   });
 
-// Extracted static DataTable/Tabs descriptors materialise their child anchors
-// beneath each caller-specific owner surface. Template-only anchors stay out of
-// the public Current Extension Contract.
-withScratch("plugmatica-extracted-static-descriptors-", (dir) => {
+  // Extracted static DataTable/Tabs descriptors materialise their child anchors
+  // beneath each caller-specific owner surface. Template-only anchors stay out of
+  // the public Current Extension Contract.
+  withScratch("plugmatica-extracted-static-descriptors-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "ContactCollections.tsx"),
       `
@@ -1507,10 +1600,10 @@ withScratch("plugmatica-extracted-static-descriptors-", (dir) => {
     );
   });
 
-// Extracted Wizard steps are child-anchor templates rather than orphan nodes.
-// The same reusable wizard can be mounted under multiple Forms without
-// caller-specific extension identities in its source.
-withScratch("plugmatica-extracted-wizard-steps-", (dir) => {
+  // Extracted Wizard steps are child-anchor templates rather than orphan nodes.
+  // The same reusable wizard can be mounted under multiple Forms without
+  // caller-specific extension identities in its source.
+  withScratch("plugmatica-extracted-wizard-steps-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "ContactWizard.tsx"),
       `
@@ -1596,9 +1689,9 @@ withScratch("plugmatica-extracted-wizard-steps-", (dir) => {
     );
   });
 
-// Materialising an extracted collection owner must not hide descriptor
-// validation. Runtime/dynamic descriptor arrays remain a build error.
-withScratch("plugmatica-extracted-dynamic-descriptors-", (dir) => {
+  // Materialising an extracted collection owner must not hide descriptor
+  // validation. Runtime/dynamic descriptor arrays remain a build error.
+  withScratch("plugmatica-extracted-dynamic-descriptors-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "DynamicTable.tsx"),
       `
@@ -1636,26 +1729,26 @@ withScratch("plugmatica-extracted-dynamic-descriptors-", (dir) => {
     );
   });
 
-// A semantic child with no materialising caller is still invalid. Relative
-// child templates must never make genuinely orphaned steps acceptable.
-withSource(
-  `
+  // A semantic child with no materialising caller is still invalid. Relative
+  // child templates must never make genuinely orphaned steps acceptable.
+  withSource(
+    `
   import { Form } from "@plugmatica/ui-kit";
   export function OrphanStep() {
     return <Form.Step stepKey="identity" title="Identity">Identity</Form.Step>;
   }
   `,
-  (dir) => {
-    const compiled = compilePluginSource(dir);
-    assert.ok(
-      compiled.issues.some((issue) => issue.code === "orphan_semantic_child"),
-    );
-  },
-);
+    (dir) => {
+      const compiled = compilePluginSource(dir);
+      assert.ok(
+        compiled.issues.some((issue) => issue.code === "orphan_semantic_child"),
+      );
+    },
+  );
 
-// Duplicate validation runs after materialisation, so caller-specific child
-// anchors keep the same duplicate guarantees as directly-authored descriptors.
-withScratch("plugmatica-extracted-duplicate-descriptors-", (dir) => {
+  // Duplicate validation runs after materialisation, so caller-specific child
+  // anchors keep the same duplicate guarantees as directly-authored descriptors.
+  withScratch("plugmatica-extracted-duplicate-descriptors-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "DuplicateTable.tsx"),
       `
@@ -1693,10 +1786,10 @@ withScratch("plugmatica-extracted-duplicate-descriptors-", (dir) => {
     );
   });
 
-// Caller-provided JSX projected through an extracted semantic owner must be
-// compiled against the runtime owner introduced by the wrapper, not the
-// caller AST parent that happened to contain the component invocation.
-withScratch("plugmatica-projected-children-", (dir) => {
+  // Caller-provided JSX projected through an extracted semantic owner must be
+  // compiled against the runtime owner introduced by the wrapper, not the
+  // caller AST parent that happened to contain the component invocation.
+  withScratch("plugmatica-projected-children-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "Section.tsx"),
       `
@@ -1773,9 +1866,9 @@ withScratch("plugmatica-projected-children-", (dir) => {
     assert.match(transformed, /key:\s*"email"/);
   });
 
-// Named JSX slots use the same projection rules as children. A statically
-// traceable local JSX const is valid input and is rebased through the wrapper.
-withScratch("plugmatica-projected-named-slot-", (dir) => {
+  // Named JSX slots use the same projection rules as children. A statically
+  // traceable local JSX const is valid input and is rebased through the wrapper.
+  withScratch("plugmatica-projected-named-slot-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "Section.tsx"),
       `
@@ -1820,10 +1913,10 @@ withScratch("plugmatica-projected-named-slot-", (dir) => {
     );
   });
 
-// Function/render slots are deliberately not executed by the compiler. If they
-// contain semantic JSX, authors get an explicit diagnostic instead of a guessed
-// public identity based on callback implementation details.
-withScratch("plugmatica-dynamic-semantic-slot-", (dir) => {
+  // Function/render slots are deliberately not executed by the compiler. If they
+  // contain semantic JSX, authors get an explicit diagnostic instead of a guessed
+  // public identity based on callback implementation details.
+  withScratch("plugmatica-dynamic-semantic-slot-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "Section.tsx"),
       `
@@ -1859,10 +1952,10 @@ withScratch("plugmatica-dynamic-semantic-slot-", (dir) => {
     );
   });
 
-// Slot projection composes with Delta 5 static descriptor anchors. A table
-// authored by the caller but mounted beneath a wrapper-owned Grid keeps its
-// table/column contract under the projected runtime scope.
-withScratch("plugmatica-projected-table-slot-", (dir) => {
+  // Slot projection composes with Delta 5 static descriptor anchors. A table
+  // authored by the caller but mounted beneath a wrapper-owned Grid keeps its
+  // table/column contract under the projected runtime scope.
+  withScratch("plugmatica-projected-table-slot-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "Section.tsx"),
       `
@@ -1911,9 +2004,9 @@ withScratch("plugmatica-projected-table-slot-", (dir) => {
     assert.equal(columnsPoint?.ownerAnchorsComplete, true);
   });
 
-// Function children are the same dynamic projection boundary as named render
-// slots. The compiler must not descend into and pretend to execute the callback.
-withScratch("plugmatica-dynamic-function-children-", (dir) => {
+  // Function children are the same dynamic projection boundary as named render
+  // slots. The compiler must not descend into and pretend to execute the callback.
+  withScratch("plugmatica-dynamic-function-children-", (dir) => {
     fs.writeFileSync(
       path.join(dir, "Section.tsx"),
       `
@@ -1947,12 +2040,13 @@ withScratch("plugmatica-dynamic-function-children-", (dir) => {
     );
   });
 
-
-// A single extracted wrapper traverses component-body wizard children and
-// caller-supplied named JSX in different modes. Both must inherit the same
-// concrete Form/Grid owner; neither can leak its pre-wrapper field identity.
-withScratch("plugmatica-extracted-cross-origin-", (dir) => {
-  fs.writeFileSync(path.join(dir, "Section.tsx"), `
+  // A single extracted wrapper traverses component-body wizard children and
+  // caller-supplied named JSX in different modes. Both must inherit the same
+  // concrete Form/Grid owner; neither can leak its pre-wrapper field identity.
+  withScratch("plugmatica-extracted-cross-origin-", (dir) => {
+    fs.writeFileSync(
+      path.join(dir, "Section.tsx"),
+      `
     import type { ReactNode } from "react";
     import { Form, Grid } from "@plugmatica/ui-kit";
     export function Section({ content }: { content: ReactNode }) {
@@ -1965,8 +2059,11 @@ withScratch("plugmatica-extracted-cross-origin-", (dir) => {
         {content}
       </Grid>;
     }
-  `);
-  fs.writeFileSync(path.join(dir, "Forms.tsx"), `
+  `,
+    );
+    fs.writeFileSync(
+      path.join(dir, "Forms.tsx"),
+      `
     import { Form } from "@plugmatica/ui-kit";
     import { Section } from "./Section";
     export function Forms() {
@@ -1979,25 +2076,35 @@ withScratch("plugmatica-extracted-cross-origin-", (dir) => {
         </Form>
       </>;
     }
-  `);
+  `,
+    );
 
-  const compiled = compilePluginSource(dir);
-  assert.deepEqual(compiled.issues, []);
-  const keys = new Set(compiled.surfaces.map((surface) => surface.key));
-  for (const root of ["contact.create.form", "contact.edit.form"]) {
-    for (const key of [
-      `${root}.layout`,
-      `${root}.layout.wizard`,
-      `${root}.layout.wizard.email`,
-      `${root}.layout.external`,
-    ]) assert.ok(keys.has(key), `Missing scoped identity: ${key}`);
-    assert.ok(!keys.has(`${root}.external`), "Caller field must be rebased through Grid");
-  }
-  assert.deepEqual(
-    compiled.nodes.filter((node) => node.semanticKind === "wizard-step" && !node.templateOnly)
-      .map((node) => node.key),
-    ["contact.create.form.layout.wizard.identity", "contact.edit.form.layout.wizard.identity"],
-  );
-});
-
+    const compiled = compilePluginSource(dir);
+    assert.deepEqual(compiled.issues, []);
+    const keys = new Set(compiled.surfaces.map((surface) => surface.key));
+    for (const root of ["contact.create.form", "contact.edit.form"]) {
+      for (const key of [
+        `${root}.layout`,
+        `${root}.layout.wizard`,
+        `${root}.layout.wizard.email`,
+        `${root}.layout.external`,
+      ])
+        assert.ok(keys.has(key), `Missing scoped identity: ${key}`);
+      assert.ok(
+        !keys.has(`${root}.external`),
+        "Caller field must be rebased through Grid",
+      );
+    }
+    assert.deepEqual(
+      compiled.nodes
+        .filter(
+          (node) => node.semanticKind === "wizard-step" && !node.templateOnly,
+        )
+        .map((node) => node.key),
+      [
+        "contact.create.form.layout.wizard.identity",
+        "contact.edit.form.layout.wizard.identity",
+      ],
+    );
+  });
 });

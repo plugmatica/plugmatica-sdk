@@ -14,10 +14,19 @@ export function assertExternalNavigationUrl(destination: string): string {
   } catch {
     throw new Error("External navigation URL is invalid.");
   }
-  if (url.protocol !== "https:" || !url.hostname || url.port && url.port !== "443"
-      || url.username || url.password || url.hash
-      || !url.hostname.includes(".") || url.hostname === "localhost") {
-    throw new Error("External navigation requires a public HTTPS URL without credentials or fragments.");
+  if (
+    url.protocol !== "https:" ||
+    !url.hostname ||
+    (url.port && url.port !== "443") ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    !url.hostname.includes(".") ||
+    url.hostname === "localhost"
+  ) {
+    throw new Error(
+      "External navigation requires a public HTTPS URL without credentials or fragments.",
+    );
   }
   return url.toString();
 }

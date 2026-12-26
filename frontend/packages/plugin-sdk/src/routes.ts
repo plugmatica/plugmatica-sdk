@@ -120,10 +120,14 @@ export function matchPluginRoute<const TPattern extends string>(
 export function usePluginCurrentPath(): string {
   const navigation = usePluginNavigation();
   const subscribe = React.useCallback(
-    (listener: () => void) => navigation.subscribe?.(listener) ?? noopSubscribe(),
+    (listener: () => void) =>
+      navigation.subscribe?.(listener) ?? noopSubscribe(),
     [navigation],
   );
-  const snapshot = React.useCallback(() => navigation.currentPath(), [navigation]);
+  const snapshot = React.useCallback(
+    () => navigation.currentPath(),
+    [navigation],
+  );
   return React.useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 

@@ -24,8 +24,11 @@ export function workflowNodeFacetAccepts(
   available: WorkflowNodeFacetAvailability,
 ): boolean {
   if (point === "catalog") {
-    return available.catalog && Array.isArray(payload?.nodeTypes)
-      && payload.nodeTypes.includes(nodeType);
+    return (
+      available.catalog &&
+      Array.isArray(payload?.nodeTypes) &&
+      payload.nodeTypes.includes(nodeType)
+    );
   }
   if (payload?.nodeType !== nodeType) return false;
   if (point === "editor") return available.editor;

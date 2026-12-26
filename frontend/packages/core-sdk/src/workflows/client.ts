@@ -77,7 +77,10 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
       );
     },
     getWorkflow(pid: string, signal?: AbortSignal) {
-      return transport.get<WorkflowAuthoringSnapshot>(`/api/workflows/${encodeURIComponent(pid)}`, { signal });
+      return transport.get<WorkflowAuthoringSnapshot>(
+        `/api/workflows/${encodeURIComponent(pid)}`,
+        { signal },
+      );
     },
     getPublishedContract(pid: string) {
       return transport.get<WorkflowPublishedContract>(
@@ -86,12 +89,14 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
     },
     listWorkflowVersions(pid: string, signal?: AbortSignal) {
       return transport.get<WorkflowVersionSummary[]>(
-        `/api/workflows/${encodeURIComponent(pid)}/versions`, { signal },
+        `/api/workflows/${encodeURIComponent(pid)}/versions`,
+        { signal },
       );
     },
     getWorkflowVersion(pid: string, version: number, signal?: AbortSignal) {
       return transport.get<WorkflowVersion>(
-        `/api/workflows/${encodeURIComponent(pid)}/versions/${version}`, { signal },
+        `/api/workflows/${encodeURIComponent(pid)}/versions/${version}`,
+        { signal },
       );
     },
     listWorkflowVersionDependencies(pid: string, version: number) {
@@ -166,9 +171,12 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
       );
     },
     pauseWorkflow(pid: string, expectedRevision: number) {
-      return transport.post<WorkflowDefinition>(`/api/workflows/${encodeURIComponent(pid)}/pause`, {
-        expectedRevision,
-      });
+      return transport.post<WorkflowDefinition>(
+        `/api/workflows/${encodeURIComponent(pid)}/pause`,
+        {
+          expectedRevision,
+        },
+      );
     },
     archiveWorkflow(pid: string, expectedRevision: number) {
       return transport.post<WorkflowDefinition>(
@@ -245,7 +253,12 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
         { payload },
       );
     },
-    listNodeTypes(scopeKind: string, scopeKey: string, locale: string, signal?: AbortSignal) {
+    listNodeTypes(
+      scopeKind: string,
+      scopeKey: string,
+      locale: string,
+      signal?: AbortSignal,
+    ) {
       return transport.get<WorkflowNodeAuthoringDescriptor[]>(
         `/api/workflow-node-types?${qs({ scopeKind, scopeKey, locale })}`,
         { signal },
@@ -436,7 +449,11 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
         input,
       );
     },
-    listConfigVariables(scopeKind: string, scopeKey: string, signal?: AbortSignal) {
+    listConfigVariables(
+      scopeKind: string,
+      scopeKey: string,
+      signal?: AbortSignal,
+    ) {
       return transport.get<WorkflowConfigVariable[]>(
         `/api/workflow-config-variables?${qs({ scopeKind, scopeKey })}`,
         { signal },
@@ -490,7 +507,9 @@ export function createWorkflowApi(transport: WorkflowApiTransport) {
       );
     },
     getRun(pid: string) {
-      return transport.get<WorkflowRunDetail>(`/api/workflow-runs/${encodeURIComponent(pid)}`);
+      return transport.get<WorkflowRunDetail>(
+        `/api/workflow-runs/${encodeURIComponent(pid)}`,
+      );
     },
     cancelRun(pid: string) {
       return transport.post<WorkflowRunSummary>(

@@ -12,8 +12,16 @@ if (!window.PointerEvent) vi.stubGlobal("PointerEvent", MouseEvent);
 Object.defineProperty(window, "matchMedia", {
   configurable: true,
   value: (media: string) => ({
-    matches: false, media, onchange: null,
-    addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; },
+    matches: false,
+    media,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() {
+      return true;
+    },
   }),
 });
 HTMLElement.prototype.scrollIntoView = () => {};

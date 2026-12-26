@@ -1,17 +1,23 @@
 use plugmatica_sdk::prelude::*;
 
 #[derive(Deserialize)]
-struct RouteQuery { verbose: Option<bool> }
+struct RouteQuery {
+    verbose: Option<bool>,
+}
 #[derive(Deserialize)]
-struct UpdateInput { name: String }
+struct UpdateInput {
+    name: String,
+}
 
 fn update_widget(_ctx: PluginContext, request: Request) -> Result<Response> {
     let widget_pid = request.param("widgetPid")?;
     let query: RouteQuery = request.query()?;
     let input: UpdateInput = request.json()?;
     if input.name.trim().is_empty() {
-        return Err(Error::bad_request("widget_name_required", "name is required")
-            .details(json!({"field": "name"})));
+        return Err(
+            Error::bad_request("widget_name_required", "name is required")
+                .details(json!({"field": "name"})),
+        );
     }
     Response::ok().json(json!({
         "pid": widget_pid,
@@ -70,12 +76,7 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
             rebuild,
         )
         .query("summary", summary)
-        .custom_operation_with_access(
-            "widget_tools",
-            "preview",
-            AccessPolicy::internal(),
-            preview,
-        )
+        .custom_operation_with_access("widget_tools", "preview", AccessPolicy::internal(), preview)
         .job_typed_with_access(
             "search.rebuild",
             AccessPolicy::protected("widgets.admin").requiring_scope("widgets.admin"),

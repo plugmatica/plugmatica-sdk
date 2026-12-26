@@ -34,16 +34,8 @@
       "name": "Frontend minimal",
       "description": "Smallest frontend facet with a page, navigation, UI Kit and plugin-local i18n.",
       "category": "frontend",
-      "facets": [
-        "frontend"
-      ],
-      "tags": [
-        "frontend",
-        "page",
-        "navigation",
-        "ui-kit",
-        "i18n"
-      ],
+      "facets": ["frontend"],
+      "tags": ["frontend", "page", "navigation", "ui-kit", "i18n"],
       "templateParameters": [],
       "files": [
         "frontend/i18n/en-GB.json",
@@ -64,9 +56,7 @@
       "name": "Frontend entity",
       "description": "Cancellation-aware entity listing with Blocks feedback, stable table identities and cursor navigation.",
       "category": "frontend",
-      "facets": [
-        "frontend"
-      ],
+      "facets": ["frontend"],
       "tags": [
         "frontend",
         "entities",
@@ -96,15 +86,8 @@
       "name": "Frontend extension",
       "description": "Self-contained UI contribution resolved through a versioned public capability.",
       "category": "frontend",
-      "facets": [
-        "frontend"
-      ],
-      "tags": [
-        "frontend",
-        "extensions",
-        "capabilities",
-        "composition"
-      ],
+      "facets": ["frontend"],
+      "tags": ["frontend", "extensions", "capabilities", "composition"],
       "templateParameters": [
         {
           "name": "targetSurface",
@@ -156,9 +139,7 @@
       "name": "Frontend provider and event",
       "description": "Self-contained provider and event-handler contributions resolved through versioned public capabilities.",
       "category": "frontend",
-      "facets": [
-        "frontend"
-      ],
+      "facets": ["frontend"],
       "tags": [
         "frontend",
         "providers",
@@ -225,14 +206,8 @@
       "name": "Backend minimal",
       "description": "Smallest Rust/WASM backend facet with the Plugmatica plugin entry point.",
       "category": "backend",
-      "facets": [
-        "backend"
-      ],
-      "tags": [
-        "backend",
-        "rust",
-        "wasm"
-      ],
+      "facets": ["backend"],
+      "tags": ["backend", "rust", "wasm"],
       "templateParameters": [],
       "files": [
         "backend/Cargo.toml",
@@ -248,15 +223,8 @@
       "name": "Backend entities",
       "description": "Durable typed entities, entity augmentation, access policy and repository queries.",
       "category": "backend",
-      "facets": [
-        "backend"
-      ],
-      "tags": [
-        "backend",
-        "entities",
-        "storage",
-        "access"
-      ],
+      "facets": ["backend"],
+      "tags": ["backend", "entities", "storage", "access"],
       "templateParameters": [],
       "files": [
         "backend/Cargo.toml",
@@ -272,9 +240,7 @@
       "name": "Backend operations",
       "description": "Routes, commands, queries, custom operations and access policies.",
       "category": "backend",
-      "facets": [
-        "backend"
-      ],
+      "facets": ["backend"],
       "tags": [
         "backend",
         "routes",
@@ -298,9 +264,7 @@
       "name": "Backend capabilities",
       "description": "Host-mediated settings, secrets, blobs, outbound HTTP/SFTP, events and workflows.",
       "category": "backend",
-      "facets": [
-        "backend"
-      ],
+      "facets": ["backend"],
       "tags": [
         "backend",
         "capabilities",
@@ -327,9 +291,7 @@
       "name": "Backend composition",
       "description": "Events, hooks, providers, jobs and cross-plugin backend composition.",
       "category": "backend",
-      "facets": [
-        "backend"
-      ],
+      "facets": ["backend"],
       "tags": [
         "backend",
         "composition",
@@ -353,18 +315,8 @@
       "name": "Full-stack minimal",
       "description": "Frontend and backend facets delivered as one Plugmatica package and version.",
       "category": "full-stack",
-      "facets": [
-        "frontend",
-        "backend"
-      ],
-      "tags": [
-        "frontend",
-        "backend",
-        "full-stack",
-        "rust",
-        "wasm",
-        "ui-kit"
-      ],
+      "facets": ["frontend", "backend"],
+      "tags": ["frontend", "backend", "full-stack", "rust", "wasm", "ui-kit"],
       "templateParameters": [],
       "files": [
         "backend/Cargo.toml",
@@ -388,10 +340,7 @@
       "name": "Full-stack Workflow node",
       "description": "Independent Rust Workflow action with TypeScript-owned catalog, editor and canvas, using public field/mapping controls.",
       "category": "full-stack",
-      "facets": [
-        "frontend",
-        "backend"
-      ],
+      "facets": ["frontend", "backend"],
       "tags": [
         "workflow",
         "nodes",
@@ -426,15 +375,8 @@
       "name": "French localization pack",
       "description": "Resource-only localization package with no executable frontend or backend facet.",
       "category": "localization",
-      "facets": [
-        "localization"
-      ],
-      "tags": [
-        "localization",
-        "resources",
-        "i18n",
-        "fr-fr"
-      ],
+      "facets": ["localization"],
+      "tags": ["localization", "resources", "i18n", "fr-fr"],
       "templateParameters": [],
       "files": [
         "LICENSE.txt",

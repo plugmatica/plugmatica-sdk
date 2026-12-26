@@ -10,11 +10,11 @@ export type PackageBoundaryIssue = {
    * Stable diagnostic code.
    */
   code:
-  | "forbidden_internal_dependency"
-  | "runtime_shell_leak"
-  | "plugin_host_internal_import"
-  | "host_networking_leak"
-  | "identity_history_leak";
+    | "forbidden_internal_dependency"
+    | "runtime_shell_leak"
+    | "plugin_host_internal_import"
+    | "host_networking_leak"
+    | "identity_history_leak";
   /**
    * Source file path.
    */
@@ -44,7 +44,10 @@ const allowedInternalDependencies = new Map<string, ReadonlySet<string>>([
   ["@plugmatica/i18n", new Set()],
   ["@plugmatica/core-sdk", new Set(["@plugmatica/semantic-contracts"])],
   ["@plugmatica/api-client", new Set()],
-  ["@plugmatica/ui-kit", new Set(["@plugmatica/semantic-contracts", "@plugmatica/i18n"])],
+  [
+    "@plugmatica/ui-kit",
+    new Set(["@plugmatica/semantic-contracts", "@plugmatica/i18n"]),
+  ],
   ["@plugmatica/data-viz", new Set(["@plugmatica/ui-kit"])],
   ["@plugmatica/graph", new Set(["@plugmatica/ui-kit"])],
   [
@@ -52,7 +55,10 @@ const allowedInternalDependencies = new Map<string, ReadonlySet<string>>([
     new Set(["@plugmatica/core-sdk", "@plugmatica/i18n", "@plugmatica/ui-kit"]),
   ],
   ["@plugmatica/plugin-query", new Set(["@plugmatica/plugin-sdk"])],
-  ["@plugmatica/blocks", new Set(["@plugmatica/plugin-sdk", "@plugmatica/ui-kit"])],
+  [
+    "@plugmatica/blocks",
+    new Set(["@plugmatica/plugin-sdk", "@plugmatica/ui-kit"]),
+  ],
   [
     "@plugmatica/plugin-build",
     new Set(["@plugmatica/core-sdk", "@plugmatica/i18n"]),
@@ -480,8 +486,8 @@ export type PluginAuthoringBoundaryAudit = {
   root: string;
   issues: Array<{
     code:
-    | "sibling_plugin_frontend_dependency"
-    | "handwritten_extension_target_token";
+      | "sibling_plugin_frontend_dependency"
+      | "handwritten_extension_target_token";
     file: string;
     message: string;
   }>;
@@ -510,7 +516,7 @@ export function auditRepositoryPluginAuthoringBoundaries(
 
   const packages = new Map<
     string,
-    { pluginRoot: string; frontendRoot: string; }
+    { pluginRoot: string; frontendRoot: string }
   >();
   for (const entry of fs.readdirSync(pluginsRoot, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.startsWith(".")) continue;

@@ -127,12 +127,10 @@ export function createMockScopedPluginApi(
     get: <T>(p: string, o?: PluginApiRequestOptions) =>
       invoke<T>("GET", p, undefined, o),
     getBlob: (p, o) => invoke<Blob>("GET", p, undefined, o),
-    getTransferBlob: (p, o) =>
-      invoke<Blob>("GET_TRANSFER", p, undefined, o),
+    getTransferBlob: (p, o) => invoke<Blob>("GET_TRANSFER", p, undefined, o),
     uploadTransfer: <T>(p: string, b: Blob, o?: PluginApiRequestOptions) =>
       invoke<T>("PUT_TRANSFER", p, b, o),
-    getArrayBuffer: (p, o) =>
-      invoke<ArrayBuffer>("GET", p, undefined, o),
+    getArrayBuffer: (p, o) => invoke<ArrayBuffer>("GET", p, undefined, o),
     post: <T>(p: string, b?: unknown, o?: PluginApiRequestOptions) =>
       invoke<T>("POST", p, b, o),
     put: <T>(p: string, b?: unknown, o?: PluginApiRequestOptions) =>

@@ -1,5 +1,6 @@
 import type {
-  ConfigurationVariable, CreateCustomVariable,
+  ConfigurationVariable,
+  CreateCustomVariable,
   ConnectionProfile,
   ConnectionProfileUpsert,
   ConnectionTypeDescriptor,
@@ -38,14 +39,21 @@ export function createManagedResourceApi(
   return {
     /** Definitions and values are host-authoritative; secrets are metadata-only. */
     listConfigurationVariables(signal?: AbortSignal) {
-      return transport.get<ConfigurationVariable[]>("/api/managed-resources/variables", { signal });
+      return transport.get<ConfigurationVariable[]>(
+        "/api/managed-resources/variables",
+        { signal },
+      );
     },
     createCustomVariable(input: CreateCustomVariable) {
-      return transport.post<ConfigurationVariable[]>("/api/managed-resources/variables", input);
+      return transport.post<ConfigurationVariable[]>(
+        "/api/managed-resources/variables",
+        input,
+      );
     },
     setConfigurationVariable(key: string, value: unknown) {
       return transport.put<ConfigurationVariable[]>(
-        `/api/managed-resources/variables/${encodeURIComponent(key)}`, { value },
+        `/api/managed-resources/variables/${encodeURIComponent(key)}`,
+        { value },
       );
     },
     deleteConfigurationVariable(key: string) {
@@ -59,7 +67,11 @@ export function createManagedResourceApi(
         { signal },
       );
     },
-    listConnections(scope: ManagedResourceScope, compatibleType?: string, signal?: AbortSignal) {
+    listConnections(
+      scope: ManagedResourceScope,
+      compatibleType?: string,
+      signal?: AbortSignal,
+    ) {
       return transport.get<ConnectionProfile[]>(
         `/api/managed-resources/connections?${query(scope, { compatibleType })}`,
         { signal },

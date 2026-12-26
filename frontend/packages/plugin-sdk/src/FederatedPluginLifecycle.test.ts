@@ -50,7 +50,9 @@ test("retired in-flight module cannot become current after a same-key reinstall"
   const addon = "independent.addon";
   const firstRevision = lifecycle.revision(addon);
   let finishOld;
-  const oldGate = new Promise((resolve) => { finishOld = resolve; });
+  const oldGate = new Promise((resolve) => {
+    finishOld = resolve;
+  });
   const oldRequest = cache.load(key, () => oldGate);
   await Promise.resolve();
   assert.equal(cache.invalidate(key), true);

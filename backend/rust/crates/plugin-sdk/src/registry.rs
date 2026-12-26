@@ -530,7 +530,8 @@ impl PluginRegistry {
     ) -> &mut Self {
         let descriptor = E::descriptor();
         let operation = operation.into();
-        if !plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str()) {
+        if !plugmatica_protocol::EntityDescriptor::STANDARD_OPERATIONS.contains(&operation.as_str())
+        {
             self.registration_errors.push(format!(
                 "unknown standard entity operation '{}:{}'",
                 descriptor.key, operation
@@ -1164,7 +1165,8 @@ impl PluginRegistry {
                     validate_target_key(entity, "entity augmentation target entity", &mut errors);
                 }
                 plugmatica_protocol::EntityAugmentationTarget::Augmentation {
-                    augmentation, ..
+                    augmentation,
+                    ..
                 } => {
                     validate_target_key(
                         augmentation,
@@ -1308,9 +1310,10 @@ impl PluginRegistry {
                     errors.push(format!(
                         "Activity event '{key}' requires a safe fallback title"
                     ));
-                } else if let Err(error) =
-                    plugmatica_protocol::validate_presentation(&event.title, event.title_key.as_deref())
-                {
+                } else if let Err(error) = plugmatica_protocol::validate_presentation(
+                    &event.title,
+                    event.title_key.as_deref(),
+                ) {
                     errors.push(format!("event '{key}': {error}"));
                 }
                 if event.access.visibility != plugmatica_protocol::ExtensionVisibility::Public {

@@ -18,8 +18,12 @@ import path from "node:path";
  * keep the matching server.deps.external boundary for the renderer and React.
  */
 export function resolveReactVitestAliases(packageDirectory) {
-  const packageRequire = createRequire(path.resolve(packageDirectory, "package.json"));
-  const testingLibraryRequire = createRequire(packageRequire.resolve("@testing-library/react"));
+  const packageRequire = createRequire(
+    path.resolve(packageDirectory, "package.json"),
+  );
+  const testingLibraryRequire = createRequire(
+    packageRequire.resolve("@testing-library/react"),
+  );
   const rendererPath = testingLibraryRequire.resolve("react-dom/client");
   const rendererRequire = createRequire(rendererPath);
 

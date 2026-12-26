@@ -228,7 +228,8 @@ export function materializeExtractedSemanticComponents({
     const cached = importedApiByFile.get(absolute);
     if (cached) return cached;
     const imported = readImportedApis(sourceFile, [
-      "@plugmatica/ui-kit", "@plugmatica/data-viz",
+      "@plugmatica/ui-kit",
+      "@plugmatica/data-viz",
     ]);
     importedApiByFile.set(absolute, imported);
     return imported;
@@ -765,35 +766,82 @@ export function materializeExtractedSemanticComponents({
         ancestors: readonly StandardExtensionSurfaceName[],
       ) => void;
     }): boolean => {
-      const { opening, exportedTag, file, source, start, ownerScope, ancestors } = args;
-      const relativeChild = ensureRelativeChildTemplate(opening, exportedTag, file, source);
+      const {
+        opening,
+        exportedTag,
+        file,
+        source,
+        start,
+        ownerScope,
+        ancestors,
+      } = args;
+      const relativeChild = ensureRelativeChildTemplate(
+        opening,
+        exportedTag,
+        file,
+        source,
+      );
       if (relativeChild) {
-        materializeTemplate(relativeChild, ownerScope, invocationSource, invocationStart);
+        materializeTemplate(
+          relativeChild,
+          ownerScope,
+          invocationSource,
+          invocationStart,
+        );
         recordConsumedDiagnostic(source, start, "orphan_semantic_child");
         if (args.walkChildContent) args.visitChildren(ownerScope, ancestors);
         return true;
       }
 
-      const relativeContainer = ensureRelativeContainerTemplate(opening, exportedTag, file, source);
+      const relativeContainer = ensureRelativeContainerTemplate(
+        opening,
+        exportedTag,
+        file,
+        source,
+      );
       if (relativeContainer) {
         const nestedScope = materializeTemplate(
-          relativeContainer, ownerScope, invocationSource, invocationStart,
+          relativeContainer,
+          ownerScope,
+          invocationSource,
+          invocationStart,
         );
         recordConsumedDiagnostic(source, start, "ambiguous_semantic_container");
         for (const anchor of ensureRelativeCollectionTemplates(
-          opening, relativeContainer, file, source, exportedTag,
+          opening,
+          relativeContainer,
+          file,
+          source,
+          exportedTag,
         )) {
-          materializeTemplate(anchor, nestedScope, invocationSource, invocationStart);
+          materializeTemplate(
+            anchor,
+            nestedScope,
+            invocationSource,
+            invocationStart,
+          );
         }
-        args.visitChildren(nestedScope, [...ancestors, relativeContainer.surface]);
+        args.visitChildren(nestedScope, [
+          ...ancestors,
+          relativeContainer.surface,
+        ]);
         return true;
       }
 
       const submitReset = ensureRelativeSubmitResetTemplate(
-        opening, exportedTag, file, source, ancestors,
+        opening,
+        exportedTag,
+        file,
+        source,
+        ancestors,
       );
       if (submitReset) {
-        materializeTemplate(submitReset, ownerScope, invocationSource, invocationStart);
+        materializeTemplate(
+          submitReset,
+          ownerScope,
+          invocationSource,
+          invocationStart,
+        );
         recordConsumedDiagnostic(source, start, "ambiguous_action_identity");
         return true;
       }
@@ -826,18 +874,19 @@ export function materializeExtractedSemanticComponents({
       ancestors: readonly StandardExtensionSurfaceName[],
       origin: TraversalOrigin,
     ): void {
-      const source = origin === "projected" ? node.getSourceFile() : componentSource;
-      const file = origin === "projected"
-        ? fileByAbsolutePath.get(path.resolve(source.fileName))
-        : componentFile;
+      const source =
+        origin === "projected" ? node.getSourceFile() : componentSource;
+      const file =
+        origin === "projected"
+          ? fileByAbsolutePath.get(path.resolve(source.fileName))
+          : componentFile;
       if (!file) return;
 
       if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
         const sourceStart = opening.getStart(source);
-        const compiledAtLocation = nodeByLocation.get(
-          locationKey(source.fileName, sourceStart),
-        ) ?? [];
+        const compiledAtLocation =
+          nodeByLocation.get(locationKey(source.fileName, sourceStart)) ?? [];
         const exportedTag = resolveExportedTag(
           jsxTagName(opening.tagName),
           origin === "projected" ? importedApiFor(source) : imported,
@@ -851,11 +900,16 @@ export function materializeExtractedSemanticComponents({
             candidate.surface !== "field" &&
             candidate.surface !== "action" &&
             !candidate.templateOnly &&
-            (origin === "component" || candidate.identitySource === "extension"),
+            (origin === "component" ||
+              candidate.identitySource === "extension"),
         );
         if (concreteOwner) {
-          visitJsxChildren(node, concreteOwner.key,
-            [...ancestors, concreteOwner.surface], origin);
+          visitJsxChildren(
+            node,
+            concreteOwner.key,
+            [...ancestors, concreteOwner.surface],
+            origin,
+          );
           return;
         }
 
@@ -876,27 +930,51 @@ export function materializeExtractedSemanticComponents({
             // variants at its source location before projecting the new owner.
             const projectedTemplates = compiledSemantics
               .map((candidate) => relativizeProjectedNode(candidate))
-              .filter((candidate): candidate is CompiledExtensionNode => Boolean(candidate));
+              .filter((candidate): candidate is CompiledExtensionNode =>
+                Boolean(candidate),
+              );
             const template = projectedTemplates[0] ?? null;
             if (template) {
               const materializedScope = materializeTemplate(
-                template, ownerScope, invocationSource, invocationStart,
+                template,
+                ownerScope,
+                invocationSource,
+                invocationStart,
               );
-              if (template.emitsSurface && template.surface !== "field" && template.surface !== "action") {
+              if (
+                template.emitsSurface &&
+                template.surface !== "field" &&
+                template.surface !== "action"
+              ) {
                 for (const anchor of file.nodes.filter(
-                  (candidate) => !candidate.emitsSurface &&
+                  (candidate) =>
+                    !candidate.emitsSurface &&
                     candidate.scope === originalKey &&
                     candidate.surface === template.surface,
-                )) relativizeProjectedNode(anchor);
+                ))
+                  relativizeProjectedNode(anchor);
                 if (exportedTag) {
                   for (const anchor of ensureRelativeCollectionTemplates(
-                    opening, template, file, source, exportedTag,
+                    opening,
+                    template,
+                    file,
+                    source,
+                    exportedTag,
                   )) {
-                    materializeTemplate(anchor, materializedScope, invocationSource, invocationStart);
+                    materializeTemplate(
+                      anchor,
+                      materializedScope,
+                      invocationSource,
+                      invocationStart,
+                    );
                   }
                 }
-                visitJsxChildren(node, materializedScope,
-                  [...ancestors, template.surface], origin);
+                visitJsxChildren(
+                  node,
+                  materializedScope,
+                  [...ancestors, template.surface],
+                  origin,
+                );
               } else {
                 visitJsxChildren(node, ownerScope, ancestors, origin);
               }
@@ -906,27 +984,38 @@ export function materializeExtractedSemanticComponents({
         } else {
           const relativeLeaf = compiledAtLocation.find(
             (candidate) =>
-              (candidate.surface === "field" || candidate.surface === "action") &&
-              candidate.scope === null && candidate.identitySource === "semantic",
+              (candidate.surface === "field" ||
+                candidate.surface === "action") &&
+              candidate.scope === null &&
+              candidate.identitySource === "semantic",
           );
           if (relativeLeaf) {
-            materializeTemplate(relativeLeaf, ownerScope, invocationSource, invocationStart);
+            materializeTemplate(
+              relativeLeaf,
+              ownerScope,
+              invocationSource,
+              invocationStart,
+            );
             return;
           }
         }
 
-        if (exportedTag && materializeRelativeJsx({
-          opening,
-          exportedTag,
-          file,
-          source,
-          start: sourceStart,
-          ownerScope,
-          ancestors,
-          walkChildContent: origin === "component",
-          visitChildren: (scope, nextAncestors) =>
-            visitJsxChildren(node, scope, nextAncestors, origin),
-        })) return;
+        if (
+          exportedTag &&
+          materializeRelativeJsx({
+            opening,
+            exportedTag,
+            file,
+            source,
+            start: sourceStart,
+            ownerScope,
+            ancestors,
+            walkChildContent: origin === "component",
+            visitChildren: (scope, nextAncestors) =>
+              visitJsxChildren(node, scope, nextAncestors, origin),
+          })
+        )
+          return;
 
         if (isPotentialComponentTag(opening.tagName) && !exportedTag) {
           expandComponent(node, ownerScope, ancestors, source, nextStack);
@@ -939,13 +1028,19 @@ export function materializeExtractedSemanticComponents({
       if (ts.isJsxExpression(node) && node.expression) {
         const expression = unwrapExpression(node.expression);
         if (origin === "component") {
-          const slotName = resolveComponentPropReference(expression, propBindings);
+          const slotName = resolveComponentPropReference(
+            expression,
+            propBindings,
+          );
           if (slotName) {
             projectSlot(slotName, node, ownerScope, ancestors);
             return;
           }
         } else {
-          const resolved = resolveStaticExpressionWithChecker(expression, checker);
+          const resolved = resolveStaticExpressionWithChecker(
+            expression,
+            checker,
+          );
           if (resolved && isStaticJsxProjection(resolved)) {
             visitSemanticNode(resolved, ownerScope, ancestors, origin);
             return;
@@ -960,7 +1055,9 @@ export function materializeExtractedSemanticComponents({
         return;
       }
 
-      ts.forEachChild(node, (child) => visitSemanticNode(child, ownerScope, ancestors, origin));
+      ts.forEachChild(node, (child) =>
+        visitSemanticNode(child, ownerScope, ancestors, origin),
+      );
     }
 
     const projectSlot = (
@@ -998,7 +1095,12 @@ export function materializeExtractedSemanticComponents({
       }
     };
 
-    visitSemanticNode(component.body, callerScope, callerAncestors, "component");
+    visitSemanticNode(
+      component.body,
+      callerScope,
+      callerAncestors,
+      "component",
+    );
   }
 
   // Cross ordinary React component boundaries from every concrete semantic

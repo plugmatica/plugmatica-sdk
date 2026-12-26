@@ -216,7 +216,9 @@ export async function preloadFederatedPlugin(
  * @param identifier Plugin identifier.
  */
 export function invalidateFederatedPluginModules(identifier: string): void {
-  federatedModuleCache.invalidateWhere((key) => key.startsWith(`${identifier}::`));
+  federatedModuleCache.invalidateWhere((key) =>
+    key.startsWith(`${identifier}::`),
+  );
   for (const key of [...federatedPluginCache.keys()]) {
     if (key.startsWith(`${identifier}::`)) federatedPluginCache.delete(key);
   }
@@ -294,7 +296,8 @@ export function useFederatedPlugin(
   // Subscribe to lifecycle invalidation so mounted pages stop rendering stale
   // components immediately and can retry the current installed generation.
   const subscribe = useCallback(
-    (notify: () => void) => federatedPluginLifecycle.subscribe(identifier, notify),
+    (notify: () => void) =>
+      federatedPluginLifecycle.subscribe(identifier, notify),
     [identifier],
   );
   const getRevision = useCallback(
@@ -316,7 +319,12 @@ export function useFederatedPlugin(
     const cached = federatedPluginCache.get(cacheKey) ?? null;
 
     if (cached) {
-      setState({ key: requestKey, plugin: cached, error: null, loading: false });
+      setState({
+        key: requestKey,
+        plugin: cached,
+        error: null,
+        loading: false,
+      });
       return () => {
         cancelled = true;
       };
@@ -334,7 +342,10 @@ export function useFederatedPlugin(
         }
       })
       .catch((error) => {
-        if (!cancelled && federatedPluginLifecycle.revision(identifier) === revision) {
+        if (
+          !cancelled &&
+          federatedPluginLifecycle.revision(identifier) === revision
+        ) {
           setState({
             key: requestKey,
             plugin: null,
@@ -347,7 +358,15 @@ export function useFederatedPlugin(
     return () => {
       cancelled = true;
     };
-  }, [cacheKey, identifier, module, remoteName, remoteUrl, requestKey, revision]);
+  }, [
+    cacheKey,
+    identifier,
+    module,
+    remoteName,
+    remoteUrl,
+    requestKey,
+    revision,
+  ]);
 
   // A prop change happens one render before the effect above can update state.
   // Never expose the previous page under the new plugin runtime context. When

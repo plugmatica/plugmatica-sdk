@@ -11,7 +11,11 @@ import { compilePluginSource, type PluginCompilerResult } from "./compiler";
 import { RESERVED_I18N_NAMESPACES } from "@plugmatica/i18n/core";
 import { assertValidBackendDescriptorFile } from "./backend-descriptor";
 import { validateWorkflowNodeDefinitions } from "./workflow-nodes";
-import { assertWorkflowLocalizationCatalog, projectBackendManifest, workflowLocalizationKeys } from "./backend-manifest.mjs";
+import {
+  assertWorkflowLocalizationCatalog,
+  projectBackendManifest,
+  workflowLocalizationKeys,
+} from "./backend-manifest.mjs";
 import {
   createExtensionDevtoolsArtifact,
   writeExtensionDevtoolsArtifact,
@@ -259,14 +263,20 @@ export function generatePluginManifest<
   materializeLocaleFragments({ frontendRoot, localesDir });
   // The author-owned React node metadata must match the compiled Rust action
   // and owner-local translations before a manifest is emitted.
-  allIssues.push(...validateWorkflowNodeDefinitions({
-    pluginKey,
-    definitions: compilerResult.sdkDefinitions,
-    backendDescriptor: assembledBackendDescriptor,
-    ...(fs.existsSync(defaultLocaleFile)
-      ? { localeMessages: JSON.parse(fs.readFileSync(defaultLocaleFile, "utf8")) as Record<string, unknown> }
-      : {}),
-  }));
+  allIssues.push(
+    ...validateWorkflowNodeDefinitions({
+      pluginKey,
+      definitions: compilerResult.sdkDefinitions,
+      backendDescriptor: assembledBackendDescriptor,
+      ...(fs.existsSync(defaultLocaleFile)
+        ? {
+            localeMessages: JSON.parse(
+              fs.readFileSync(defaultLocaleFile, "utf8"),
+            ) as Record<string, unknown>,
+          }
+        : {}),
+    }),
+  );
 
   // Executable frontend facets are translation-safe by default. An explicit
   // false remains available for exceptional UI that is intentionally not
@@ -348,10 +358,14 @@ export function generatePluginManifest<
           (issue) => !i18nScan.issues.includes(issue),
         ) as ScanIssue[]),
       );
-      const workflowKeys = [...new Set([
-        ...workflowLocalizationKeys(manifest as Record<string, unknown>),
-        ...compilerResult.sdkDefinitions.flatMap((definition) => definition.workflowNode?.catalogKeys ?? []),
-      ])];
+      const workflowKeys = [
+        ...new Set([
+          ...workflowLocalizationKeys(manifest as Record<string, unknown>),
+          ...compilerResult.sdkDefinitions.flatMap(
+            (definition) => definition.workflowNode?.catalogKeys ?? [],
+          ),
+        ]),
+      ];
       if (workflowKeys.length > 0) {
         const defaultMessages = JSON.parse(
           fs.readFileSync(defaultLocaleFile, "utf8"),
@@ -362,7 +376,8 @@ export function generatePluginManifest<
         );
         for (const key of workflowKeys) {
           const defaultMessage = defaultMessages[key];
-          if (typeof defaultMessage !== "string" || defaultMessage.length === 0) continue;
+          if (typeof defaultMessage !== "string" || defaultMessage.length === 0)
+            continue;
           if (!generated.catalog.messages[key]) {
             generated.catalog.messages[key] = {
               defaultMessage,
@@ -404,8 +419,13 @@ export function generatePluginManifest<
   }
 
   if (fs.existsSync(defaultLocaleFile)) {
-    const defaultMessages = JSON.parse(fs.readFileSync(defaultLocaleFile, "utf8")) as Record<string, unknown>;
-    assertWorkflowLocalizationCatalog(manifest as Record<string, unknown>, defaultMessages);
+    const defaultMessages = JSON.parse(
+      fs.readFileSync(defaultLocaleFile, "utf8"),
+    ) as Record<string, unknown>;
+    assertWorkflowLocalizationCatalog(
+      manifest as Record<string, unknown>,
+      defaultMessages,
+    );
   }
 
   const fatal = allIssues.filter(

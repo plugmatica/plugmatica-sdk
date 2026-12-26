@@ -84,7 +84,7 @@ Native prerequisites: Rust, `wasm32-unknown-unknown`, and the public
 `plugmatica-plugin-describe` binary. See the public
 [plugin development guide](https://plugmatica.com/plugmatica/plugin-development/).
 
-Once installed and reconciled, verify the *effective* Workflow node registry
+Once installed and reconciled, verify the _effective_ Workflow node registry
 contains `acme.workflow-label:action:format-label` (or your chosen key). Add
 this action after a trigger with a text output, set prefix to `Hello, `, map
 name from a prior compatible string output, save/publish, and run. Verify
@@ -98,13 +98,13 @@ compiler-owned `manifest.json`, `backend/descriptor.json` or `dist/`.
 
 ## Contract checklist
 
-| Owner | Source | Contract |
-| --- | --- | --- |
-| Package author | `manifest.source.json` | One key/version, exposes `./nodes/FormatLabel` |
-| Rust SDK | `backend/src/lib.rs` | Matching action ID, command, input/output schema, retry |
-| Frontend SDK | `frontend/src/nodes/FormatLabel.tsx` | Catalog/editor/presentation, editable `prefix`/`name` |
-| Frontend plugin | `frontend/i18n/en-GB.json` | Owner-local display strings |
-| Host | `workflow.node` | Ownership/contract resolution, Connection controls, save/publish/execute |
+| Owner           | Source                               | Contract                                                                 |
+| --------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| Package author  | `manifest.source.json`               | One key/version, exposes `./nodes/FormatLabel`                           |
+| Rust SDK        | `backend/src/lib.rs`                 | Matching action ID, command, input/output schema, retry                  |
+| Frontend SDK    | `frontend/src/nodes/FormatLabel.tsx` | Catalog/editor/presentation, editable `prefix`/`name`                    |
+| Frontend plugin | `frontend/i18n/en-GB.json`           | Owner-local display strings                                              |
+| Host            | `workflow.node`                      | Ownership/contract resolution, Connection controls, save/publish/execute |
 
 Never add a private `plugmatica-workflows` dependency or introduce another
 Workflow graph persistence layer. This reference stays deliberately small;

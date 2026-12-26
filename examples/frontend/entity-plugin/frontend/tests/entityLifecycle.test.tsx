@@ -2,7 +2,10 @@
 import * as React from "react";
 import { afterEach, expect, test } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createMockScopedPluginApi, renderPlugin } from "@plugmatica/plugin-testing";
+import {
+  createMockScopedPluginApi,
+  renderPlugin,
+} from "@plugmatica/plugin-testing";
 import CustomerListPage from "../src/CustomerListPage";
 
 afterEach(cleanup);
@@ -25,7 +28,10 @@ test("loads the current owner's entities with a bounded first-page request", asy
       }),
     },
   });
-  renderPlugin(<CustomerListPage />, { api, pluginIdentifier: "acme.customer" });
+  renderPlugin(<CustomerListPage />, {
+    api,
+    pluginIdentifier: "acme.customer",
+  });
   expect(await screen.findByText("Acme Customer")).toBeTruthy();
   expect(api.requests).toEqual([
     { method: "GET", path: "/_entities/customer?limit=50", body: undefined },
@@ -46,7 +52,10 @@ test("navigates using opaque server cursors, then returns to the previous page",
       }),
     },
   });
-  renderPlugin(<CustomerListPage />, { api, pluginIdentifier: "acme.customer" });
+  renderPlugin(<CustomerListPage />, {
+    api,
+    pluginIdentifier: "acme.customer",
+  });
   expect(await screen.findByText("First Customer")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: /next/i }));
   expect(await screen.findByText("Second Customer")).toBeTruthy();
@@ -64,16 +73,24 @@ test("renders the shared empty feedback for an empty server page", async () => {
   const api = createMockScopedPluginApi({
     defaultHandler: () => ({ items: [], nextCursor: null }),
   });
-  renderPlugin(<CustomerListPage />, { api, pluginIdentifier: "acme.customer" });
+  renderPlugin(<CustomerListPage />, {
+    api,
+    pluginIdentifier: "acme.customer",
+  });
   expect(await screen.findByText("customers.empty")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /next/i })).toBeNull();
 });
 
 test("a rejected entity read never prints the transport's private error", async () => {
   const api = createMockScopedPluginApi({
-    defaultHandler: () => { throw new Error("secret-token-do-not-render"); },
+    defaultHandler: () => {
+      throw new Error("secret-token-do-not-render");
+    },
   });
-  renderPlugin(<CustomerListPage />, { api, pluginIdentifier: "acme.customer" });
+  renderPlugin(<CustomerListPage />, {
+    api,
+    pluginIdentifier: "acme.customer",
+  });
   await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
   expect(screen.queryByText(/secret-token-do-not-render/)).toBeNull();
 });

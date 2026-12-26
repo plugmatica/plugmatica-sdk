@@ -8,34 +8,34 @@ Starters demonstrate **package/facet shapes**, not different plugin types. A Plu
 
 ## Frontend
 
-| Starter ID | Canonical source | Facets | What it demonstrates |
-| --- | --- | --- | --- |
-| `frontend-minimal` | `examples/frontend/minimal-plugin` | frontend | Smallest frontend facet with a page, navigation, UI Kit and plugin-local i18n. |
-| `frontend-entity` | `examples/frontend/entity-plugin` | frontend | Cancellation-aware entity listing with Blocks feedback, stable table identities and cursor navigation. |
-| `frontend-extension` | `examples/frontend/extension-plugin` | frontend | Self-contained UI contribution resolved through a versioned public capability. |
+| Starter ID                | Canonical source                          | Facets   | What it demonstrates                                                                                    |
+| ------------------------- | ----------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `frontend-minimal`        | `examples/frontend/minimal-plugin`        | frontend | Smallest frontend facet with a page, navigation, UI Kit and plugin-local i18n.                          |
+| `frontend-entity`         | `examples/frontend/entity-plugin`         | frontend | Cancellation-aware entity listing with Blocks feedback, stable table identities and cursor navigation.  |
+| `frontend-extension`      | `examples/frontend/extension-plugin`      | frontend | Self-contained UI contribution resolved through a versioned public capability.                          |
 | `frontend-provider-event` | `examples/frontend/provider-event-plugin` | frontend | Self-contained provider and event-handler contributions resolved through versioned public capabilities. |
 
 ## Backend
 
-| Starter ID | Canonical source | Facets | What it demonstrates |
-| --- | --- | --- | --- |
-| `backend-minimal` | `examples/backend/minimal-plugin` | backend | Smallest Rust/WASM backend facet with the Plugmatica plugin entry point. |
-| `backend-entities` | `examples/backend/entities-plugin` | backend | Durable typed entities, entity augmentation, access policy and repository queries. |
-| `backend-operations` | `examples/backend/operations-plugin` | backend | Routes, commands, queries, custom operations and access policies. |
-| `backend-capabilities` | `examples/backend/capabilities-plugin` | backend | Host-mediated settings, secrets, blobs, outbound HTTP/SFTP, events and workflows. |
-| `backend-composition` | `examples/backend/composition-plugin` | backend | Events, hooks, providers, jobs and cross-plugin backend composition. |
+| Starter ID             | Canonical source                       | Facets  | What it demonstrates                                                               |
+| ---------------------- | -------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `backend-minimal`      | `examples/backend/minimal-plugin`      | backend | Smallest Rust/WASM backend facet with the Plugmatica plugin entry point.           |
+| `backend-entities`     | `examples/backend/entities-plugin`     | backend | Durable typed entities, entity augmentation, access policy and repository queries. |
+| `backend-operations`   | `examples/backend/operations-plugin`   | backend | Routes, commands, queries, custom operations and access policies.                  |
+| `backend-capabilities` | `examples/backend/capabilities-plugin` | backend | Host-mediated settings, secrets, blobs, outbound HTTP/SFTP, events and workflows.  |
+| `backend-composition`  | `examples/backend/composition-plugin`  | backend | Events, hooks, providers, jobs and cross-plugin backend composition.               |
 
 ## Full stack
 
-| Starter ID | Canonical source | Facets | What it demonstrates |
-| --- | --- | --- | --- |
-| `full-stack-minimal` | `examples/full-stack/minimal-plugin` | frontend + backend | Frontend and backend facets delivered as one Plugmatica package and version. |
+| Starter ID                 | Canonical source                           | Facets             | What it demonstrates                                                                                                    |
+| -------------------------- | ------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `full-stack-minimal`       | `examples/full-stack/minimal-plugin`       | frontend + backend | Frontend and backend facets delivered as one Plugmatica package and version.                                            |
 | `full-stack-workflow-node` | `examples/full-stack/workflow-node-plugin` | frontend + backend | Independent Rust Workflow action with TypeScript-owned catalog, editor and canvas, using public field/mapping controls. |
 
 ## Localization/resources
 
-| Starter ID | Canonical source | Facets | What it demonstrates |
-| --- | --- | --- | --- |
+| Starter ID           | Canonical source                   | Facets       | What it demonstrates                                                             |
+| -------------------- | ---------------------------------- | ------------ | -------------------------------------------------------------------------------- |
 | `localization-fr-fr` | `examples/localization/fr-fr-pack` | localization | Resource-only localization package with no executable frontend or backend facet. |
 
 ## Source-of-truth rule
@@ -60,4 +60,3 @@ pnpm examples:starters:templates:generate
 The projection check rejects `workspace:*`, local npm links, Plugmatica Cargo source paths and repository-only plugin build/tool commands. Docs and Developer MCP consume this same projection rather than rewriting examples independently.
 
 Starter source uses the repository's [licensing scheme](../LICENSE); projected templates carry their applicable full licence texts in `LICENSE.txt`.
-

@@ -40,7 +40,9 @@ export default function EditorFailureDemo() {
         ]}
         onSubmit={async (values) => {
           if (values.simulateFailure) {
-            throw new Error("Private transport detail that should not be rendered");
+            throw new Error(
+              "Private transport detail that should not be rendered",
+            );
           }
           form.reset(values);
           setOpen(false);

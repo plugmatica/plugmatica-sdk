@@ -19,25 +19,25 @@ for the SDK release contract.
 
 ## TypeScript packages
 
-| Package | Purpose |
-| --- | --- |
-| [`@plugmatica/core-sdk`](frontend/packages/core-sdk/README.md) | Public runtime protocol, DTOs and shared contracts. |
-| [`@plugmatica/plugin-sdk`](frontend/packages/plugin-sdk/README.md) | Runtime context, scoped API access, navigation and extension execution for frontend plugins. |
-| [`@plugmatica/plugin-build`](frontend/packages/plugin-build/README.md) | Plugin compiler, CLI, starter creation, validation and Vite integration. |
-| [`@plugmatica/plugin-query`](frontend/packages/plugin-query/README.md) | Optional TanStack Query integration. |
-| [`@plugmatica/plugin-testing`](frontend/packages/plugin-testing/README.md) | Black-box plugin testing helpers. |
-| [`@plugmatica/blocks`](frontend/packages/blocks/README.md) | Props-first UI compositions and resource/editor lifecycle helpers. |
+| Package                                                                    | Purpose                                                                                      |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`@plugmatica/core-sdk`](frontend/packages/core-sdk/README.md)             | Public runtime protocol, DTOs and shared contracts.                                          |
+| [`@plugmatica/plugin-sdk`](frontend/packages/plugin-sdk/README.md)         | Runtime context, scoped API access, navigation and extension execution for frontend plugins. |
+| [`@plugmatica/plugin-build`](frontend/packages/plugin-build/README.md)     | Plugin compiler, CLI, starter creation, validation and Vite integration.                     |
+| [`@plugmatica/plugin-query`](frontend/packages/plugin-query/README.md)     | Optional TanStack Query integration.                                                         |
+| [`@plugmatica/plugin-testing`](frontend/packages/plugin-testing/README.md) | Black-box plugin testing helpers.                                                            |
+| [`@plugmatica/blocks`](frontend/packages/blocks/README.md)                 | Props-first UI compositions and resource/editor lifecycle helpers.                           |
 
 ## Rust crates and tools
 
-| Crate | Purpose |
-| --- | --- |
-| [`plugmatica-protocol`](backend/rust/crates/plugin-protocol/README.md) | Backend wire types and protocol contracts. |
-| [`plugmatica-manifest`](backend/rust/crates/plugin-manifest/README.md) | Canonical plugin manifest models, diagnostics and validation for hosts and tooling. |
-| [`plugmatica-sdk`](backend/rust/crates/plugin-sdk/README.md) | Rust SDK for backend plugins compiled to WASM. |
-| [`plugmatica-sdk-macros`](backend/rust/crates/plugin-sdk-macros/README.md) | Procedural macros for backend plugin development. |
-| [`plugmatica-testing`](backend/rust/crates/plugin-sdk-tests/README.md) | Native plugin testing helpers and fixtures. |
-| [`plugmatica-describe`](backend/rust/tools/plugin-describe/README.md) | WASM descriptor generation and schema-upgrade validation. |
+| Crate                                                                      | Purpose                                                                             |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`plugmatica-protocol`](backend/rust/crates/plugin-protocol/README.md)     | Backend wire types and protocol contracts.                                          |
+| [`plugmatica-manifest`](backend/rust/crates/plugin-manifest/README.md)     | Canonical plugin manifest models, diagnostics and validation for hosts and tooling. |
+| [`plugmatica-sdk`](backend/rust/crates/plugin-sdk/README.md)               | Rust SDK for backend plugins compiled to WASM.                                      |
+| [`plugmatica-sdk-macros`](backend/rust/crates/plugin-sdk-macros/README.md) | Procedural macros for backend plugin development.                                   |
+| [`plugmatica-testing`](backend/rust/crates/plugin-sdk-tests/README.md)     | Native plugin testing helpers and fixtures.                                         |
+| [`plugmatica-describe`](backend/rust/tools/plugin-describe/README.md)      | WASM descriptor generation and schema-upgrade validation.                           |
 
 Published Rust crates use the `plugmatica-<responsibility>` naming convention.
 The `plugmatica-describe` crate installs the `plugmatica-plugin-describe`

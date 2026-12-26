@@ -9,9 +9,11 @@ import {
   Typography,
 } from "@plugmatica/ui-kit";
 import * as React from "react";
-import { applyConnectionConfigPreset, connectionConfigHasPreset } from "./connectionEditorModel";
+import {
+  applyConnectionConfigPreset,
+  connectionConfigHasPreset,
+} from "./connectionEditorModel";
 import { parseConnectionJsonDraft } from "./connectionConfigJsonModel";
-
 
 type Property = {
   type?: string | string[];
@@ -34,8 +36,10 @@ const asObject = (value: unknown): Record<string, unknown> =>
 
 const kindOf = (schema: Property): string => {
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
-  return types.find((type) => type && type !== "null") ??
-    (schema.properties ? "object" : "string");
+  return (
+    types.find((type) => type && type !== "null") ??
+    (schema.properties ? "object" : "string")
+  );
 };
 
 function JsonValueField({
@@ -54,7 +58,9 @@ function JsonValueField({
   onInvalidChange?: (invalid: boolean) => void;
 }) {
   const fallback = kindOf(schema) === "array" ? [] : {};
-  const [draft, setDraft] = React.useState(() => JSON.stringify(value ?? fallback, null, 2));
+  const [draft, setDraft] = React.useState(() =>
+    JSON.stringify(value ?? fallback, null, 2),
+  );
   const [invalid, setInvalid] = React.useState(false);
   const errorId = React.useId();
   // The parent's controlled-value echo must not pretty-print a valid draft as
@@ -81,7 +87,10 @@ function JsonValueField({
         onChange={(event) => {
           const next = event.target.value;
           setDraft(next);
-          const result = parseConnectionJsonDraft(next, kindOf(schema) === "array");
+          const result = parseConnectionJsonDraft(
+            next,
+            kindOf(schema) === "array",
+          );
           setInvalid(!result.valid);
           onInvalidChange?.(!result.valid);
           if (result.valid) {
@@ -90,7 +99,11 @@ function JsonValueField({
           }
         }}
       />
-      {invalid ? <Typography.Text id={errorId} role="alert" color="danger" size="sm">{invalidMessage}</Typography.Text> : null}
+      {invalid ? (
+        <Typography.Text id={errorId} role="alert" color="danger" size="sm">
+          {invalidMessage}
+        </Typography.Text>
+      ) : null}
     </Stack>
   );
 }
@@ -114,7 +127,8 @@ export function ConnectionConfigFields({
   const object = schema as Property;
   const required = new Set(object.required ?? []);
   const set = (key: string, next: unknown) => {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") return;
+    if (key === "__proto__" || key === "constructor" || key === "prototype")
+      return;
     if (connectionConfigHasPreset(schema, key)) {
       onChange(applyConnectionConfigPreset(schema, value, key, next));
       return;
@@ -127,8 +141,14 @@ export function ConnectionConfigFields({
   return (
     <Stack gap="md" align="stretch">
       {Object.entries(object.properties ?? {}).map(([key, field]) => {
-        if (key === "__proto__" || key === "constructor" || key === "prototype" ||
-          field["x-plugmatica-ui"] === "hidden" || "const" in field) return null;
+        if (
+          key === "__proto__" ||
+          key === "constructor" ||
+          key === "prototype" ||
+          field["x-plugmatica-ui"] === "hidden" ||
+          "const" in field
+        )
+          return null;
         const kind = kindOf(field);
         const label = field.title ?? key;
         const current = value[key];
@@ -140,27 +160,54 @@ export function ConnectionConfigFields({
           <Stack key={key} gap="xs" align="stretch">
             <Stack direction="row" align="center" gap="sm">
               <Typography.Text weight="medium">{label}</Typography.Text>
-              {!optional ? <Badge size="sm" variant="warning">{labels?.required ?? "Required"}</Badge> : null}
+              {!optional ? (
+                <Badge size="sm" variant="warning">
+                  {labels?.required ?? "Required"}
+                </Badge>
+              ) : null}
             </Stack>
-            {field.description ? <Typography.Text color="muted" size="sm">{field.description}</Typography.Text> : null}
+            {field.description ? (
+              <Typography.Text color="muted" size="sm">
+                {field.description}
+              </Typography.Text>
+            ) : null}
             {preset ? (
               <Typography.Text color="muted" size="sm">
-                {labels?.presetHint ?? "Selecting an option also updates related configuration fields."}
+                {labels?.presetHint ??
+                  "Selecting an option also updates related configuration fields."}
               </Typography.Text>
             ) : null}
             {readonly ? (
-              <Input aria-label={label} value={typeof current === "string" ? current : String(current ?? "")} readOnly />
+              <Input
+                aria-label={label}
+                value={
+                  typeof current === "string" ? current : String(current ?? "")
+                }
+                readOnly
+              />
             ) : field.enum ? (
               <Select
                 value={empty ? "" : String(current)}
                 aria-label={label}
                 required={!optional}
                 placeholder={label}
-                options={field.enum.map((item) => ({ value: String(item), label: String(item) }))}
-                onValueChange={(next) => set(key, field.enum?.find((item) => String(item) === next) ?? next)}
+                options={field.enum.map((item) => ({
+                  value: String(item),
+                  label: String(item),
+                }))}
+                onValueChange={(next) =>
+                  set(
+                    key,
+                    field.enum?.find((item) => String(item) === next) ?? next,
+                  )
+                }
               />
             ) : kind === "boolean" ? (
-              <Switch checked={current === true} label={label} onCheckedChange={(checked) => set(key, checked)} />
+              <Switch
+                checked={current === true}
+                label={label}
+                onCheckedChange={(checked) => set(key, checked)}
+              />
             ) : kind === "integer" || kind === "number" ? (
               <NumberInput
                 aria-label={label}
@@ -179,8 +226,12 @@ export function ConnectionConfigFields({
                 value={asObject(current)}
                 onChange={(next) => set(key, next)}
                 labels={labels}
-                onInvalidFieldChange={(path, invalid) => onInvalidFieldChange?.(`${key}.${path}`, invalid)}
-                onFieldBlur={(path, next) => onFieldBlur?.(`${key}.${path}`, next)}
+                onInvalidFieldChange={(path, invalid) =>
+                  onInvalidFieldChange?.(`${key}.${path}`, invalid)
+                }
+                onFieldBlur={(path, next) =>
+                  onFieldBlur?.(`${key}.${path}`, next)
+                }
               />
             ) : kind === "object" || kind === "array" ? (
               <JsonValueField
@@ -188,7 +239,9 @@ export function ConnectionConfigFields({
                 value={current}
                 label={label}
                 invalidMessage={labels?.jsonInvalid ?? "Enter valid JSON."}
-                onInvalidChange={(invalid) => onInvalidFieldChange?.(key, invalid)}
+                onInvalidChange={(invalid) =>
+                  onInvalidFieldChange?.(key, invalid)
+                }
                 onChange={(next) => set(key, next)}
               />
             ) : field["x-plugmatica-ui"] === "multiline" ? (
@@ -196,8 +249,12 @@ export function ConnectionConfigFields({
                 aria-label={label}
                 aria-required={!optional}
                 value={String(current ?? "")}
-                onChange={(event) => set(key, event.target.value || (optional ? undefined : ""))}
-                onBlur={(event) => onFieldBlur?.(key, event.currentTarget.value)}
+                onChange={(event) =>
+                  set(key, event.target.value || (optional ? undefined : ""))
+                }
+                onBlur={(event) =>
+                  onFieldBlur?.(key, event.currentTarget.value)
+                }
               />
             ) : (
               <Input
@@ -205,8 +262,12 @@ export function ConnectionConfigFields({
                 aria-required={!optional}
                 value={String(current ?? "")}
                 placeholder={String(field["x-plugmatica-placeholder"] ?? label)}
-                onChange={(event) => set(key, event.target.value || (optional ? undefined : ""))}
-                onBlur={(event) => onFieldBlur?.(key, event.currentTarget.value)}
+                onChange={(event) =>
+                  set(key, event.target.value || (optional ? undefined : ""))
+                }
+                onBlur={(event) =>
+                  onFieldBlur?.(key, event.currentTarget.value)
+                }
               />
             )}
           </Stack>

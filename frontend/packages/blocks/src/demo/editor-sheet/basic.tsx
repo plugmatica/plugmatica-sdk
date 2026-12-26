@@ -7,15 +7,27 @@ type Values = { name: string; enabled: boolean };
 
 export default function BasicEditorSheetDemo() {
   const [open, setOpen] = React.useState(false);
-  const [saved, setSaved] = React.useState<Values>({ name: "Northwind", enabled: true });
+  const [saved, setSaved] = React.useState<Values>({
+    name: "Northwind",
+    enabled: true,
+  });
   const form = useForm<Values>({
     defaultValues: { name: "Northwind", enabled: true },
   });
 
   return (
     <Stack gap="md">
-      <Typography.Text role="status">Saved locally: {saved.name} — {saved.enabled ? "enabled" : "disabled"}</Typography.Text>
-      <Button onClick={() => { form.reset(saved); setOpen(true); }}>Edit customer</Button>
+      <Typography.Text role="status">
+        Saved locally: {saved.name} — {saved.enabled ? "enabled" : "disabled"}
+      </Typography.Text>
+      <Button
+        onClick={() => {
+          form.reset(saved);
+          setOpen(true);
+        }}
+      >
+        Edit customer
+      </Button>
       <EditorSheet<Values>
         extension="customers.editor"
         open={open}

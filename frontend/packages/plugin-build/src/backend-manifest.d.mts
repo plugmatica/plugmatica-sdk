@@ -14,7 +14,9 @@ export function workflowActionContractFingerprint(
 export function workflowEventContractFingerprint(
   event: Record<string, unknown>,
 ): string;
-export function assertBackendProjectionSourceOwnership(source: Record<string, unknown>): void;
+export function assertBackendProjectionSourceOwnership(
+  source: Record<string, unknown>,
+): void;
 export function projectBackendManifest(
   source: Record<string, unknown>,
   descriptor: Record<string, unknown>,
@@ -24,7 +26,9 @@ export function assertBackendManifestProjection(
   descriptor: Record<string, unknown>,
 ): void;
 
-export function workflowLocalizationKeys(manifest: Record<string, unknown>): string[];
+export function workflowLocalizationKeys(
+  manifest: Record<string, unknown>,
+): string[];
 export function assertWorkflowLocalizationCatalog(
   manifest: Record<string, unknown>,
   messages: Record<string, unknown>,

@@ -158,7 +158,10 @@ function StructuredLiteralInput({
       onChange={(event: { target: { value: string } }) => {
         const text = event.target.value;
         setDraft(text);
-        const result = parseWorkflowJsonDraft(text, primaryType(field) === "array" ? "array" : "object");
+        const result = parseWorkflowJsonDraft(
+          text,
+          primaryType(field) === "array" ? "array" : "object",
+        );
         if (!result.ok) {
           setParseError(true);
           return;
@@ -220,15 +223,23 @@ export function WorkflowField({
     command: {
       id: `${item.nodeId}:${item.expression}`,
       value: `${item.nodeLabel} ${item.fieldLabel} ${item.fieldPath}`,
-      keywords: [item.nodeLabel, item.fieldLabel, item.fieldPath, item.description ?? ""],
+      keywords: [
+        item.nodeLabel,
+        item.fieldLabel,
+        item.fieldPath,
+        item.description ?? "",
+      ],
       label: (
         <Stack gap="xs" align="stretch">
           <Typography.Text>
             {item.nodeLabel} → {item.fieldLabel}
           </Typography.Text>
-          {item.availability === "conditional" || item.presence === "optional" ? (
+          {item.availability === "conditional" ||
+          item.presence === "optional" ? (
             <Typography.Text size="sm" color="muted">
-              {item.availability === "conditional" ? copy.conditional : copy.optional}
+              {item.availability === "conditional"
+                ? copy.conditional
+                : copy.optional}
             </Typography.Text>
           ) : null}
         </Stack>
@@ -236,15 +247,17 @@ export function WorkflowField({
       onSelect: () => chooseSource(item.expression),
     },
   }));
-  const preferredItems = commandItems.filter((item) => item.recommended).map((item) => item.command);
-  const otherItems = commandItems.filter((item) => !item.recommended).map((item) => item.command);
+  const preferredItems = commandItems
+    .filter((item) => item.recommended)
+    .map((item) => item.command);
+  const otherItems = commandItems
+    .filter((item) => !item.recommended)
+    .map((item) => item.command);
   const groups = [
     ...(preferredItems.length
       ? [{ heading: copy.recommended, items: preferredItems }]
       : []),
-    ...(otherItems.length
-      ? [{ heading: copy.choose, items: otherItems }]
-      : []),
+    ...(otherItems.length ? [{ heading: copy.choose, items: otherItems }] : []),
     {
       heading: copy.formula,
       items: [

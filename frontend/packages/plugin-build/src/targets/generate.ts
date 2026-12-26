@@ -299,7 +299,9 @@ function buildNamespaceTree(
   return root;
 }
 
-function allTargets(reference: ExtensionTargetReference): ExtensionTargetToken[] {
+function allTargets(
+  reference: ExtensionTargetReference,
+): ExtensionTargetToken[] {
   return [
     ...reference.targets.ui,
     ...reference.targets.operations,
@@ -323,16 +325,19 @@ function targetPathParts(target: ExtensionTargetToken): {
     return {
       owner: stripSemanticRoot(target.key.split("."), semanticRoot),
       family: target.__pmTarget === "ui" ? "$points" : "$operations",
-      member: (target.__pmTarget === "ui" ? target.point : target.operation).split(
-        ".",
-      ),
+      member: (target.__pmTarget === "ui"
+        ? target.point
+        : target.operation
+      ).split("."),
     };
   }
   return {
     owner: [],
     family: target.__pmTarget === "event" ? "$events" : "$providers",
     member: stripSemanticRoot(
-      (target.__pmTarget === "event" ? target.event : target.provider).split("."),
+      (target.__pmTarget === "event" ? target.event : target.provider).split(
+        ".",
+      ),
       semanticRoot,
     ),
   };
@@ -473,7 +478,9 @@ function renderNamespaceNode(
   if (current.leaf) {
     if (mode === "runtime") {
       for (const [key, value] of Object.entries(current.leaf)) {
-        entries.push(`${childIndent}${propertyKey(key)}: ${JSON.stringify(value)}`);
+        entries.push(
+          `${childIndent}${propertyKey(key)}: ${JSON.stringify(value)}`,
+        );
       }
     } else {
       for (const [key, value] of literalTypeEntries(current.leaf)) {

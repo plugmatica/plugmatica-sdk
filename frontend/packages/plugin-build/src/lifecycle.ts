@@ -222,7 +222,10 @@ export function describePluginBackend(
     assertRegularFile(candidate, "candidate backend descriptor");
     assertValidBackendDescriptorFile(candidate);
 
-    const previous = readJsonObject(previousDescriptor, "previous backend descriptor");
+    const previous = readJsonObject(
+      previousDescriptor,
+      "previous backend descriptor",
+    );
     const next = readJsonObject(candidate, "candidate backend descriptor");
     const workflowReport = compareBackendWorkflowCompatibility(previous, next);
     const reportPath = writeBackendWorkflowCompatibilityReport(
@@ -347,7 +350,10 @@ export function packagePlugin(
       // losing a connection type or retaining a removed backend action.
       assertBackendManifestProjection(manifest, backendDescriptor);
     } else {
-      Object.assign(manifest, projectBackendManifest(source, backendDescriptor));
+      Object.assign(
+        manifest,
+        projectBackendManifest(source, backendDescriptor),
+      );
     }
     copyRegularFile(
       descriptor,

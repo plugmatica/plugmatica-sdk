@@ -50,13 +50,20 @@ export function loadTypeScript(packageJsonPath) {
     const installed = physicalPackage(require, "typescript");
     const boundary = path.join(root, "node_modules") + path.sep;
     const entry = fs.realpathSync(require.resolve("typescript"));
-    if (!installed.startsWith(boundary) || !entry.startsWith(installed + path.sep))
+    if (
+      !installed.startsWith(boundary) ||
+      !entry.startsWith(installed + path.sep)
+    )
       throw new Error("TypeScript must resolve inside SDK node_modules");
     const ts = require(entry);
-    if (ts.version !== expected) throw new Error(`Expected TypeScript ${expected}, found ${ts.version}`);
+    if (ts.version !== expected)
+      throw new Error(`Expected TypeScript ${expected}, found ${ts.version}`);
     return ts;
   } catch (error) {
-    throw new Error(`SDK TypeScript ${expected} required. Run pnpm install --frozen-lockfile --prod=false in the SDK. ${error.message}`, { cause: error });
+    throw new Error(
+      `SDK TypeScript ${expected} required. Run pnpm install --frozen-lockfile --prod=false in the SDK. ${error.message}`,
+      { cause: error },
+    );
   }
 }
 
@@ -211,7 +218,9 @@ function resolveTsModule(fromFile, specifier, canonicalReexports) {
     const canonical = canonicalReexports.get(specifier);
     if (!canonical) return null;
     if (!fs.existsSync(canonical) || !fs.statSync(canonical).isFile())
-      throw new Error(`canonical TypeScript API source does not exist: ${specifier}`);
+      throw new Error(
+        `canonical TypeScript API source does not exist: ${specifier}`,
+      );
     return canonical;
   }
   const base = path.resolve(path.dirname(fromFile), specifier);
@@ -783,20 +792,32 @@ function rustSourceItems(file, active = new Set()) {
   if (active.has(real)) throw new Error(`Cyclic Rust include: ${absolute}`);
   active.add(real);
   try {
-    return splitRustTopLevel(fs.readFileSync(absolute, "utf8")).flatMap(item => {
-      const { attrs, body } = stripLeadingRustAttributes(item);
-      if (!/^include!\s*\(/.test(body)) return [{ item, source: absolute }];
-      if (attrs.some(attr => /\bcfg\s*\(\s*test\s*\)/.test(attr))) return [];
-      const match = body.match(/^include!\s*\(\s*"([^"\\]+\.rs)"\s*\)\s*;$/);
-      if (!match || attrs.length || path.isAbsolute(match[1]) || match[1].split("/").includes("..")) {
-        throw new Error(`Unsupported Rust item include in ${absolute}: ${body}`);
-      }
-      const child = path.resolve(path.dirname(absolute), match[1]);
-      if (!fs.realpathSync(child).startsWith(path.dirname(real) + path.sep)) {
-        throw new Error(`Rust item include escapes source directory: ${child}`);
-      }
-      return rustSourceItems(child, active);
-    });
+    return splitRustTopLevel(fs.readFileSync(absolute, "utf8")).flatMap(
+      (item) => {
+        const { attrs, body } = stripLeadingRustAttributes(item);
+        if (!/^include!\s*\(/.test(body)) return [{ item, source: absolute }];
+        if (attrs.some((attr) => /\bcfg\s*\(\s*test\s*\)/.test(attr)))
+          return [];
+        const match = body.match(/^include!\s*\(\s*"([^"\\]+\.rs)"\s*\)\s*;$/);
+        if (
+          !match ||
+          attrs.length ||
+          path.isAbsolute(match[1]) ||
+          match[1].split("/").includes("..")
+        ) {
+          throw new Error(
+            `Unsupported Rust item include in ${absolute}: ${body}`,
+          );
+        }
+        const child = path.resolve(path.dirname(absolute), match[1]);
+        if (!fs.realpathSync(child).startsWith(path.dirname(real) + path.sep)) {
+          throw new Error(
+            `Rust item include escapes source directory: ${child}`,
+          );
+        }
+        return rustSourceItems(child, active);
+      },
+    );
   } finally {
     active.delete(real);
   }
@@ -902,7 +923,9 @@ function extractRustModule(file, cache) {
       result.locals.set(named.name, record);
       result.exports.set(named.name, record);
     }
-    result.implMembers.push(...publicImplMembers(item).map(member => ({ ...member, source })));
+    result.implMembers.push(
+      ...publicImplMembers(item).map((member) => ({ ...member, source })),
+    );
   }
 
   for (const [moduleName, child] of pendingPublicModules) {
@@ -1028,8 +1051,11 @@ export function buildPublicApiSurface(
   } = {},
 ) {
   const policy = readJson(releasePolicyPath);
-  const ts = includeTypeScript ? loadTypeScript(typescriptPackageJsonPath) : null;
-  if (!ts && requireTypeScript) throw new Error("TypeScript is required for public API surface extraction");
+  const ts = includeTypeScript
+    ? loadTypeScript(typescriptPackageJsonPath)
+    : null;
+  if (!ts && requireTypeScript)
+    throw new Error("TypeScript is required for public API surface extraction");
 
   if (ts) onTypeScript(ts.version);
   const output = {
@@ -1040,31 +1066,62 @@ export function buildPublicApiSurface(
   };
   if (ts) {
     const canonicalReexports = new Map();
-    const canonicalPackages = policy.apiCompatibility?.canonicalTypeScriptReexports ?? [];
-    if (!Array.isArray(canonicalPackages) || new Set(canonicalPackages).size !== canonicalPackages.length)
-      throw new Error("canonicalTypeScriptReexports must be a unique array of public package names");
+    const canonicalPackages =
+      policy.apiCompatibility?.canonicalTypeScriptReexports ?? [];
+    if (
+      !Array.isArray(canonicalPackages) ||
+      new Set(canonicalPackages).size !== canonicalPackages.length
+    )
+      throw new Error(
+        "canonicalTypeScriptReexports must be a unique array of public package names",
+      );
     for (const name of canonicalPackages) {
-      const entry = policy.npm.public.find(item => item.name === name);
+      const entry = policy.npm.public.find((item) => item.name === name);
       if (!entry || !Object.keys(entry.apiEntryPoints ?? {}).length)
-        throw new Error(`canonical TypeScript re-export owner is not a public library: ${name}`);
-      for (const [publicPath, sourcePath] of Object.entries(entry.apiEntryPoints)) {
+        throw new Error(
+          `canonical TypeScript re-export owner is not a public library: ${name}`,
+        );
+      for (const [publicPath, sourcePath] of Object.entries(
+        entry.apiEntryPoints,
+      )) {
         if (publicPath !== "." && !publicPath.startsWith("./"))
-          throw new Error(`invalid canonical public entrypoint: ${name}/${publicPath}`);
-        if (sourcePath.split(/[\\/]/).includes("..") || path.isAbsolute(sourcePath))
-          throw new Error(`canonical public source escapes its package: ${name}`);
-        const specifier = name + (publicPath === "." ? "" : publicPath.slice(1));
-        canonicalReexports.set(specifier, resolveSource(`${entry.path}/${sourcePath}`));
+          throw new Error(
+            `invalid canonical public entrypoint: ${name}/${publicPath}`,
+          );
+        if (
+          sourcePath.split(/[\\/]/).includes("..") ||
+          path.isAbsolute(sourcePath)
+        )
+          throw new Error(
+            `canonical public source escapes its package: ${name}`,
+          );
+        const specifier =
+          name + (publicPath === "." ? "" : publicPath.slice(1));
+        canonicalReexports.set(
+          specifier,
+          resolveSource(`${entry.path}/${sourcePath}`),
+        );
       }
     }
     const tsCache = new Map();
-    for (const [specifier, snapshot] of Object.entries(canonicalTypeScriptSnapshots)) {
-      if (canonicalReexports.has(specifier)) throw new Error(`Duplicate canonical API owner: ${specifier}`);
+    for (const [specifier, snapshot] of Object.entries(
+      canonicalTypeScriptSnapshots,
+    )) {
+      if (canonicalReexports.has(specifier))
+        throw new Error(`Duplicate canonical API owner: ${specifier}`);
       const file = path.resolve(snapshot.file);
-      if (!fs.statSync(file).isFile()) throw new Error(`Missing canonical API snapshot: ${file}`);
+      if (!fs.statSync(file).isFile())
+        throw new Error(`Missing canonical API snapshot: ${file}`);
       canonicalReexports.set(specifier, file);
-      const exports = new Map(Object.entries(snapshot.symbols).map(([name, record]) => [name, {
-        ...record, source: path.resolve(root, record.source),
-      }]));
+      const exports = new Map(
+        Object.entries(snapshot.symbols).map(([name, record]) => [
+          name,
+          {
+            ...record,
+            source: path.resolve(root, record.source),
+          },
+        ]),
+      );
       tsCache.set(file, { exports, locals: new Map() });
     }
     for (const entry of [...policy.npm.public].sort(
@@ -1090,7 +1147,12 @@ export function buildPublicApiSurface(
           throw new Error(
             `${entry.name}: public API source does not exist: ${sourcePath}`,
           );
-        const module = extractTypeScriptModule(source, ts, tsCache, canonicalReexports);
+        const module = extractTypeScriptModule(
+          source,
+          ts,
+          tsCache,
+          canonicalReexports,
+        );
         entryPoints[publicPath] = {
           source: normalizePath(sourcePath),
           symbols: mapToSortedObject(logicalSource, module.exports),
@@ -1131,15 +1193,23 @@ export function surfaceDigest(surface) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rootFlag = process.argv.indexOf("--root");
-  const root = path.resolve(rootFlag >= 0 ? process.argv[rootFlag + 1] : process.cwd());
+  const root = path.resolve(
+    rootFlag >= 0 ? process.argv[rootFlag + 1] : process.cwd(),
+  );
   const rustOnly = process.argv.includes("--rust-only");
   const file = path.join(root, "release/api-baseline.json");
   const upstream = readJson(file).upstreamSemanticContract;
   const surface = buildPublicApiSurface(root, {
-    requireTypeScript: !rustOnly, includeTypeScript: !rustOnly,
-    canonicalTypeScriptSnapshots: rustOnly ? {} : {
-      "@plugmatica/semantic-contracts": { file, symbols: upstream.entryPoints["."].symbols },
-    },
+    requireTypeScript: !rustOnly,
+    includeTypeScript: !rustOnly,
+    canonicalTypeScriptSnapshots: rustOnly
+      ? {}
+      : {
+          "@plugmatica/semantic-contracts": {
+            file,
+            symbols: upstream.entryPoints["."].symbols,
+          },
+        },
   });
   process.stdout.write(`${JSON.stringify(surface, null, 2)}\n`);
 }

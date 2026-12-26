@@ -6,6 +6,13 @@ import { generateExtensionTargets } from "../targets/generate";
 import { semanticReplayCases } from "../../scripts/release/semantic-replay-cases.mjs";
 
 // The native suite runs the shared compiler/semantic contract cases.
-for (const { name, run } of semanticReplayCases({ core, compilePluginSource, transformCompiledSource, generateExtensionTargets })) {
-  test(`semantic contract: ${name}`, async () => { await run(); }, 30_000);
+for (const { name, run } of semanticReplayCases({
+  core,
+  compilePluginSource,
+  transformCompiledSource,
+  generateExtensionTargets,
+})) {
+  test(`semantic contract: ${name}`, async () => {
+    await run();
+  }, 30_000);
 }

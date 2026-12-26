@@ -205,7 +205,6 @@ Frontend/compiler guidance: https://plugmatica.com/plugmatica/plugin-development
 
 After `pnpm build && pnpm plugin:package`, run `plugmatica workflow inspect --package dist/plugin --require-ui` to audit compiled artifacts. You can pass `--registry-json` with an exported effective `/api/workflow-node-types` response to check active backend identity. The result intentionally does not claim the UI ran in a browser. The CLI reports package integrity (`packageStatus`) and effective-registry agreement (`registryStatus`) independently: a valid package with a missing/mismatched runtime node returns `packageStatus: valid`, `registryStatus: mismatch`, and a nonzero exit. `browserStatus` remains `not_checked` until a real installed-browser test. Bad registry JSON is a registry-evidence error, never a reason to call intact package assets corrupt.
 
-
 ## Shipped-template verification
 
 Run `pnpm run check:package` in this package after building its dependencies. The native scaffold suite checks the twelve templates shipped with the CLI. Their canonical sources and generation commands are in the SDK repository's `examples/` directory.

@@ -2,12 +2,18 @@
 export function parseWorkflowJsonDraft(
   text: string,
   expectedType: "object" | "array",
-): { ok: true; value: Record<string, unknown> | unknown[]; canonical: string } | { ok: false } {
+):
+  | { ok: true; value: Record<string, unknown> | unknown[]; canonical: string }
+  | { ok: false } {
   try {
     const value: unknown = JSON.parse(text);
     if (expectedType === "array") {
       if (!Array.isArray(value)) return { ok: false };
-    } else if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    } else if (
+      value === null ||
+      typeof value !== "object" ||
+      Array.isArray(value)
+    ) {
       return { ok: false };
     }
     return {

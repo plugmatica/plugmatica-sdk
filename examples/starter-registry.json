@@ -20,7 +20,13 @@
       "order": 200,
       "source": "examples/frontend/entity-plugin",
       "facets": ["frontend"],
-      "tags": ["frontend", "entities", "resource-lifecycle", "blocks", "cursor-pagination"],
+      "tags": [
+        "frontend",
+        "entities",
+        "resource-lifecycle",
+        "blocks",
+        "cursor-pagination"
+      ],
       "starter": true
     },
     {
@@ -284,7 +290,16 @@
       "order": 1050,
       "source": "examples/full-stack/workflow-node-plugin",
       "facets": ["frontend", "backend"],
-      "tags": ["workflow", "nodes", "frontend", "backend", "rust", "react", "mapping", "i18n"],
+      "tags": [
+        "workflow",
+        "nodes",
+        "frontend",
+        "backend",
+        "rust",
+        "react",
+        "mapping",
+        "i18n"
+      ],
       "starter": true
     },
     {

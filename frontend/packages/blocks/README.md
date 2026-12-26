@@ -14,19 +14,23 @@ Host-loaded plugins must use the host's compatible shared dependency instances.
 
 ## Visual blocks
 
-| Export | Composition |
-| --- | --- |
-| CollectionPage | Page + PageHeader + CollectionBlock |
-| CollectionBlock | DataTable + empty/error feedback |
-| FormBlock | Form + typed fields + error summary + actions |
-| EditorSheet | Sheet + FormBlock + guarded dirty dismissal |
+| Export                | Composition                                                |
+| --------------------- | ---------------------------------------------------------- |
+| CollectionPage        | Page + PageHeader + CollectionBlock                        |
+| CollectionBlock       | DataTable + empty/error feedback                           |
+| FormBlock             | Form + typed fields + error summary + actions              |
+| EditorSheet           | Sheet + FormBlock + guarded dirty dismissal                |
 | ConnectionPickerSheet | Sheet + provider-neutral host-managed Connection selection |
-| SettingsBlock | Card + FormBlock |
-| DetailsBlock | Card + DescriptionList |
-| ConfirmDialog | Dialog + guarded async confirmation |
+| SettingsBlock         | Card + FormBlock                                           |
+| DetailsBlock          | Card + DescriptionList                                     |
+| ConfirmDialog         | Dialog + guarded async confirmation                        |
 
 ```tsx
-import { CollectionPage, usePluginResource, useResourceTable } from "@plugmatica/blocks";
+import {
+  CollectionPage,
+  usePluginResource,
+  useResourceTable,
+} from "@plugmatica/blocks";
 
 const resource = usePluginResource<RecordRow[]>("/records");
 const table = useResourceTable(resource);
@@ -119,7 +123,6 @@ pre-public development; it is not part of the first public `0.1.0` beta. Migrate
 pre-public consumers to `usePluginCurrentPath()` from the SDK. There is no
 compatibility alias.
 
-
 ## Verification
 
 From the SDK repository root, run the package typecheck, test suite and build
@@ -142,13 +145,21 @@ Connection types may optionally annotate an `enum` property inside `configSchema
 ```json
 {
   "properties": {
-    "region": { "type": "string", "enum": ["us", "eu"], "default": "us", "x-plugmatica-presets": { "eu": { "apiOrigin": "https://api.example.eu" }, "us": { "apiOrigin": "https://api.example.com" } } },
+    "region": {
+      "type": "string",
+      "enum": ["us", "eu"],
+      "default": "us",
+      "x-plugmatica-presets": {
+        "eu": { "apiOrigin": "https://api.example.eu" },
+        "us": { "apiOrigin": "https://api.example.com" }
+      }
+    },
     "apiOrigin": { "type": "string", "x-plugmatica-ui": "readonly" }
   }
 }
 ```
 
-Presets change only explicitly declared non-constant, non-hidden sibling *config* fields, never write-only credential fields. Use `x-plugmatica-ui: "readonly"` on fully derived fields. The provider and host must **still validate** the resulting Connection before any network egress; presets are only an authoring aid and introduce no plugin-to-plugin dependencies.
+Presets change only explicitly declared non-constant, non-hidden sibling _config_ fields, never write-only credential fields. Use `x-plugmatica-ui: "readonly"` on fully derived fields. The provider and host must **still validate** the resulting Connection before any network egress; presets are only an authoring aid and introduce no plugin-to-plugin dependencies.
 
 ## License
 

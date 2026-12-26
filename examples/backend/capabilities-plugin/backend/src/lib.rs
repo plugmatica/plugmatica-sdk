@@ -2,16 +2,19 @@ use plugmatica_sdk::prelude::*;
 
 fn objects(ctx: PluginContext, _payload: Value) -> Result<Value> {
     let before: Value = ctx.objects().read("runtime", "status", json!({}))?;
-    let updated: Value = ctx.objects().write("runtime", "refresh", json!({ "force": true }))?;
+    let updated: Value = ctx
+        .objects()
+        .write("runtime", "refresh", json!({ "force": true }))?;
     Ok(json!({ "before": before, "updated": updated }))
 }
-
 
 fn notification(ctx: PluginContext, _payload: Value) -> Result<Value> {
     let published = ctx.notifications().publish_self(NotificationInput {
         kind: NotificationKind::Success,
         title: "Example notification".into(),
-        description: Some("Published through the capability-checked host notification service.".into()),
+        description: Some(
+            "Published through the capability-checked host notification service.".into(),
+        ),
         action_label: None,
         action_path: None,
         idempotency_key: Some(format!("example:{}", ctx.invocation_id())),
@@ -44,7 +47,10 @@ fn user_preferences(ctx: PluginContext, payload: Value) -> Result<Value> {
     }
     impl Default for Preferences {
         fn default() -> Self {
-            Self { page_size: 25, compact: false }
+            Self {
+                page_size: 25,
+                compact: false,
+            }
         }
     }
 
@@ -53,7 +59,8 @@ fn user_preferences(ctx: PluginContext, payload: Value) -> Result<Value> {
         .and_then(Value::as_u64)
         .and_then(|value| u32::try_from(value).ok())
         .unwrap_or(25);
-    let current = ctx.user_settings()
+    let current = ctx
+        .user_settings()
         .get_versioned_or_default::<Preferences>("customer.list")?;
 
     let saved = ctx.user_settings().set_if_revision(
@@ -112,19 +119,15 @@ fn workflow_status(ctx: PluginContext, payload: Value) -> Result<Value> {
     let execution_id = payload
         .get("executionId")
         .and_then(Value::as_str)
-        .ok_or_else(|| {
-            Error::bad_request(
-                "execution_id_required",
-                "executionId is required",
-            )
-        })?;
+        .ok_or_else(|| Error::bad_request("execution_id_required", "executionId is required"))?;
     let execution = ctx.workflows().get(execution_id)?;
     serde_json::to_value(execution)
         .map_err(|error| Error::internal(format!("Workflow status is invalid: {error}")))
 }
 
 fn platform_event(ctx: PluginContext, payload: Value) -> Result<Value> {
-    ctx.events().publish_platform("runtime.example.changed", payload)?;
+    ctx.events()
+        .publish_platform("runtime.example.changed", payload)?;
     ctx.log().info("published runtime.example.changed")?;
     Ok(json!({ "published": true }))
 }
@@ -144,11 +147,9 @@ fn blob_roundtrip(ctx: PluginContext, _payload: Value) -> Result<Value> {
         blob: completed.blob.clone(),
         expected_revision: completed.revision,
     })?;
-    let download = ctx.blobs().create_download_grant(
-        committed.blob.clone(),
-        committed.revision,
-        Some(60),
-    )?;
+    let download =
+        ctx.blobs()
+            .create_download_grant(committed.blob.clone(), committed.revision, Some(60))?;
 
     let mut reader = ctx.blobs().open_reader(committed.blob.clone())?;
     let mut output = [0_u8; 3];

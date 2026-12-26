@@ -44,7 +44,6 @@ The public entry point is the `plugmatica_protocol` crate root. It exports the c
 
 The public `EmailDeliveryRequest`, `EmailDeliveryProviderResult` and `EMAIL_DELIVERY_*` identifiers live in `plugmatica_protocol::email_delivery` (re-exported at the crate root). Plugin authors can import them from `plugmatica-sdk` or its prelude. Independent SMTP, Resend and Zoho providers use these identical types and the same `plugmatica.email.delivery` 2.0.0 contract; the semantic Email plugin continues to own request normalization and dispatch. Provider-specific Connection rules and transport behavior stay inside each provider. No Email plugin implementation dependency is required.
 
-
 Implementation-private runtime concerns are deliberately kept outside this crate.
 
 ## Beta stability

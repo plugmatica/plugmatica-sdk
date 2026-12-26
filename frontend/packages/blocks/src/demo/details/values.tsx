@@ -11,7 +11,12 @@ export default function DetailValuesDemo() {
         { key: "enabled", label: "Enabled", value: false },
         { key: "owner", label: "Owner", value: null },
         { key: "region", label: "Region", value: "Northern Europe" },
-        { key: "private", label: "Private note", value: "Hidden", hidden: true },
+        {
+          key: "private",
+          label: "Private note",
+          value: "Hidden",
+          hidden: true,
+        },
       ]}
     />
   );

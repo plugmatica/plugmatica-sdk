@@ -6,11 +6,15 @@ import type {
   WorkflowNodeCatalogEntries,
 } from "@plugmatica/core-sdk";
 import type { ReactNode } from "react";
-import type { WorkflowNodeFields, WorkflowNodePresentationField } from "./workflowNodeFields";
+import type {
+  WorkflowNodeFields,
+  WorkflowNodePresentationField,
+} from "./workflowNodeFields";
 import { extensionTarget } from "./definitions";
 
 /** Public capability, not an import from the Workflows plugin implementation. */
-export const WORKFLOW_NODE_UI_CONTRACT = "plugmatica.workflow.node.host" as const;
+export const WORKFLOW_NODE_UI_CONTRACT =
+  "plugmatica.workflow.node.host" as const;
 export const WORKFLOW_NODE_UI_SURFACE = "workflow.node" as const;
 
 /**

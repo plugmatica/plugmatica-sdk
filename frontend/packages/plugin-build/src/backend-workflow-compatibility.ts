@@ -31,11 +31,14 @@ type WorkflowEvent = {
 };
 
 function records<T>(value: unknown): T[] {
-  return Array.isArray(value) ? value as T[] : [];
+  return Array.isArray(value) ? (value as T[]) : [];
 }
 
 function workflowVisible(event: WorkflowEvent): boolean {
-  return event?.workflow?.triggerable === true || event?.workflow?.publishable === true;
+  return (
+    event?.workflow?.triggerable === true ||
+    event?.workflow?.publishable === true
+  );
 }
 
 /**
@@ -47,7 +50,12 @@ export function compareBackendWorkflowCompatibility(
   candidate: Record<string, unknown>,
 ): BackendWorkflowCompatibilityReport {
   const changes: BackendWorkflowCompatibilityChange[] = [];
-  const currentNodes = new Map(records<WorkflowNode>(candidate.workflowNodes).map((node) => [node.nodeType, node]));
+  const currentNodes = new Map(
+    records<WorkflowNode>(candidate.workflowNodes).map((node) => [
+      node.nodeType,
+      node,
+    ]),
+  );
   for (const oldNode of records<WorkflowNode>(previous.workflowNodes)) {
     const next = currentNodes.get(oldNode.nodeType);
     if (!next) {
@@ -90,8 +98,12 @@ export function compareBackendWorkflowCompatibility(
     }
   }
 
-  const currentEvents = new Map(records<WorkflowEvent>(candidate.events).map((event) => [event.key, event]));
-  for (const oldEvent of records<WorkflowEvent>(previous.events).filter(workflowVisible)) {
+  const currentEvents = new Map(
+    records<WorkflowEvent>(candidate.events).map((event) => [event.key, event]),
+  );
+  for (const oldEvent of records<WorkflowEvent>(previous.events).filter(
+    workflowVisible,
+  )) {
     const next = currentEvents.get(oldEvent.key);
     if (!next) {
       changes.push({
@@ -103,7 +115,10 @@ export function compareBackendWorkflowCompatibility(
       });
       continue;
     }
-    if (oldEvent.workflow?.triggerable === true && next.workflow?.triggerable !== true) {
+    if (
+      oldEvent.workflow?.triggerable === true &&
+      next.workflow?.triggerable !== true
+    ) {
       changes.push({
         kind: "workflow_event",
         identity: oldEvent.key,
@@ -112,7 +127,10 @@ export function compareBackendWorkflowCompatibility(
         reason: "Workflow trigger delegation was removed.",
       });
     }
-    if (oldEvent.workflow?.publishable === true && next.workflow?.publishable !== true) {
+    if (
+      oldEvent.workflow?.publishable === true &&
+      next.workflow?.publishable !== true
+    ) {
       changes.push({
         kind: "workflow_event",
         identity: oldEvent.key,
@@ -152,7 +170,10 @@ export function compareBackendWorkflowCompatibility(
   }
 
   const addedNodes = records<WorkflowNode>(candidate.workflowNodes).filter(
-    (node) => !records<WorkflowNode>(previous.workflowNodes).some((old) => old.nodeType === node.nodeType),
+    (node) =>
+      !records<WorkflowNode>(previous.workflowNodes).some(
+        (old) => old.nodeType === node.nodeType,
+      ),
   );
   for (const node of addedNodes) {
     changes.push({
@@ -164,7 +185,11 @@ export function compareBackendWorkflowCompatibility(
     });
   }
   const addedEvents = records<WorkflowEvent>(candidate.events).filter(
-    (event) => workflowVisible(event) && !records<WorkflowEvent>(previous.events).some((old) => old.key === event.key),
+    (event) =>
+      workflowVisible(event) &&
+      !records<WorkflowEvent>(previous.events).some(
+        (old) => old.key === event.key,
+      ),
   );
   for (const event of addedEvents) {
     changes.push({
@@ -176,7 +201,11 @@ export function compareBackendWorkflowCompatibility(
     });
   }
 
-  changes.sort((a, b) => `${a.kind}:${a.identity}:${a.change}`.localeCompare(`${b.kind}:${b.identity}:${b.change}`));
+  changes.sort((a, b) =>
+    `${a.kind}:${a.identity}:${a.change}`.localeCompare(
+      `${b.kind}:${b.identity}:${b.change}`,
+    ),
+  );
   const breaking = changes.filter((change) => change.breaking).length;
   return {
     formatVersion: 1,
@@ -186,8 +215,11 @@ export function compareBackendWorkflowCompatibility(
   };
 }
 
-export function formatBackendWorkflowCompatibility(report: BackendWorkflowCompatibilityReport): string {
-  if (report.changes.length === 0) return "Workflow compatibility: no Workflow-facing contract changes.";
+export function formatBackendWorkflowCompatibility(
+  report: BackendWorkflowCompatibilityReport,
+): string {
+  if (report.changes.length === 0)
+    return "Workflow compatibility: no Workflow-facing contract changes.";
   const lines = [
     `Workflow compatibility: ${report.status} (${report.breaking} breaking change(s)).`,
   ];
@@ -199,7 +231,10 @@ export function formatBackendWorkflowCompatibility(report: BackendWorkflowCompat
   return lines.join("\n");
 }
 
-export function writeBackendWorkflowCompatibilityReport(file: string, report: BackendWorkflowCompatibilityReport): string {
+export function writeBackendWorkflowCompatibilityReport(
+  file: string,
+  report: BackendWorkflowCompatibilityReport,
+): string {
   const resolved = path.resolve(file);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   fs.writeFileSync(resolved, `${JSON.stringify(report, null, 2)}\n`);

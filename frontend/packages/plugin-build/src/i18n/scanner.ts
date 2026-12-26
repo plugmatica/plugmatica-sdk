@@ -37,7 +37,9 @@ export function scanPluginI18nSource(
   failOnRawStrings = false,
 ): I18nScanResult {
   const root = path.resolve(sourceDir);
-  const files = walkPluginSource(root, ["build"]).filter((file) => /\.(ts|tsx|js|jsx)$/.test(file));
+  const files = walkPluginSource(root, ["build"]).filter((file) =>
+    /\.(ts|tsx|js|jsx)$/.test(file),
+  );
   const issues: I18nScanIssue[] = [];
   const messages = new Map<string, ExtractedMessage>();
 
@@ -698,7 +700,9 @@ function findRawStringDirectiveEnds(
 
   const collect = (comments: readonly ts.CommentRange[] | undefined) => {
     for (const comment of comments ?? []) {
-      if (isRawStringDirectiveComment(sourceText.slice(comment.pos, comment.end))) {
+      if (
+        isRawStringDirectiveComment(sourceText.slice(comment.pos, comment.end))
+      ) {
         result.set(comment.end, comment);
       }
     }
@@ -795,7 +799,6 @@ function rawStringSuggestion(kind: string, interpolated = false): string {
     `The directive suppresses only the next raw UI node.`
   );
 }
-
 
 function truncate(value: string): string {
   return value.length > 80 ? `${value.slice(0, 77)}...` : value;

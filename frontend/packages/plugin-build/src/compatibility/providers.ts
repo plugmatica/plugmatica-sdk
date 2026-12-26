@@ -59,11 +59,15 @@ export class ExplicitContractBaselineProvider implements ContractBaselineProvide
       );
     }
     const payload = JSON.parse(fs.readFileSync(this.file, "utf8"));
-    return materializeContractBaseline(contractFromManifestPayload(payload), context, {
-      kind: "explicit",
-      description: "Explicit Contract Baseline",
-      reference: this.file,
-    });
+    return materializeContractBaseline(
+      contractFromManifestPayload(payload),
+      context,
+      {
+        kind: "explicit",
+        description: "Explicit Contract Baseline",
+        reference: this.file,
+      },
+    );
   }
 }
 
@@ -97,11 +101,15 @@ export class RepositoryContractBaselineProvider implements ContractBaselineProvi
       ? this.fileName
       : path.resolve(context.projectRoot, this.fileName);
     if (!fs.existsSync(file)) return null;
-    return materializeContractBaseline(readContractBaselineFile(file), context, {
-      kind: this.kind,
-      description: "Repository Contract Baseline",
-      reference: file,
-    });
+    return materializeContractBaseline(
+      readContractBaselineFile(file),
+      context,
+      {
+        kind: this.kind,
+        description: "Repository Contract Baseline",
+        reference: file,
+      },
+    );
   }
 }
 
@@ -177,7 +185,10 @@ export class GitTagContractBaselineProvider implements ContractBaselineProvider 
       // existing parent directories, not the historical Git object's filename.
       relativeBaseline = path.relative(
         repositoryRoot,
-        path.join(realPathWithMissingParents(path.dirname(baselineFile)), path.basename(baselineFile)),
+        path.join(
+          realPathWithMissingParents(path.dirname(baselineFile)),
+          path.basename(baselineFile),
+        ),
       );
     }
     if (!relativeBaseline || isOutsideRepository(relativeBaseline)) {
@@ -209,7 +220,11 @@ export class GitTagContractBaselineProvider implements ContractBaselineProvider 
 }
 
 function isOutsideRepository(relative: string): boolean {
-  return relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+  return (
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  );
 }
 
 // A path in a historical Git tree need not exist in the current working tree.
@@ -220,8 +235,12 @@ function realPathWithMissingParents(directory: string): string {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     const parent = path.dirname(directory);
-    if ((code !== "ENOENT" && code !== "ENOTDIR") || parent === directory) throw error;
-    return path.join(realPathWithMissingParents(parent), path.basename(directory));
+    if ((code !== "ENOENT" && code !== "ENOTDIR") || parent === directory)
+      throw error;
+    return path.join(
+      realPathWithMissingParents(parent),
+      path.basename(directory),
+    );
   }
 }
 
@@ -568,12 +587,14 @@ function materializeContractBaseline(
         : `${source.mismatchLabel ?? source.description} pluginId '${pluginId}' does not match current plugin '${context.pluginId}'.`,
     );
   }
-  const publishedAt = source.kind === "explicit" || source.kind === "registry"
-    ? parsed.publishedAt
-    : undefined;
-  const installedAt = source.kind === "explicit" || source.kind === "installed"
-    ? parsed.installedAt
-    : undefined;
+  const publishedAt =
+    source.kind === "explicit" || source.kind === "registry"
+      ? parsed.publishedAt
+      : undefined;
+  const installedAt =
+    source.kind === "explicit" || source.kind === "installed"
+      ? parsed.installedAt
+      : undefined;
   return {
     pluginId,
     ...(parsed.pluginVersion ? { pluginVersion: parsed.pluginVersion } : {}),
@@ -603,13 +624,17 @@ function registryBaselineFromPayload(
     registryName?: string;
   },
 ): ContractBaseline {
-  return materializeContractBaseline(contractFromManifestPayload(payload), context, {
-    kind: "registry",
-    description: "Published Contract Baseline",
-    reference: endpoint,
-    registryName: options.registryName,
-    cache: options.cache,
-  });
+  return materializeContractBaseline(
+    contractFromManifestPayload(payload),
+    context,
+    {
+      kind: "registry",
+      description: "Published Contract Baseline",
+      reference: endpoint,
+      registryName: options.registryName,
+      cache: options.cache,
+    },
+  );
 }
 
 function resolveInstalledManifest(candidate: string): string | null {

@@ -54,7 +54,6 @@ Helpers are intentionally composable; consumers can use runtime fixtures, API/en
 
 `createMockScopedPluginApi` forwards optional request settings to `MockApiRequest.options` and models abort rejection for a pre-aborted or in-flight request. Handlers still own their own work, while the mock API rejects the caller promise on cancellation. Requests without options retain the previous recorded shape. See the [SDK boundary recipes](https://plugmatica.com/plugmatica/sdk/plugin-runtime-boundaries).
 
-
 ## What the fixtures prove
 
 `renderPlugin` and `createFakePluginRuntime` use the real extension index,

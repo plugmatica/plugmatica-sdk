@@ -1,5 +1,7 @@
 use crate::PluginRegistry;
-use plugmatica_protocol::{GuestInvocationRequest, GuestInvocationResponse, PluginBackendDescriptor};
+use plugmatica_protocol::{
+    GuestInvocationRequest, GuestInvocationResponse, PluginBackendDescriptor,
+};
 use std::alloc::{alloc as raw_alloc, dealloc as raw_dealloc, Layout};
 
 const MAX_ABI_REQUEST_BYTES: usize = 8 * 1024 * 1024;

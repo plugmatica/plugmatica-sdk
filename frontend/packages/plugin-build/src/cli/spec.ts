@@ -56,7 +56,8 @@ const projectRootOption = {
   name: "project-root",
   type: "string",
   valueName: "directory",
-  description: "Plugin project root. Defaults to the source-manifest directory.",
+  description:
+    "Plugin project root. Defaults to the source-manifest directory.",
 } as const satisfies PluginBuildCliOptionSpec;
 
 const defaultManifestOption = {
@@ -71,7 +72,8 @@ const frontendSourceOption = {
   name: "src",
   type: "string",
   valueName: "directory",
-  description: "Frontend source directory. Defaults to frontend/src beside the source manifest.",
+  description:
+    "Frontend source directory. Defaults to frontend/src beside the source manifest.",
 } as const satisfies PluginBuildCliOptionSpec;
 
 const backendRootOption = {
@@ -102,7 +104,8 @@ const previousDescriptorOption = {
   name: "previous-descriptor",
   type: "string",
   valueName: "path",
-  description: "Previous descriptor used for explicit schema-upgrade validation.",
+  description:
+    "Previous descriptor used for explicit schema-upgrade validation.",
 } as const satisfies PluginBuildCliOptionSpec;
 
 const describeBinOption = {
@@ -132,7 +135,8 @@ const repositoryBaselineOption = {
   name: "repository-baseline",
   type: "string",
   valueName: "path",
-  description: "Repository Contract Baseline path relative to the project root.",
+  description:
+    "Repository Contract Baseline path relative to the project root.",
 } as const satisfies PluginBuildCliOptionSpec;
 
 const graphJsonOutputOption = {
@@ -186,7 +190,10 @@ const contractComparisonOptions = [
     valueName: "path",
     description: "Baseline path inside the selected Git tag.",
   },
-  { ...repositoryBaselineOption, description: "Repository Contract Baseline path." },
+  {
+    ...repositoryBaselineOption,
+    description: "Repository Contract Baseline path.",
+  },
   {
     name: "no-repository-baseline",
     type: "boolean",
@@ -646,9 +653,7 @@ export const PLUGIN_BUILD_CLI_SPEC = [
       "Start the source-less local Plugmatica plugin development target.",
     description:
       "Runs the packaged Docker Compose target using published Runtime API, Runtime Shell and Keycloak images. No Plugmatica source checkout is required.",
-    options: [
-      devProjectOption,
-    ],
+    options: [devProjectOption],
     examples: [
       "plugmatica dev up",
       "PLUGMATICA_DEV_RUNTIME_IMAGE=ghcr.io/plugmatica/runtime-api:beta plugmatica dev up",
@@ -658,9 +663,7 @@ export const PLUGIN_BUILD_CLI_SPEC = [
     id: "dev-status",
     path: ["dev", "status"],
     summary: "Show the local Plugmatica plugin development target status.",
-    options: [
-      devProjectOption,
-    ],
+    options: [devProjectOption],
     examples: ["plugmatica dev status"],
   },
   {
@@ -736,9 +739,7 @@ export const PLUGIN_BUILD_CLI_SPEC = [
     path: ["dev", "stop"],
     summary:
       "Stop the local Plugmatica plugin development target without deleting data.",
-    options: [
-      devProjectOption,
-    ],
+    options: [devProjectOption],
     examples: ["plugmatica dev stop"],
   },
   {
@@ -746,9 +747,7 @@ export const PLUGIN_BUILD_CLI_SPEC = [
     path: ["dev", "reset"],
     summary:
       "Delete local Plugmatica plugin development target containers and data.",
-    options: [
-      devProjectOption,
-    ],
+    options: [devProjectOption],
     examples: ["plugmatica dev reset"],
   },
   {
@@ -832,21 +831,28 @@ export const PLUGIN_BUILD_CLI_SPEC = [
   {
     id: "workflow-inspect",
     path: ["workflow", "inspect"],
-    summary: "Inspect Workflow backend/UI facets in an assembled plugin package.",
+    summary:
+      "Inspect Workflow backend/UI facets in an assembled plugin package.",
     description:
       "Offline package audit. Supply an API registry JSON snapshot to compare effective backend actions; actual browser loading must be tested separately.",
     options: [
-      { ...assembledPackageOption, description: "Assembled package directory containing manifest.json (default dist/plugin)." },
+      {
+        ...assembledPackageOption,
+        description:
+          "Assembled package directory containing manifest.json (default dist/plugin).",
+      },
       {
         name: "registry-json",
         type: "string",
         valueName: "path",
-        description: "Saved /api/workflow-node-types API response for the intended scope and locale.",
+        description:
+          "Saved /api/workflow-node-types API response for the intended scope and locale.",
       },
       {
         name: "require-ui",
         type: "boolean",
-        description: "Require catalog/editor/presentation for every packaged action (backend-only actions are otherwise allowed).",
+        description:
+          "Require catalog/editor/presentation for every packaged action (backend-only actions are otherwise allowed).",
       },
       jsonOutputOption,
     ],
@@ -943,7 +949,10 @@ export const PLUGIN_BUILD_CLI_SPEC = [
       defaultManifestOption,
       frontendSourceOption,
       { ...defaultLocaleOption, description: "Default locale to audit." },
-      { ...localesDirOption, description: "Override the runtime localization directory." },
+      {
+        ...localesDirOption,
+        description: "Override the runtime localization directory.",
+      },
       {
         name: "strict",
         type: "boolean",
@@ -964,8 +973,14 @@ export const PLUGIN_BUILD_CLI_SPEC = [
     options: [
       defaultManifestOption,
       frontendSourceOption,
-      { ...defaultLocaleOption, description: "Default locale receiving generated strings." },
-      { ...localesDirOption, description: "Override the localization directory." },
+      {
+        ...defaultLocaleOption,
+        description: "Default locale receiving generated strings.",
+      },
+      {
+        ...localesDirOption,
+        description: "Override the localization directory.",
+      },
       {
         name: "dry-run",
         type: "boolean",

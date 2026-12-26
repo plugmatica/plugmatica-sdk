@@ -76,7 +76,9 @@ const defaultNavigation: PluginNavigationApi = {
   },
   navigateExternal(url) {
     if (typeof window === "undefined") {
-      throw new Error("External navigation is unavailable outside a browser host.");
+      throw new Error(
+        "External navigation is unavailable outside a browser host.",
+      );
     }
     window.location.assign(assertExternalNavigationUrl(url));
   },
@@ -265,8 +267,8 @@ export const usePluginWorkflows = (): PluginWorkflowManagementApi => {
 };
 
 /** Optional realtime feature. Missing means the existing REST path stays active. */
-export const usePluginWorkflowRealtime = (): PluginWorkflowRealtimeApi | undefined =>
-  usePluginRuntime().workflowRealtime;
+export const usePluginWorkflowRealtime = ():
+  PluginWorkflowRealtimeApi | undefined => usePluginRuntime().workflowRealtime;
 
 /** Return managed-resource administration when the host explicitly grants it to this plugin. */
 export const usePluginManagedResources = (): PluginManagedResourceApi => {

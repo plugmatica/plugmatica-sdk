@@ -29,19 +29,27 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
   const [error, setError] = React.useState<Error | null>(null);
   React.useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
-  const run = React.useCallback(async (...args: TArgs): Promise<ActionResult<TResult>> => {
-    if (flight.pending) return { status: "busy" };
-    if (mounted.current) { setPending(true); setError(null); }
-    const result = await flight.run(() => action(...args));
-    if (mounted.current) {
-      setPending(false);
-      setError(result.status === "error" ? result.error : null);
-    }
-    return result;
-  }, [action, flight]);
+  const run = React.useCallback(
+    async (...args: TArgs): Promise<ActionResult<TResult>> => {
+      if (flight.pending) return { status: "busy" };
+      if (mounted.current) {
+        setPending(true);
+        setError(null);
+      }
+      const result = await flight.run(() => action(...args));
+      if (mounted.current) {
+        setPending(false);
+        setError(result.status === "error" ? result.error : null);
+      }
+      return result;
+    },
+    [action, flight],
+  );
   const reset = React.useCallback(() => {
     if (!flight.pending && mounted.current) setError(null);
   }, [flight]);

@@ -1,9 +1,16 @@
 import type { PluginManagedResourceApi } from "@plugmatica/plugin-sdk";
-import { connectionCataloguePresentation, connectionCatalogueSearchFields } from "./connectionCatalogueModel";
+import {
+  connectionCataloguePresentation,
+  connectionCatalogueSearchFields,
+} from "./connectionCatalogueModel";
 
 /** Host-owned public resource types. No Settings or integration plugin implementation is imported. */
-export type PickerConnection = Awaited<ReturnType<PluginManagedResourceApi["listConnections"]>>[number];
-export type PickerConnectionType = Awaited<ReturnType<PluginManagedResourceApi["listConnectionTypes"]>>[number];
+export type PickerConnection = Awaited<
+  ReturnType<PluginManagedResourceApi["listConnections"]>
+>[number];
+export type PickerConnectionType = Awaited<
+  ReturnType<PluginManagedResourceApi["listConnectionTypes"]>
+>[number];
 
 export interface ConnectionPickerCompatibility {
   compatibleTypes?: readonly string[];
@@ -15,7 +22,8 @@ export type ConnectionPickerSelection =
   | { kind: "connection"; pid: string }
   | { kind: "platform-default"; bindingKey: string };
 
-export type ConnectionPickerUnavailableReason = "provider" | "disabled" | "health" | null;
+export type ConnectionPickerUnavailableReason =
+  "provider" | "disabled" | "health" | null;
 export type ConnectionPickerOption = {
   profile: PickerConnection;
   descriptor: PickerConnectionType | null;
@@ -43,9 +51,12 @@ export function compatibleConnectionOptions(
 
   return profiles
     .filter((profile) => {
-      if (requiredTypes.length && !requiredTypes.includes(profile.resourceType)) return false;
+      if (requiredTypes.length && !requiredTypes.includes(profile.resourceType))
+        return false;
       const descriptor = types.get(profile.resourceType);
-      return requiredCapabilities.every((capability) => descriptor?.capabilities.includes(capability) === true);
+      return requiredCapabilities.every(
+        (capability) => descriptor?.capabilities.includes(capability) === true,
+      );
     })
     .map((profile) => {
       const descriptor = types.get(profile.resourceType) ?? null;
@@ -57,25 +68,51 @@ export function compatibleConnectionOptions(
             : ["missing", "incompatible", "unhealthy"].includes(profile.health)
               ? "health"
               : null;
-      return { profile, descriptor, unavailableReason, selectable: unavailableReason === null };
+      return {
+        profile,
+        descriptor,
+        unavailableReason,
+        selectable: unavailableReason === null,
+      };
     })
-    .sort((a, b) =>
-      connectionCataloguePresentation(a.descriptor).categoryLabel.localeCompare(connectionCataloguePresentation(b.descriptor).categoryLabel) ||
-      connectionCataloguePresentation(a.descriptor).provider.localeCompare(connectionCataloguePresentation(b.descriptor).provider) ||
-      a.profile.profileKey.localeCompare(b.profile.profileKey, undefined, { sensitivity: "base" }) ||
-      a.profile.pid.localeCompare(b.profile.pid),
+    .sort(
+      (a, b) =>
+        connectionCataloguePresentation(
+          a.descriptor,
+        ).categoryLabel.localeCompare(
+          connectionCataloguePresentation(b.descriptor).categoryLabel,
+        ) ||
+        connectionCataloguePresentation(a.descriptor).provider.localeCompare(
+          connectionCataloguePresentation(b.descriptor).provider,
+        ) ||
+        a.profile.profileKey.localeCompare(b.profile.profileKey, undefined, {
+          sensitivity: "base",
+        }) ||
+        a.profile.pid.localeCompare(b.profile.pid),
     );
 }
 
 /** AND search on public metadata only; never inspect config or secret metadata. */
-export function searchConnectionOptions(options: readonly ConnectionPickerOption[], query: string): ConnectionPickerOption[] {
+export function searchConnectionOptions(
+  options: readonly ConnectionPickerOption[],
+  query: string,
+): ConnectionPickerOption[] {
   // Bound search work independent of untrusted user input size. Catalogue rows
   // already contain only public metadata, never connection config/secrets.
-  const tokens = query.slice(0, 160).trim().toLocaleLowerCase().split(/\s+/u).filter(Boolean).slice(0, 12);
+  const tokens = query
+    .slice(0, 160)
+    .trim()
+    .toLocaleLowerCase()
+    .split(/\s+/u)
+    .filter(Boolean)
+    .slice(0, 12);
   if (!tokens.length) return [...options];
   return options.filter(({ profile, descriptor }) => {
     const searchable = connectionCatalogueSearchFields(profile, descriptor)
-      .filter(Boolean).join(" ").slice(0, 2048).toLocaleLowerCase();
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 2048)
+      .toLocaleLowerCase();
     return tokens.every((token) => searchable.includes(token));
   });
 }

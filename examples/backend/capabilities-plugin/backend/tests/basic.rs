@@ -8,7 +8,6 @@ use plugmatica_sdk::PluginRegistry;
 use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::{json, Value};
 
-
 fn invoke(runtime: &TestRuntime, registry: &PluginRegistry, key: &str, payload: Value) -> Value {
     let response = runtime.invoke(
         "plugmatica.example-capabilities",
@@ -44,7 +43,12 @@ fn native_runtime_exercises_host_clients() {
     );
     let objects = invoke(&runtime, &registry, "capabilities.objects", Value::Null);
     assert_eq!(objects["before"]["state"], json!("ready"));
-    let notification = invoke(&runtime, &registry, "capabilities.notification", Value::Null);
+    let notification = invoke(
+        &runtime,
+        &registry,
+        "capabilities.notification",
+        Value::Null,
+    );
     assert_eq!(
         notification["notificationId"],
         json!("0f4dd61a-b96a-4ee4-b3c3-1197ac3814e1")
@@ -136,10 +140,7 @@ fn native_runtime_exercises_host_clients() {
     let execution_id = workflow["queued"]["executionId"]
         .as_str()
         .expect("queued workflow execution id");
-    runtime.complete_workflow_success(
-        execution_id,
-        json!({ "indexed": 1 }),
-    );
+    runtime.complete_workflow_success(execution_id, json!({ "indexed": 1 }));
     let workflow_status = invoke(
         &runtime,
         &registry,

@@ -1,5 +1,11 @@
 import * as React from "react";
-import { Button, Dialog, useUiI18n, type SemanticExtensionProps, type ButtonColor } from "@plugmatica/ui-kit";
+import {
+  Button,
+  Dialog,
+  useUiI18n,
+  type SemanticExtensionProps,
+  type ButtonColor,
+} from "@plugmatica/ui-kit";
 import { useAsyncAction } from "../useAsyncAction";
 import { ResourceError } from "../ResourceFeedback";
 import { useOverlayFocus } from "../internal/useOverlayFocus";
@@ -25,28 +31,52 @@ export interface ConfirmDialogProps extends SemanticExtensionProps {
 
 /** Dialog + guarded async confirm/cancel actions. Destructive color is explicit. */
 export function ConfirmDialog({
-  open, onOpenChange, title, description, confirmLabel, cancelLabel,
-  color = "primary", disabled = false, onConfirm, returnFocusRef, requestKey, ...semantic
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  color = "primary",
+  disabled = false,
+  onConfirm,
+  returnFocusRef,
+  requestKey,
+  ...semantic
 }: ConfirmDialogProps) {
   const { t } = useUiI18n();
   const action = useAsyncAction(onConfirm);
   const focus = useOverlayFocus(open, returnFocusRef);
   const cancel = React.useRef<HTMLButtonElement>(null);
   const [failure, setFailure] = React.useState<Error | null>(null);
-  const session = React.useMemo(() => Symbol("confirmation"), [open, requestKey]);
+  const session = React.useMemo(
+    () => Symbol("confirmation"),
+    [open, requestKey],
+  );
   const activeSession = React.useRef(session);
   React.useLayoutEffect(() => {
     activeSession.current = session;
     setFailure(null);
   }, [session]);
   const mounted = React.useRef(false);
-  React.useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  React.useEffect(() => { if (!open) action.reset(); }, [open, action.reset]);
-  const dismiss = () => { if (!action.isPending()) onOpenChange(false); };
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  React.useEffect(() => {
+    if (!open) action.reset();
+  }, [open, action.reset]);
+  const dismiss = () => {
+    if (!action.isPending()) onOpenChange(false);
+  };
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => { if (!next) dismiss(); }}
+      onOpenChange={(next) => {
+        if (!next) dismiss();
+      }}
       title={title}
       description={description}
       closeButton={!action.pending}
@@ -58,11 +88,18 @@ export function ConfirmDialog({
         cancel.current?.focus();
       }}
       onCloseAutoFocus={focus.onCloseAutoFocus}
-      onEscapeKeyDown={(event) => { if (action.isPending()) event.preventDefault(); }}
+      onEscapeKeyDown={(event) => {
+        if (action.isPending()) event.preventDefault();
+      }}
       onInteractOutside={(event) => event.preventDefault()}
       footer={
         <>
-          <Button ref={cancel} variant="outlined" disabled={action.pending} onClick={dismiss}>
+          <Button
+            ref={cancel}
+            variant="outlined"
+            disabled={action.pending}
+            onClick={dismiss}
+          >
             {cancelLabel ?? t("actions.cancel")}
           </Button>
           <Button
@@ -71,7 +108,12 @@ export function ConfirmDialog({
             loading={action.pending}
             disabled={disabled || action.pending}
             action={async () => {
-              if (disabled || !mounted.current || activeSession.current !== session) return;
+              if (
+                disabled ||
+                !mounted.current ||
+                activeSession.current !== session
+              )
+                return;
               setFailure(null);
               const result = await action.run();
               if (!mounted.current || activeSession.current !== session) return;
@@ -79,7 +121,8 @@ export function ConfirmDialog({
               if (result.status === "success") onOpenChange(false);
             }}
             onActionError={(error) => {
-              if (mounted.current && activeSession.current === session) setFailure(error);
+              if (mounted.current && activeSession.current === session)
+                setFailure(error);
             }}
           >
             {confirmLabel}

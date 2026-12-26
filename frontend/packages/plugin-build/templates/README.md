@@ -26,4 +26,3 @@ Canonical starter IDs:
 - `full-stack-minimal` — Frontend and backend facets delivered as one Plugmatica package and version.
 - `full-stack-workflow-node` — Independent Rust Workflow action with TypeScript-owned catalog, editor and canvas, using public field/mapping controls.
 - `localization-fr-fr` — Resource-only localization package with no executable frontend or backend facet.
-

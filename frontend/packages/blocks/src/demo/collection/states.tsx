@@ -43,7 +43,10 @@ export default function CollectionStatesDemo() {
           actions: [{ key: "create", label: "Create customer" }],
           onAction: (action) => {
             if (action.key === "create") {
-              setItems((previous) => [...previous, { id: `new-${previous.length}`, name: "New customer" }]);
+              setItems((previous) => [
+                ...previous,
+                { id: `new-${previous.length}`, name: "New customer" },
+              ]);
               setState("ready");
             }
           },

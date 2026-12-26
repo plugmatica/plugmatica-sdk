@@ -12,19 +12,29 @@ export interface ResourceErrorProps {
 }
 
 /** Permission/not-found-aware feedback using the platform's shared catalog. */
-export function ResourceError({ error, retry, title, description }: ResourceErrorProps) {
+export function ResourceError({
+  error,
+  retry,
+  title,
+  description,
+}: ResourceErrorProps) {
   const { t } = useUiI18n();
   const status = resourceErrorStatus(error);
   return (
     <ErrorState
       role="alert"
-      title={title ?? (status === 403
-        ? t("states.forbiddenFeature")
-        : status === 404
-          ? t("states.recordNotFound")
-          : t("states.requestFailed"))}
+      title={
+        title ??
+        (status === 403
+          ? t("states.forbiddenFeature")
+          : status === 404
+            ? t("states.recordNotFound")
+            : t("states.requestFailed"))
+      }
       description={description ?? t("states.errorHelp")}
-      actions={retry ? [{ key: "retry", label: t("actions.retry") }] : undefined}
+      actions={
+        retry ? [{ key: "retry", label: t("actions.retry") }] : undefined
+      }
       onAction={retry ? () => retry() : undefined}
     />
   );
@@ -49,12 +59,24 @@ export interface ResourceBoundaryProps<T> {
 }
 
 /** Preserve existing content during refresh, and keep refresh failures visible. */
-export function ResourceBoundary<T>({ resource, children, empty = null, loading }: ResourceBoundaryProps<T>) {
-  if (resource.value === null && resource.loading) return loading ?? <ResourceLoading />;
+export function ResourceBoundary<T>({
+  resource,
+  children,
+  empty = null,
+  loading,
+}: ResourceBoundaryProps<T>) {
+  if (resource.value === null && resource.loading)
+    return loading ?? <ResourceLoading />;
   return (
     <>
-      {resource.error ? <ResourceError error={resource.error} retry={resource.refresh} /> : null}
-      {resource.value !== null ? children(resource.value) : resource.error ? null : empty}
+      {resource.error ? (
+        <ResourceError error={resource.error} retry={resource.refresh} />
+      ) : null}
+      {resource.value !== null
+        ? children(resource.value)
+        : resource.error
+          ? null
+          : empty}
     </>
   );
 }

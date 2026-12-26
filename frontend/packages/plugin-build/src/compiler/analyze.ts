@@ -109,7 +109,11 @@ const surfaceRules: Record<string, SurfaceRule> = {
   EditorSheet: containerRule("form", "form"),
   DetailsBlock: containerRule("card", "card"),
   SettingsBlock: containerRule("card", "card"),
-  ConfirmDialog: { surface: "action", semanticKind: "action", providesNamespace: false },
+  ConfirmDialog: {
+    surface: "action",
+    semanticKind: "action",
+    providesNamespace: false,
+  },
   DestructiveConfirmationDialog: containerRule("dialog", "dialog"),
   PageHeader: containerRule("page_header", "header"),
   Dialog: containerRule("dialog", "dialog"),
@@ -332,7 +336,9 @@ function compileSourceFile(
       scriptKindFor(file),
     );
   const imported = readImportedApis(source, [
-    "@plugmatica/ui-kit", "@plugmatica/data-viz", "@plugmatica/blocks",
+    "@plugmatica/ui-kit",
+    "@plugmatica/data-viz",
+    "@plugmatica/blocks",
   ]);
   const pluginSdk = readImportedApis(source, ["@plugmatica/plugin-sdk"]);
   const environment = readStaticEnvironment(source, pluginSdk);
@@ -348,7 +354,12 @@ function compileSourceFile(
     issues,
   );
 
-  const visit = (node: ts.Node, context: VisitContext, configuredTag?: string, configuredSource?: ts.ObjectLiteralExpression): void => {
+  const visit = (
+    node: ts.Node,
+    context: VisitContext,
+    configuredTag?: string,
+    configuredSource?: ts.ObjectLiteralExpression,
+  ): void => {
     // Static semantic definitions (columns/items/render callbacks) are analysed
     // when referenced from a semantic JSX prop, so they inherit that public
     // scope. Scanning them eagerly from a declaration would manufacture an
@@ -374,9 +385,9 @@ function compileSourceFile(
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       const opening = ts.isJsxElement(node) ? node.openingElement : node;
       const localTag = jsxTagName(opening.tagName);
-      const exportedTag = configuredTag ?? (localTag
-        ? resolveExportedTag(localTag, imported)
-        : null);
+      const exportedTag =
+        configuredTag ??
+        (localTag ? resolveExportedTag(localTag, imported) : null);
       const rule = exportedTag ? surfaceRules[exportedTag] : undefined;
       const childKind = exportedTag ? childTags.get(exportedTag) : undefined;
       const extensionsAttribute = findAttribute(
@@ -387,14 +398,24 @@ function compileSourceFile(
         source,
         relativeFile,
         configuredSource ?? opening,
-        configuredSource ? `Blocks.${exportedTag}` : exportedTag ?? localTag ?? "<unknown>",
+        configuredSource
+          ? `Blocks.${exportedTag}`
+          : (exportedTag ?? localTag ?? "<unknown>"),
       );
       let childContext = context;
       let resolvedRootIdentity: string | null = null;
       const delegatedAttributes = new Set<string>();
-      const visitDefinition = (object: ts.ObjectLiteralExpression, tag: string, owner: VisitContext) => {
+      const visitDefinition = (
+        object: ts.ObjectLiteralExpression,
+        tag: string,
+        owner: VisitContext,
+      ) => {
         const attributes = blockObjectAttributes(object);
-        const synthetic = ts.factory.createJsxSelfClosingElement(ts.factory.createIdentifier(tag), undefined, attributes);
+        const synthetic = ts.factory.createJsxSelfClosingElement(
+          ts.factory.createIdentifier(tag),
+          undefined,
+          attributes,
+        );
         ts.setTextRange(synthetic, object);
         visit(synthetic, owner, tag, object);
       };
@@ -402,11 +423,18 @@ function compileSourceFile(
         delegatedAttributes.add(name);
         const attribute = findAttribute(opening.attributes, name);
         const expression = attribute && jsxAttributeExpression(attribute);
-        const object = expression && resolveStaticExpression(expression, environment.initializers);
+        const object =
+          expression &&
+          resolveStaticExpression(expression, environment.initializers);
         if (!object || !ts.isObjectLiteralExpression(object)) {
-          issues.push(issueAt(location, "dynamic_block_configuration",
-            `${exportedTag}.${name} must be a static local object so nested extension contracts can be compiled.`,
-            "Keep structure local; use dynamic values, predicates and callbacks inside it."));
+          issues.push(
+            issueAt(
+              location,
+              "dynamic_block_configuration",
+              `${exportedTag}.${name} must be a static local object so nested extension contracts can be compiled.`,
+              "Keep structure local; use dynamic values, predicates and callbacks inside it.",
+            ),
+          );
           return;
         }
         validateBlockObjectSpreads(object, source, location, issues);
@@ -416,37 +444,82 @@ function compileSourceFile(
         delegatedAttributes.add("fields");
         const attribute = findAttribute(opening.attributes, "fields");
         const expression = attribute && jsxAttributeExpression(attribute);
-        const array = expression && resolveStaticExpression(expression, environment.initializers);
+        const array =
+          expression &&
+          resolveStaticExpression(expression, environment.initializers);
         if (!array || !ts.isArrayLiteralExpression(array)) {
-          issues.push(issueAt(location, "dynamic_block_fields",
-            `${exportedTag}.fields must be a static local array.`,
-            "Use stable name/kind values and hidden/disabled flags, not array filtering or a runtime factory."));
+          issues.push(
+            issueAt(
+              location,
+              "dynamic_block_fields",
+              `${exportedTag}.fields must be a static local array.`,
+              "Use stable name/kind values and hidden/disabled flags, not array filtering or a runtime factory.",
+            ),
+          );
           return;
         }
         const names = new Set<string>();
         for (const element of array.elements) {
-          const object = resolveStaticExpression(element, environment.initializers);
+          const object = resolveStaticExpression(
+            element,
+            environment.initializers,
+          );
           if (!object || !ts.isObjectLiteralExpression(object)) {
-            issues.push(issueAt(location, "dynamic_block_field", "Each field must be a static local object.", "Keep each descriptor local to its owning form."));
+            issues.push(
+              issueAt(
+                location,
+                "dynamic_block_field",
+                "Each field must be a static local object.",
+                "Keep each descriptor local to its owning form.",
+              ),
+            );
             continue;
           }
           if (object.properties.some(ts.isSpreadAssignment)) {
-            issues.push(issueAt(location, "spread_block_field", "Field descriptors cannot spread opaque identity-bearing properties.", "Declare name, kind and control props directly; share validation functions instead."));
+            issues.push(
+              issueAt(
+                location,
+                "spread_block_field",
+                "Field descriptors cannot spread opaque identity-bearing properties.",
+                "Declare name, kind and control props directly; share validation functions instead.",
+              ),
+            );
             continue;
           }
           const kind = readObjectStaticString(object, ["kind"], environment);
           const name = readObjectStaticString(object, ["name"], environment);
           const fieldTags: Record<string, string> = {
-            text: "Form.Input", textarea: "Form.TextArea", number: "Form.InputNumber",
-            select: "Form.Select", checkbox: "Form.Checkbox", switch: "Form.Switch",
-            date: "Form.DatePicker", datetime: "Form.DateTimePicker", time: "Form.TimePicker", slider: "Form.Slider",
+            text: "Form.Input",
+            textarea: "Form.TextArea",
+            number: "Form.InputNumber",
+            select: "Form.Select",
+            checkbox: "Form.Checkbox",
+            switch: "Form.Switch",
+            date: "Form.DatePicker",
+            datetime: "Form.DateTimePicker",
+            time: "Form.TimePicker",
+            slider: "Form.Slider",
           };
           if (!kind || !fieldTags[kind]) {
-            issues.push(issueAt(location, "unsupported_block_field", "Field kind must be a supported static literal.", "Use one of the FieldDefinition kinds; custom JSX belongs in extraFields."));
+            issues.push(
+              issueAt(
+                location,
+                "unsupported_block_field",
+                "Field kind must be a supported static literal.",
+                "Use one of the FieldDefinition kinds; custom JSX belongs in extraFields.",
+              ),
+            );
             continue;
           }
           if (name && names.has(name)) {
-            issues.push(issueAt(location, "duplicate_block_field", `Duplicate field name '${name}'.`, "Hidden fields still need unique stable names."));
+            issues.push(
+              issueAt(
+                location,
+                "duplicate_block_field",
+                `Duplicate field name '${name}'.`,
+                "Hidden fields still need unique stable names.",
+              ),
+            );
           }
           if (name) names.add(name);
           visitDefinition(object, fieldTags[kind]!, childContext);
@@ -549,10 +622,16 @@ function compileSourceFile(
         // surrounding table cannot yet be assigned a namespace. This matches
         // explicit Button identities in renderRowActions during incremental migration.
         if (rule.surface === "table") {
-          nodes.push(...extractRowActionSurfaces({
-            publicScope: identity?.key ?? context.scope,
-            opening, environment, source, location, issues,
-          }));
+          nodes.push(
+            ...extractRowActionSurfaces({
+              publicScope: identity?.key ?? context.scope,
+              opening,
+              environment,
+              source,
+              location,
+              issues,
+            }),
+          );
         }
       } else if (childKind) {
         const child = resolveChildIdentity(
@@ -568,51 +647,132 @@ function compileSourceFile(
         if (child) nodes.push(child);
       }
 
-      const ownsBlockConfiguration = ["CollectionPage", "CollectionBlock", "FormBlock", "EditorSheet", "SettingsBlock"].includes(exportedTag ?? "");
+      const ownsBlockConfiguration = [
+        "CollectionPage",
+        "CollectionBlock",
+        "FormBlock",
+        "EditorSheet",
+        "SettingsBlock",
+      ].includes(exportedTag ?? "");
       if (ownsBlockConfiguration && !resolvedRootIdentity) {
         // Opaque wrappers cannot safely materialize nested object definitions
         // as relative JSX templates. Fail closed instead of publishing orphan fields.
-        issues.push(issueAt(location, "unscoped_block_owner",
-          "A configured block needs a statically resolved owning namespace.",
-          "Give an extracted block root an explicit static extension key, or declare it directly inside its semantic parent."));
-        for (const name of ["header", "table", "form", "fields", "fieldLayout", "actions", "empty", "rowActions", "columns"]) delegatedAttributes.add(name);
+        issues.push(
+          issueAt(
+            location,
+            "unscoped_block_owner",
+            "A configured block needs a statically resolved owning namespace.",
+            "Give an extracted block root an explicit static extension key, or declare it directly inside its semantic parent.",
+          ),
+        );
+        for (const name of [
+          "header",
+          "table",
+          "form",
+          "fields",
+          "fieldLayout",
+          "actions",
+          "empty",
+          "rowActions",
+          "columns",
+        ])
+          delegatedAttributes.add(name);
       } else {
         if (exportedTag === "CollectionPage") {
           visitConfiguration("header", "PageHeader");
           visitConfiguration("table", "CollectionBlock");
         }
-        if (exportedTag === "SettingsBlock") visitConfiguration("form", "FormBlock");
-        if (exportedTag === "CollectionBlock" && findAttribute(opening.attributes, "empty")) {
+        if (exportedTag === "SettingsBlock")
+          visitConfiguration("form", "FormBlock");
+        if (
+          exportedTag === "CollectionBlock" &&
+          findAttribute(opening.attributes, "empty")
+        ) {
           visitConfiguration("empty", "BlockEmptyState");
         }
         if (exportedTag === "BlockEmptyState") {
-          nodes.push(...extractStructuredActionSurfaces({
-            publicScope: childContext.scope, opening, environment, source, location, issues,
-            singularAttributes: ["primaryAction", "secondaryAction"],
-          }));
+          nodes.push(
+            ...extractStructuredActionSurfaces({
+              publicScope: childContext.scope,
+              opening,
+              environment,
+              source,
+              location,
+              issues,
+              singularAttributes: ["primaryAction", "secondaryAction"],
+            }),
+          );
         }
-        if (!configuredSource && ["CollectionPage", "CollectionBlock", "FormBlock", "EditorSheet", "DetailsBlock", "SettingsBlock", "ConfirmDialog", "DestructiveConfirmationDialog"].includes(exportedTag ?? "")) {
+        if (
+          !configuredSource &&
+          [
+            "CollectionPage",
+            "CollectionBlock",
+            "FormBlock",
+            "EditorSheet",
+            "DetailsBlock",
+            "SettingsBlock",
+            "ConfirmDialog",
+            "DestructiveConfirmationDialog",
+          ].includes(exportedTag ?? "")
+        ) {
           let semanticSeen = false;
           for (const attribute of opening.attributes.properties) {
-            if (ts.isJsxAttribute(attribute) && ["extension", "columns", "rowActions", "actions", "fields", "fieldLayout", "header", "table", "form", "empty"].includes(attribute.name.getText(source))) semanticSeen = true;
+            if (
+              ts.isJsxAttribute(attribute) &&
+              [
+                "extension",
+                "columns",
+                "rowActions",
+                "actions",
+                "fields",
+                "fieldLayout",
+                "header",
+                "table",
+                "form",
+                "empty",
+              ].includes(attribute.name.getText(source))
+            )
+              semanticSeen = true;
             if (semanticSeen && ts.isJsxSpreadAttribute(attribute)) {
-              issues.push(issueAt(location, "block_spread_overrides_contract", "A spread after semantic properties can replace the compiled block contract at runtime.", "Put lifecycle spreads first, then declare semantic properties explicitly."));
+              issues.push(
+                issueAt(
+                  location,
+                  "block_spread_overrides_contract",
+                  "A spread after semantic properties can replace the compiled block contract at runtime.",
+                  "Put lifecycle spreads first, then declare semantic properties explicitly.",
+                ),
+              );
             }
           }
         }
         if (exportedTag === "FormBlock" || exportedTag === "EditorSheet") {
-          if (findAttribute(opening.attributes, "fieldLayout")) visitConfiguration("fieldLayout", "Grid");
+          if (findAttribute(opening.attributes, "fieldLayout"))
+            visitConfiguration("fieldLayout", "Grid");
           visitFields();
         }
         // Existing standalone PageHeader configurations retain their old compiler
         // behaviour. Only block-owned headers opt into strict descriptor analysis.
-        if (exportedTag === "Dialog" || exportedTag === "DestructiveConfirmationDialog" || (exportedTag === "PageHeader" && configuredSource) || exportedTag === "FormBlock" || exportedTag === "EditorSheet" || exportedTag === "SettingsSection") {
-          nodes.push(...extractStructuredActionSurfaces({
-            publicScope: childContext.scope, opening, environment, source, location, issues,
-            allowLegacyJsx: exportedTag === "SettingsSection",
-          }));
+        if (
+          exportedTag === "Dialog" ||
+          exportedTag === "DestructiveConfirmationDialog" ||
+          (exportedTag === "PageHeader" && configuredSource) ||
+          exportedTag === "FormBlock" ||
+          exportedTag === "EditorSheet" ||
+          exportedTag === "SettingsSection"
+        ) {
+          nodes.push(
+            ...extractStructuredActionSurfaces({
+              publicScope: childContext.scope,
+              opening,
+              environment,
+              source,
+              location,
+              issues,
+              allowLegacyJsx: exportedTag === "SettingsSection",
+            }),
+          );
         }
-
       }
 
       visitJsxAttributeExpressions(
@@ -637,13 +797,28 @@ function compileSourceFile(
   visit(source, { scope: routeIdentity, ancestors: [], routeIdentity });
   const actionOrigins = new Map<number, CompiledExtensionNode>();
   for (const node of nodes) {
-    if ((!node.source.component.startsWith("Blocks.") && node.source.component !== "PageHeader.actions" && node.source.component !== "Dialog.actions" && node.source.component !== "SettingsSection.actions" && node.source.component !== "DataTable.rowActions") || !node.runtime || !node.source.range) continue;
+    if (
+      (!node.source.component.startsWith("Blocks.") &&
+        node.source.component !== "PageHeader.actions" &&
+        node.source.component !== "Dialog.actions" &&
+        node.source.component !== "SettingsSection.actions" &&
+        node.source.component !== "DataTable.rowActions") ||
+      !node.runtime ||
+      !node.source.range
+    )
+      continue;
     const previous = actionOrigins.get(node.source.range.start);
     if (previous && previous.key !== node.key) {
-      issues.push(issueAt(node.source,
-        node.source.component === "DataTable.rowActions" ? "row_actions_shared_between_tables" : "block_definition_shared_between_owners",
-        "One descriptor object is used in different namespaces; a single object cannot carry two compiled identities.",
-        "Keep each definition local to one owner. Share handlers and validation, not identity-bearing objects."));
+      issues.push(
+        issueAt(
+          node.source,
+          node.source.component === "DataTable.rowActions"
+            ? "row_actions_shared_between_tables"
+            : "block_definition_shared_between_owners",
+          "One descriptor object is used in different namespaces; a single object cannot carry two compiled identities.",
+          "Keep each definition local to one owner. Share handlers and validation, not identity-bearing objects.",
+        ),
+      );
     }
     actionOrigins.set(node.source.range.start, node);
   }
@@ -673,7 +848,7 @@ type StaticMappedCollection = {
 };
 
 type StaticInstanceAccessor =
-  { kind: "item"; } | { kind: "property"; name: string; };
+  { kind: "item" } | { kind: "property"; name: string };
 
 /**
  * A single JSX declaration inside `.map()` only emits one compiler node, even
@@ -742,9 +917,9 @@ function analyzeStaticSemanticInstanceCollections(
                   : null;
                 const accessor = instanceExpression
                   ? readStaticInstanceAccessor(
-                    instanceExpression,
-                    itemParameter,
-                  )
+                      instanceExpression,
+                      itemParameter,
+                    )
                   : null;
 
                 if (accessor) {
@@ -867,7 +1042,7 @@ function readStaticInstanceAccessor(
     ts.isPropertyAccessExpression(current) &&
     ts.isIdentifier(unwrapExpression(current.expression)) &&
     (unwrapExpression(current.expression) as ts.Identifier).text ===
-    itemParameter
+      itemParameter
   ) {
     return { kind: "property", name: current.name.text };
   }
@@ -875,7 +1050,7 @@ function readStaticInstanceAccessor(
     ts.isElementAccessExpression(current) &&
     ts.isIdentifier(unwrapExpression(current.expression)) &&
     (unwrapExpression(current.expression) as ts.Identifier).text ===
-    itemParameter &&
+      itemParameter &&
     current.argumentExpression
   ) {
     const argument = unwrapExpression(current.argumentExpression);
@@ -967,11 +1142,20 @@ function discoverSdkDefinitions(
           );
         } else if (helper === "defineWorkflowNode") {
           if (!argument || !ts.isObjectLiteralExpression(argument)) {
-            issues.push(issueAt(definition.source, "dynamic_workflow_node_definition",
-              "defineWorkflowNode() requires one statically inspectable object; computed/spread node identities cannot be packaged.",
-              "Declare nodeType, module, catalog/renderer facets and editableFields in a local object literal."));
+            issues.push(
+              issueAt(
+                definition.source,
+                "dynamic_workflow_node_definition",
+                "defineWorkflowNode() requires one statically inspectable object; computed/spread node identities cannot be packaged.",
+                "Declare nodeType, module, catalog/renderer facets and editableFields in a local object literal.",
+              ),
+            );
           } else {
-            const parsed = readWorkflowNodeDefinition(argument, definition.source, issues);
+            const parsed = readWorkflowNodeDefinition(
+              argument,
+              definition.source,
+              issues,
+            );
             if (parsed) {
               definition.workflowNode = parsed.workflowNode;
               definition.contribution = parsed.contribution;
@@ -1061,82 +1245,171 @@ function readWorkflowNodeDefinition(
   const fail = (code: string, message: string, suggestion?: string) =>
     issues.push(issueAt(location, code, message, suggestion));
   if (object.properties.some((property) => ts.isSpreadAssignment(property))) {
-    fail("workflow_node_dynamic_spread", "defineWorkflowNode() cannot spread opaque identity or facet declarations.",
-      "Declare nodeType, module, facets and editableFields directly in one static object.");
+    fail(
+      "workflow_node_dynamic_spread",
+      "defineWorkflowNode() cannot spread opaque identity or facet declarations.",
+      "Declare nodeType, module, facets and editableFields directly in one static object.",
+    );
     return null;
   }
-  const nodeType = optionalStaticString(objectProperty(object, "nodeType")?.initializer);
-  const module = optionalStaticString(objectProperty(object, "module")?.initializer);
-  if (!nodeType || !/^[a-z0-9][a-z0-9._-]*:action:[a-z0-9][a-z0-9._-]*$/.test(nodeType)) {
-    fail("invalid_workflow_node_type", "defineWorkflowNode() requires a literal lowercase '<plugin>:action:<operation>' nodeType.",
-      "Use the stable nodeType from your plugin's compiled Rust WorkflowAction descriptor.");
+  const nodeType = optionalStaticString(
+    objectProperty(object, "nodeType")?.initializer,
+  );
+  const module = optionalStaticString(
+    objectProperty(object, "module")?.initializer,
+  );
+  if (
+    !nodeType ||
+    !/^[a-z0-9][a-z0-9._-]*:action:[a-z0-9][a-z0-9._-]*$/.test(nodeType)
+  ) {
+    fail(
+      "invalid_workflow_node_type",
+      "defineWorkflowNode() requires a literal lowercase '<plugin>:action:<operation>' nodeType.",
+      "Use the stable nodeType from your plugin's compiled Rust WorkflowAction descriptor.",
+    );
   }
   if (!module || !/^\.\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(module)) {
-    fail("invalid_workflow_node_module", `Workflow node '${nodeType ?? "<unknown>"}' needs a literal './...' exposed module.`,
-      "Use module: './nodes/MyAction' and add it to manifest.frontend.exposes.");
+    fail(
+      "invalid_workflow_node_module",
+      `Workflow node '${nodeType ?? "<unknown>"}' needs a literal './...' exposed module.`,
+      "Use module: './nodes/MyAction' and add it to manifest.frontend.exposes.",
+    );
   }
   const catalog = objectProperty(object, "catalog")?.initializer;
   const catalogObject = catalog ? unwrapExpression(catalog) : undefined;
-  if (catalog && (!catalogObject || !ts.isObjectLiteralExpression(catalogObject) || catalogObject.properties.some(ts.isSpreadAssignment))) {
-    fail("dynamic_workflow_node_catalog", `Workflow node '${nodeType ?? "<unknown>"}' catalog must be an object literal without spreads.`);
+  if (
+    catalog &&
+    (!catalogObject ||
+      !ts.isObjectLiteralExpression(catalogObject) ||
+      catalogObject.properties.some(ts.isSpreadAssignment))
+  ) {
+    fail(
+      "dynamic_workflow_node_catalog",
+      `Workflow node '${nodeType ?? "<unknown>"}' catalog must be an object literal without spreads.`,
+    );
   }
   const catalogKeys: string[] = [];
   if (catalogObject && ts.isObjectLiteralExpression(catalogObject)) {
-    for (const property of ["titleKey", "descriptionKey", "categoryKey"] as const) {
+    for (const property of [
+      "titleKey",
+      "descriptionKey",
+      "categoryKey",
+    ] as const) {
       const entry = objectProperty(catalogObject, property);
       if (entry) {
         const key = staticStringExpression(entry.initializer);
         if (!key || key.includes(":") || !/^[A-Za-z0-9._-]{1,160}$/.test(key)) {
-          fail("invalid_workflow_catalog_key", `Workflow node '${nodeType ?? "<unknown>"}' has invalid or dynamic catalog.${property}.`,
-            "Declare an owner-local i18n message key as a literal string.");
+          fail(
+            "invalid_workflow_catalog_key",
+            `Workflow node '${nodeType ?? "<unknown>"}' has invalid or dynamic catalog.${property}.`,
+            "Declare an owner-local i18n message key as a literal string.",
+          );
         } else {
           catalogKeys.push(key);
         }
       } else if (property === "titleKey") {
-        fail("missing_workflow_catalog_title", `Workflow node '${nodeType ?? "<unknown>"}' catalog requires titleKey.`);
+        fail(
+          "missing_workflow_catalog_title",
+          `Workflow node '${nodeType ?? "<unknown>"}' catalog requires titleKey.`,
+        );
       }
     }
     const icon = objectProperty(catalogObject, "icon");
     if (icon && !staticStringExpression(icon.initializer)) {
-      fail("dynamic_workflow_catalog_icon", `Workflow node '${nodeType ?? "<unknown>"}' catalog.icon must be a static string.`);
+      fail(
+        "dynamic_workflow_catalog_icon",
+        `Workflow node '${nodeType ?? "<unknown>"}' catalog.icon must be a static string.`,
+      );
     }
     const keywords = objectProperty(catalogObject, "keywords");
     if (keywords && !readStaticStringArray(keywords.initializer)) {
-      fail("dynamic_workflow_catalog_keywords", `Workflow node '${nodeType ?? "<unknown>"}' catalog.keywords must be an array of literal strings.`);
+      fail(
+        "dynamic_workflow_catalog_keywords",
+        `Workflow node '${nodeType ?? "<unknown>"}' catalog.keywords must be an array of literal strings.`,
+      );
     }
   }
   const facets = [
     ...(catalog ? ["catalog" as const] : []),
-    ...(objectProperty(object, "editor") || objectProperty(object, "loadEditor") ? ["editor" as const] : []),
-    ...(objectProperty(object, "presentation") || objectProperty(object, "loadPresentation") ? ["presentation" as const] : []),
+    ...(objectProperty(object, "editor") || objectProperty(object, "loadEditor")
+      ? ["editor" as const]
+      : []),
+    ...(objectProperty(object, "presentation") ||
+    objectProperty(object, "loadPresentation")
+      ? ["presentation" as const]
+      : []),
   ];
-  if (facets.length === 0) fail("empty_workflow_node", `Workflow node '${nodeType ?? "<unknown>"}' needs at least one catalog/editor/presentation facet.`);
-  if (objectProperty(object, "editor") && objectProperty(object, "loadEditor")) {
-    fail("ambiguous_workflow_editor", `Workflow node '${nodeType ?? "<unknown>"}' cannot declare both editor and loadEditor.`);
+  if (facets.length === 0)
+    fail(
+      "empty_workflow_node",
+      `Workflow node '${nodeType ?? "<unknown>"}' needs at least one catalog/editor/presentation facet.`,
+    );
+  if (
+    objectProperty(object, "editor") &&
+    objectProperty(object, "loadEditor")
+  ) {
+    fail(
+      "ambiguous_workflow_editor",
+      `Workflow node '${nodeType ?? "<unknown>"}' cannot declare both editor and loadEditor.`,
+    );
   }
-  if (objectProperty(object, "presentation") && objectProperty(object, "loadPresentation")) {
-    fail("ambiguous_workflow_presentation", `Workflow node '${nodeType ?? "<unknown>"}' cannot declare both presentation and loadPresentation.`);
+  if (
+    objectProperty(object, "presentation") &&
+    objectProperty(object, "loadPresentation")
+  ) {
+    fail(
+      "ambiguous_workflow_presentation",
+      `Workflow node '${nodeType ?? "<unknown>"}' cannot declare both presentation and loadPresentation.`,
+    );
   }
   const fieldsProperty = objectProperty(object, "editableFields");
-  const editableFields = fieldsProperty ? readStaticStringArray(fieldsProperty.initializer) : [];
-  if (!editableFields || new Set(editableFields).size !== editableFields.length ||
-      editableFields.some((field) => !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(field) || field.split(".").some((part) => ["__proto__", "prototype", "constructor"].includes(part)))) {
-    fail("invalid_workflow_node_fields", `Workflow node '${nodeType ?? "<unknown>"}' editableFields must be unique static safe dot paths.`);
+  const editableFields = fieldsProperty
+    ? readStaticStringArray(fieldsProperty.initializer)
+    : [];
+  if (
+    !editableFields ||
+    new Set(editableFields).size !== editableFields.length ||
+    editableFields.some(
+      (field) =>
+        !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(field) ||
+        field
+          .split(".")
+          .some((part) =>
+            ["__proto__", "prototype", "constructor"].includes(part),
+          ),
+    )
+  ) {
+    fail(
+      "invalid_workflow_node_fields",
+      `Workflow node '${nodeType ?? "<unknown>"}' editableFields must be unique static safe dot paths.`,
+    );
   }
   const versionProperty = objectProperty(object, "contractVersion");
   const contractVersion = optionalStaticNumber(versionProperty?.initializer);
-  if (versionProperty && (!Number.isInteger(contractVersion) || (contractVersion ?? 0) < 1)) {
-    fail("invalid_workflow_contract_version", `Workflow node '${nodeType ?? "<unknown>"}' contractVersion must be an integer literal >= 1.`);
+  if (
+    versionProperty &&
+    (!Number.isInteger(contractVersion) || (contractVersion ?? 0) < 1)
+  ) {
+    fail(
+      "invalid_workflow_contract_version",
+      `Workflow node '${nodeType ?? "<unknown>"}' contractVersion must be an integer literal >= 1.`,
+    );
   }
   const orderProperty = objectProperty(object, "order");
   const order = optionalStaticNumber(orderProperty?.initializer);
   if (orderProperty && (order === undefined || !Number.isFinite(order))) {
-    fail("invalid_workflow_node_order", `Workflow node '${nodeType ?? "<unknown>"}' order must be a finite numeric literal.`);
+    fail(
+      "invalid_workflow_node_order",
+      `Workflow node '${nodeType ?? "<unknown>"}' order must be a finite numeric literal.`,
+    );
   }
-  if (!nodeType || !module || !editableFields || facets.length === 0) return null;
+  if (!nodeType || !module || !editableFields || facets.length === 0)
+    return null;
   return {
     workflowNode: {
-      nodeType, points: facets, editableFields,
+      nodeType,
+      points: facets,
+      editableFields,
       catalogKeys,
       ...(contractVersion !== undefined ? { contractVersion } : {}),
     },
@@ -1305,7 +1578,7 @@ function literalBooleanProperty(
   if (!valueType) return undefined;
   if (valueType.flags & ts.TypeFlags.BooleanLiteral) {
     return (
-      (valueType as unknown as { intrinsicName?: string; }).intrinsicName ===
+      (valueType as unknown as { intrinsicName?: string }).intrinsicName ===
       "true"
     );
   }
@@ -1488,11 +1761,18 @@ function materializeTypedContributions(
     if (definition.helper === "defineWorkflowNode") {
       const node = definition.workflowNode;
       if (!node) continue;
-      const previous = workflowNodeTypes.get(node.nodeType) ?? workflowModules.get(definition.contribution.module);
+      const previous =
+        workflowNodeTypes.get(node.nodeType) ??
+        workflowModules.get(definition.contribution.module);
       if (previous) {
-        issues.push(issueAt(definition.source, "duplicate_workflow_node_definition",
-          `Workflow node '${node.nodeType}' / expose '${definition.contribution.module}' conflicts with ${formatDefinitionLocation(previous)}.`,
-          "Declare each backend action exactly once, with one unique Module Federation expose."));
+        issues.push(
+          issueAt(
+            definition.source,
+            "duplicate_workflow_node_definition",
+            `Workflow node '${node.nodeType}' / expose '${definition.contribution.module}' conflicts with ${formatDefinitionLocation(previous)}.`,
+            "Declare each backend action exactly once, with one unique Module Federation expose.",
+          ),
+        );
         continue;
       }
       workflowNodeTypes.set(node.nodeType, definition);
@@ -1502,13 +1782,19 @@ function materializeTypedContributions(
         const key = `${rootKey}-${point}`;
         const keyCollision = keys.get(key);
         if (keyCollision) {
-          issues.push(issueAt(definition.source, "duplicate_contribution_identity",
-            `Workflow node contribution '${key}' conflicts with ${formatDefinitionLocation(keyCollision)}.`));
+          issues.push(
+            issueAt(
+              definition.source,
+              "duplicate_contribution_identity",
+              `Workflow node contribution '${key}' conflicts with ${formatDefinitionLocation(keyCollision)}.`,
+            ),
+          );
           continue;
         }
         keys.set(key, definition);
         result.push({
-          kind: "ui", key,
+          kind: "ui",
+          key,
           module: definition.contribution.module,
           order: definition.contribution.order ?? 1000,
           contract: { id: "plugmatica.workflow.node.host", version: "^1.1.0" },
@@ -1518,7 +1804,9 @@ function materializeTypedContributions(
           metadata: { workflowNode: { nodeType: node.nodeType } },
           target: {
             capability: { required: false },
-            surface: "custom", key: "workflow.node", point,
+            surface: "custom",
+            key: "workflow.node",
+            point,
           },
         });
       }
@@ -1566,7 +1854,7 @@ function materializeTypedContributions(
           definition.source,
           "duplicate_contribution_identity",
           `Generated contribution key '${key}' conflicts with ${formatDefinitionLocation(previous)}. ` +
-          "Provide distinct static contribution names; Plugmatica will not add numeric/hash suffixes.",
+            "Provide distinct static contribution names; Plugmatica will not add numeric/hash suffixes.",
         ),
       );
       issues.push(
@@ -2125,19 +2413,31 @@ function resolveChildIdentity(
   }
 }
 
-
 /** Analysis-only view: retain real ranges so runtime metadata targets source objects. */
-function blockObjectAttributes(object: ts.ObjectLiteralExpression): ts.JsxAttributes {
+function blockObjectAttributes(
+  object: ts.ObjectLiteralExpression,
+): ts.JsxAttributes {
   const attributes: ts.JsxAttributeLike[] = [];
   for (const property of object.properties) {
     let attribute: ts.JsxAttributeLike | undefined;
     if (ts.isPropertyAssignment(property)) {
       const name = propertyNameText(property.name);
-      if (name) attribute = ts.factory.createJsxAttribute(ts.factory.createIdentifier(name),
-        ts.setTextRange(ts.factory.createJsxExpression(undefined, property.initializer), property.initializer));
+      if (name)
+        attribute = ts.factory.createJsxAttribute(
+          ts.factory.createIdentifier(name),
+          ts.setTextRange(
+            ts.factory.createJsxExpression(undefined, property.initializer),
+            property.initializer,
+          ),
+        );
     } else if (ts.isShorthandPropertyAssignment(property)) {
-      attribute = ts.factory.createJsxAttribute(ts.factory.createIdentifier(property.name.text),
-        ts.setTextRange(ts.factory.createJsxExpression(undefined, property.name), property.name));
+      attribute = ts.factory.createJsxAttribute(
+        ts.factory.createIdentifier(property.name.text),
+        ts.setTextRange(
+          ts.factory.createJsxExpression(undefined, property.name),
+          property.name,
+        ),
+      );
     } else if (ts.isSpreadAssignment(property)) {
       attribute = ts.factory.createJsxSpreadAttribute(property.expression);
     }
@@ -2146,24 +2446,55 @@ function blockObjectAttributes(object: ts.ObjectLiteralExpression): ts.JsxAttrib
   return ts.factory.createJsxAttributes(attributes);
 }
 
-function validateBlockObjectSpreads(object: ts.ObjectLiteralExpression, source: ts.SourceFile,
-  location: CompiledExtensionNode["source"], issues: ScanIssue[]) {
-  const semantic = new Set(["extension", "columns", "rowActions", "actions", "fields", "fieldLayout", "header", "table", "form", "empty", "primaryAction", "secondaryAction"]);
+function validateBlockObjectSpreads(
+  object: ts.ObjectLiteralExpression,
+  source: ts.SourceFile,
+  location: CompiledExtensionNode["source"],
+  issues: ScanIssue[],
+) {
+  const semantic = new Set([
+    "extension",
+    "columns",
+    "rowActions",
+    "actions",
+    "fields",
+    "fieldLayout",
+    "header",
+    "table",
+    "form",
+    "empty",
+    "primaryAction",
+    "secondaryAction",
+  ]);
   let identitySeen = false;
   for (const property of object.properties) {
-    if ((ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) && semantic.has(propertyNameText(property.name) ?? "")) identitySeen = true;
+    if (
+      (ts.isPropertyAssignment(property) ||
+        ts.isShorthandPropertyAssignment(property)) &&
+      semantic.has(propertyNameText(property.name) ?? "")
+    )
+      identitySeen = true;
     if (ts.isSpreadAssignment(property) && identitySeen) {
-      issues.push(issueAt({ ...location, range: sourceRange(source, property) }, "block_spread_overrides_contract",
-        "A spread after semantic properties can replace the compiled block contract at runtime.",
-        "Put lifecycle spreads first; declare extension/columns/actions/fields explicitly afterwards."));
+      issues.push(
+        issueAt(
+          { ...location, range: sourceRange(source, property) },
+          "block_spread_overrides_contract",
+          "A spread after semantic properties can replace the compiled block contract at runtime.",
+          "Put lifecycle spreads first; declare extension/columns/actions/fields explicitly afterwards.",
+        ),
+      );
     }
   }
 }
 
 /** Page and form descriptor actions use the same standard action.click contract. */
 function extractStructuredActionSurfaces(args: {
-  publicScope: string | null; opening: ts.JsxOpeningLikeElement; environment: StaticEnvironment;
-  source: ts.SourceFile; location: CompiledExtensionNode["source"]; issues: ScanIssue[];
+  publicScope: string | null;
+  opening: ts.JsxOpeningLikeElement;
+  environment: StaticEnvironment;
+  source: ts.SourceFile;
+  location: CompiledExtensionNode["source"];
+  issues: ScanIssue[];
   singularAttributes?: readonly string[];
   /** SettingsSection's historical actions prop also accepts JSX controls. */
   allowLegacyJsx?: boolean;
@@ -2180,18 +2511,34 @@ function extractStructuredActionSurfaces(args: {
     const attribute = findAttribute(opening.attributes, "actions");
     if (!attribute) return [];
     const expression = jsxAttributeExpression(attribute);
-    const array = expression && resolveStaticExpression(expression, environment.initializers);
-    if (args.allowLegacyJsx && (!array || !ts.isArrayLiteralExpression(array) ||
-      array.elements.every((item) => {
-        const resolved = resolveStaticExpression(item, environment.initializers);
-        return !resolved || !ts.isObjectLiteralExpression(resolved);
-      }))) {
+    const array =
+      expression &&
+      resolveStaticExpression(expression, environment.initializers);
+    if (
+      args.allowLegacyJsx &&
+      (!array ||
+        !ts.isArrayLiteralExpression(array) ||
+        array.elements.every((item) => {
+          const resolved = resolveStaticExpression(
+            item,
+            environment.initializers,
+          );
+          return !resolved || !ts.isObjectLiteralExpression(resolved);
+        }))
+    ) {
       // Legacy SettingsSection.actions JSX is a supported public input. Real
       // ActionDefinition arrays still use the strict compiler path below.
       return [];
     }
     if (!array || !ts.isArrayLiteralExpression(array)) {
-      issues.push(issueAt(location, "dynamic_structured_actions", "Structured actions must be a static local array.", "Use hidden/disabled state inside definitions, not a runtime factory."));
+      issues.push(
+        issueAt(
+          location,
+          "dynamic_structured_actions",
+          "Structured actions must be a static local array.",
+          "Use hidden/disabled state inside definitions, not a runtime factory.",
+        ),
+      );
       return [];
     }
     entries = array.elements;
@@ -2200,30 +2547,86 @@ function extractStructuredActionSurfaces(args: {
   const keys = new Set<string>();
   for (const entry of entries) {
     const object = resolveStaticExpression(entry, environment.initializers);
-    if (!object || !ts.isObjectLiteralExpression(object) || object.properties.some(ts.isSpreadAssignment)) {
-      issues.push(issueAt(location, "dynamic_structured_action", "Each action must be a static object without identity-bearing spreads.", "Declare a stable key and optional extension override directly."));
+    if (
+      !object ||
+      !ts.isObjectLiteralExpression(object) ||
+      object.properties.some(ts.isSpreadAssignment)
+    ) {
+      issues.push(
+        issueAt(
+          location,
+          "dynamic_structured_action",
+          "Each action must be a static object without identity-bearing spreads.",
+          "Declare a stable key and optional extension override directly.",
+        ),
+      );
       continue;
     }
     const key = readObjectStaticString(object, ["key"], environment);
-    const extension = readObjectStaticString(object, ["extension"], environment);
-    const hasExtension = object.properties.some((p) => (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && propertyNameText(p.name) === "extension");
-    const itemLocation = { ...location, component: location.component.startsWith("Blocks.") ? "Blocks.actions" : `${location.component}.actions`, range: sourceRange(source, object), snippet: sourceSnippet(source, object) };
-    if (!key || hasExtension && !extension || keys.has(key)) {
-      issues.push(issueAt(itemLocation, "invalid_structured_action_identity", "Action keys must be unique static strings; extension overrides must also be static.", "Do not use labels, translations or positions as identities."));
+    const extension = readObjectStaticString(
+      object,
+      ["extension"],
+      environment,
+    );
+    const hasExtension = object.properties.some(
+      (p) =>
+        (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) &&
+        propertyNameText(p.name) === "extension",
+    );
+    const itemLocation = {
+      ...location,
+      component: location.component.startsWith("Blocks.")
+        ? "Blocks.actions"
+        : `${location.component}.actions`,
+      range: sourceRange(source, object),
+      snippet: sourceSnippet(source, object),
+    };
+    if (!key || (hasExtension && !extension) || keys.has(key)) {
+      issues.push(
+        issueAt(
+          itemLocation,
+          "invalid_structured_action_identity",
+          "Action keys must be unique static strings; extension overrides must also be static.",
+          "Do not use labels, translations or positions as identities.",
+        ),
+      );
       continue;
     }
     keys.add(key);
     if (!publicScope && !extension) {
-      issues.push(issueAt(itemLocation, "unscoped_structured_action", "An action needs an owning namespace or explicit extension identity.", "Give the owning block a static extension identity."));
+      issues.push(
+        issueAt(
+          itemLocation,
+          "unscoped_structured_action",
+          "An action needs an owning namespace or explicit extension identity.",
+          "Give the owning block a static extension identity.",
+        ),
+      );
       continue;
     }
     try {
-      const publicKey = extension ? resolveQualifiedExtensionPublicKey(publicScope, extension)
-        : derivePublicExtensionIdentity({ scope: publicScope, semantic: staticExtensionIdentity(key) }).key;
-      result.push(makeSurfaceNode(surfaceRules.Button!, itemLocation.component,
-        { key: publicKey, source: extension ? "extension" : "semantic", semanticSourceName: extension ?? key },
-        { scope: publicScope, ancestors: [], routeIdentity: null }, itemLocation));
-    } catch (error) { reportIdentityError(error, itemLocation, issues); }
+      const publicKey = extension
+        ? resolveQualifiedExtensionPublicKey(publicScope, extension)
+        : derivePublicExtensionIdentity({
+            scope: publicScope,
+            semantic: staticExtensionIdentity(key),
+          }).key;
+      result.push(
+        makeSurfaceNode(
+          surfaceRules.Button!,
+          itemLocation.component,
+          {
+            key: publicKey,
+            source: extension ? "extension" : "semantic",
+            semanticSourceName: extension ?? key,
+          },
+          { scope: publicScope, ancestors: [], routeIdentity: null },
+          itemLocation,
+        ),
+      );
+    } catch (error) {
+      reportIdentityError(error, itemLocation, issues);
+    }
   }
   return result;
 }
@@ -2241,21 +2644,36 @@ function extractRowActionSurfaces(args: {
   const attribute = findAttribute(opening.attributes, "rowActions");
   if (!attribute) return [];
   const expression = jsxAttributeExpression(attribute);
-  const array = expression ? resolveStaticExpression(expression, environment.initializers) : null;
+  const array = expression
+    ? resolveStaticExpression(expression, environment.initializers)
+    : null;
   if (!array || !ts.isArrayLiteralExpression(array)) {
-    issues.push(issueAt(location, "dynamic_row_actions",
-      "DataTable.rowActions must be a statically inspectable local array so action extension identities survive compilation.",
-      "Use static key/extension values and hidden/disabled predicates for row-dependent state; retain renderRowActions for custom renderers."));
+    issues.push(
+      issueAt(
+        location,
+        "dynamic_row_actions",
+        "DataTable.rowActions must be a statically inspectable local array so action extension identities survive compilation.",
+        "Use static key/extension values and hidden/disabled predicates for row-dependent state; retain renderRowActions for custom renderers.",
+      ),
+    );
     return [];
   }
   const result: CompiledExtensionNode[] = [];
   const keys = new Set<string>();
   for (const entry of array.elements) {
-    const item = resolveStaticExpression(entry as ts.Expression, environment.initializers);
+    const item = resolveStaticExpression(
+      entry as ts.Expression,
+      environment.initializers,
+    );
     if (!item || !ts.isObjectLiteralExpression(item)) {
-      issues.push(issueAt(location, "dynamic_row_action_identity",
-        "Each declarative row action must be a statically inspectable object.",
-        "Keep the descriptor object local; put dynamic behavior in its callbacks."));
+      issues.push(
+        issueAt(
+          location,
+          "dynamic_row_action_identity",
+          "Each declarative row action must be a statically inspectable object.",
+          "Keep the descriptor object local; put dynamic behavior in its callbacks.",
+        ),
+      );
       continue;
     }
     const itemLocation = {
@@ -2268,33 +2686,59 @@ function extractRowActionSurfaces(args: {
     const extensionProperty = objectProperty(item, "extension");
     const extension = readObjectStaticString(item, ["extension"], environment);
     if (!key || (extensionProperty && !extension)) {
-      issues.push(issueAt(itemLocation, "dynamic_row_action_identity",
-        "Row action key and extension must be non-empty static identities, never translated labels or row values.",
-        'Use key="edit" (as an object property) and an optional static extension override.'));
+      issues.push(
+        issueAt(
+          itemLocation,
+          "dynamic_row_action_identity",
+          "Row action key and extension must be non-empty static identities, never translated labels or row values.",
+          'Use key="edit" (as an object property) and an optional static extension override.',
+        ),
+      );
       continue;
     }
     if (keys.has(key)) {
-      issues.push(issueAt(itemLocation, "duplicate_row_action_key",
-        `DataTable.rowActions declares duplicate key '${key}'.`,
-        "Give each command a unique key, even when their hidden predicates are mutually exclusive."));
+      issues.push(
+        issueAt(
+          itemLocation,
+          "duplicate_row_action_key",
+          `DataTable.rowActions declares duplicate key '${key}'.`,
+          "Give each command a unique key, even when their hidden predicates are mutually exclusive.",
+        ),
+      );
       continue;
     }
     keys.add(key);
     if (!publicScope && !extension) {
-      issues.push(issueAt(itemLocation, "unscoped_row_action",
-        "A default row action identity requires a resolved table namespace.",
-        "Give the DataTable a static extension key, or retain a fully qualified legacy action extension override."));
+      issues.push(
+        issueAt(
+          itemLocation,
+          "unscoped_row_action",
+          "A default row action identity requires a resolved table namespace.",
+          "Give the DataTable a static extension key, or retain a fully qualified legacy action extension override.",
+        ),
+      );
       continue;
     }
     try {
       const publicKey = extension
         ? resolveQualifiedExtensionPublicKey(publicScope, extension)
-        : derivePublicExtensionIdentity({ scope: publicScope, semantic: staticExtensionIdentity(`row.${key}`) }).key;
-      result.push(makeSurfaceNode(
-        surfaceRules.Button!, "DataTable.rowActions",
-        { key: publicKey, source: extension ? "extension" : "semantic", semanticSourceName: extension ?? key },
-        { scope: publicScope, ancestors: ["table"], routeIdentity: null }, itemLocation,
-      ));
+        : derivePublicExtensionIdentity({
+            scope: publicScope,
+            semantic: staticExtensionIdentity(`row.${key}`),
+          }).key;
+      result.push(
+        makeSurfaceNode(
+          surfaceRules.Button!,
+          "DataTable.rowActions",
+          {
+            key: publicKey,
+            source: extension ? "extension" : "semantic",
+            semanticSourceName: extension ?? key,
+          },
+          { scope: publicScope, ancestors: ["table"], routeIdentity: null },
+          itemLocation,
+        ),
+      );
     } catch (error) {
       reportIdentityError(error, itemLocation, issues);
     }
@@ -2445,7 +2889,7 @@ function readActionSemantic(
   attributes: ts.JsxAttributes,
   environment: StaticEnvironment,
   source: ts.SourceFile,
-): { key: string; source: string; } | null {
+): { key: string; source: string } | null {
   const attr = findAttribute(attributes, "action");
   if (
     !attr?.initializer ||
@@ -2497,7 +2941,7 @@ function compiledOwnerAnchors(
   owner: CompiledExtensionNode,
   point: string,
   nodes: readonly CompiledExtensionNode[],
-): { anchors: string[]; complete: boolean; } {
+): { anchors: string[]; complete: boolean } {
   const direct = nodes.filter((candidate) => candidate.scope === owner.key);
   let candidates: CompiledExtensionNode[] = [];
   let localKeys = false;
@@ -2521,11 +2965,17 @@ function compiledOwnerAnchors(
     candidates = direct.filter((candidate) => candidate.emitsSurface);
   } else if (owner.surface === "grid" && point === "items") {
     candidates = direct.filter((candidate) => candidate.emitsSurface);
-  } else if ((owner.surface === "page_header" || owner.surface === "dialog" || owner.surface === "settings_section") && point === "actions") {
+  } else if (
+    (owner.surface === "page_header" ||
+      owner.surface === "dialog" ||
+      owner.surface === "settings_section") &&
+    point === "actions"
+  ) {
     candidates = direct.filter((candidate) => candidate.surface === "action");
     // Dialog / SettingsSection placements refer to local action keys, not
     // qualified public Button targets. Custom overrides remain explicit targets.
-    localKeys = owner.surface === "dialog" || owner.surface === "settings_section";
+    localKeys =
+      owner.surface === "dialog" || owner.surface === "settings_section";
   }
 
   const anchors = [
@@ -2547,8 +2997,11 @@ function compiledOwnerAnchors(
     anchors.length > 0 &&
     ((owner.surface === "table" && point === "columns") ||
       (owner.surface === "tabs" && point === "items") ||
-      ((owner.surface === "dialog" || owner.surface === "settings_section") && point === "actions" &&
-        candidates.every((candidate) => candidate.key.startsWith(`${owner.key}.`))) ||
+      ((owner.surface === "dialog" || owner.surface === "settings_section") &&
+        point === "actions" &&
+        candidates.every((candidate) =>
+          candidate.key.startsWith(`${owner.key}.`),
+        )) ||
       (owner.surface === "wizard" && point === "steps"));
 
   return { anchors, complete };
@@ -2891,7 +3344,12 @@ function visitJsxAttributeExpressions(
   skip: ReadonlySet<string> = new Set(),
 ): void {
   for (const property of attributes.properties) {
-    if (ts.isJsxAttribute(property) && ts.isIdentifier(property.name) && skip.has(property.name.text)) continue;
+    if (
+      ts.isJsxAttribute(property) &&
+      ts.isIdentifier(property.name) &&
+      skip.has(property.name.text)
+    )
+      continue;
     if (
       !ts.isJsxAttribute(property) ||
       !property.initializer ||
@@ -3142,4 +3600,3 @@ function sortIssues(issues: readonly ScanIssue[]): ScanIssue[] {
       left.code.localeCompare(right.code),
   );
 }
-

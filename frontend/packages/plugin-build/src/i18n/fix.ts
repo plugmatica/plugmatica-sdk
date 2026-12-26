@@ -246,7 +246,11 @@ export function fixPluginI18n(options: I18nFixOptions): I18nFixResult {
   const catalogExisted = fs.existsSync(catalogPath);
   const existingCatalog = readCatalog(catalogPath);
 
-  const plans = (fs.existsSync(sourceRoot) ? walkPluginSource(sourceRoot, ["build", "generated"]) : [])
+  const plans = (
+    fs.existsSync(sourceRoot)
+      ? walkPluginSource(sourceRoot, ["build", "generated"])
+      : []
+  )
     .filter((file) => /\.(ts|tsx|js|jsx)$/.test(file))
     .map((file) => buildFilePlan(file, sourceRoot));
 
@@ -961,7 +965,8 @@ function rewriteFile(plan: FilePlan, candidates: Candidate[]): string {
     return (sourceFile) => {
       let next = ts.visitEachChild(sourceFile, visit, context);
       if (needsImport) next = ensurePluginSdkImport(next, "usePluginI18n");
-      if (needsPluginMessageImport) next = ensurePluginSdkImport(next, "PluginMessage");
+      if (needsPluginMessageImport)
+        next = ensurePluginSdkImport(next, "PluginMessage");
       return next;
     };
   };
@@ -1095,9 +1100,7 @@ function ensurePluginSdkImport(
     if (!clause || clause.isTypeOnly) continue;
     const named = clause.namedBindings;
     if (named && ts.isNamedImports(named)) {
-      if (
-        named.elements.some((element) => element.name.text === name)
-      )
+      if (named.elements.some((element) => element.name.text === name))
         return source;
       const updated = ts.factory.updateImportDeclaration(
         declaration,
@@ -1157,7 +1160,6 @@ function ensurePluginSdkImport(
     ...source.statements.slice(insertAt),
   ]);
 }
-
 
 function findSingleComponentModuleConstant(
   node: ts.Node,
@@ -1909,7 +1911,6 @@ function sortDictionary(value: Record<string, string>): Record<string, string> {
     Object.entries(value).sort(([left], [right]) => left.localeCompare(right)),
   );
 }
-
 
 function truncate(value: string, length = 72): string {
   return value.length <= length ? value : `${value.slice(0, length - 1)}…`;

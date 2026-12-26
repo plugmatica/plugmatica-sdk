@@ -5,7 +5,11 @@ import {
   usePluginI18n,
   type EntityListResponse,
 } from "@plugmatica/plugin-sdk";
-import { CollectionBlock, useAsyncResource, useResourceTable } from "@plugmatica/blocks";
+import {
+  CollectionBlock,
+  useAsyncResource,
+  useResourceTable,
+} from "@plugmatica/blocks";
 import { Button, Page, PageHeader, Stack } from "@plugmatica/ui-kit";
 import * as React from "react";
 
@@ -33,8 +37,12 @@ export default function CustomerListPage() {
   const { t } = usePluginI18n();
   // Cursor history is local UI state, never a fabricated total or a client-side
   // slice of one server page. Scope it to the host-provided API owner.
-  const [paging, setPaging] = React.useState(() => ({ owner: api, ...firstPage() }));
-  const current = paging.owner === api ? paging : { owner: api, ...firstPage() };
+  const [paging, setPaging] = React.useState(() => ({
+    owner: api,
+    ...firstPage(),
+  }));
+  const current =
+    paging.owner === api ? paging : { owner: api, ...firstPage() };
   const cursor = current.cursors[current.index] ?? null;
 
   const load = React.useCallback(
@@ -64,7 +72,10 @@ export default function CustomerListPage() {
 
   return (
     <Page>
-      <PageHeader title={t("customers.title")} description={t("customers.description")} />
+      <PageHeader
+        title={t("customers.title")}
+        description={t("customers.description")}
+      />
       <CollectionBlock<Customer>
         {...table}
         extension="customer.list.table"
@@ -78,7 +89,9 @@ export default function CustomerListPage() {
           <Button
             extension="customer.list.previous"
             variant="outlined"
-            disabled={resource.loading || Boolean(resource.error) || current.index === 0}
+            disabled={
+              resource.loading || Boolean(resource.error) || current.index === 0
+            }
             onClick={previous}
           >
             {t("$common.actions.previous")}
@@ -86,7 +99,11 @@ export default function CustomerListPage() {
           <Button
             extension="customer.list.next"
             variant="outlined"
-            disabled={resource.loading || Boolean(resource.error) || !resource.value?.nextCursor}
+            disabled={
+              resource.loading ||
+              Boolean(resource.error) ||
+              !resource.value?.nextCursor
+            }
             onClick={next}
           >
             {t("$common.actions.next")}
