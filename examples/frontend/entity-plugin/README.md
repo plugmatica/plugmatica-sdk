@@ -16,7 +16,7 @@ entity. It uses `ownerEntity()` from the public SDK, `useAsyncResource()` and
   intentional public identity retained from the original example. The new
   Previous/Next controls have separate static action identities.
 - The backend-owned entity schema and access policy are authoritative. This
-  **frontend-only** starter demonstrates the *consumer* of a plugin-owned
+  **frontend-only** starter demonstrates the _consumer_ of a plugin-owned
   entity; to make the list function in an installed package, add that entity
   to the same package's backend facet. It does not create a cross-plugin
   package dependency or fabricate a sample entity from browser state.

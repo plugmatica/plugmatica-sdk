@@ -115,7 +115,9 @@ export function parsePluginBuildCliCommand(
 
   const options: Record<string, string> = {};
   for (const option of spec.options ?? []) {
-    const parsedValue = (parsed.values as Record<string, string | boolean | undefined>)[option.name];
+    const parsedValue = (
+      parsed.values as Record<string, string | boolean | undefined>
+    )[option.name];
     if (typeof parsedValue === "boolean") {
       if (parsedValue) options[option.name] = "true";
     } else if (typeof parsedValue === "string") {

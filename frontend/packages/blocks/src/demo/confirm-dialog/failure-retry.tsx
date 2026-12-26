@@ -10,7 +10,9 @@ export default function ConfirmationFailureDemo() {
   return (
     <Stack gap="md">
       <Button onClick={() => setOpen(true)}>Archive customer</Button>
-      <Typography.Text color="muted">Successful attempts: {attempts}</Typography.Text>
+      <Typography.Text color="muted">
+        Successful attempts: {attempts}
+      </Typography.Text>
       <ConfirmDialog
         extension="customers.archive"
         open={open}

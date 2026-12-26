@@ -828,48 +828,55 @@ function wrapContributionRender(
     }
 
     const render = candidate as (...args: unknown[]) => React.ReactNode;
-    wrapped[key] = (...args: unknown[]) => request.renderErrorPolicy === "bubble" ? (
-      <PluginRuntimeProvider value={runtime}>{render(...args)}</PluginRuntimeProvider>
-    ) : (
-      <ExtensionBoundary
-        resetKey={`${item.id}:${request.surface}:${request.surfaceKey}:${request.point}:${request.instanceKey ?? ""}:${key}`}
-        onError={(error: Error) => {
-          const wrappedError = toUiExtensionRuntimeError(item, error, "render");
-          observer?.emit({
-            level: "error",
-            area: "ui_extension",
-            action: "structured_render",
-            status: "failed",
-            message: wrappedError.message,
-            pluginIdentifier: item.pluginIdentifier,
-            targetPluginIdentifier: item.targetPluginIdentifier,
-            extensionId: item.id,
-            extensionKind: item.kind,
-            surface: request.surface,
-            surfaceKey: request.surfaceKey,
-            point: request.point,
-            module: item.module,
-            routePath,
-            details: {
-              renderMember: key,
-              code: wrappedError.code,
-              ...(request.instanceKey
-                ? { instanceKey: request.instanceKey }
-                : {}),
-            },
-          });
-        }}
-        fallback={({ error }: { error: Error }) => (
-          <span role="alert" data-extension-fallback="true">
-            {error.message}
-          </span>
-        )}
-      >
+    wrapped[key] = (...args: unknown[]) =>
+      request.renderErrorPolicy === "bubble" ? (
         <PluginRuntimeProvider value={runtime}>
           {render(...args)}
         </PluginRuntimeProvider>
-      </ExtensionBoundary>
-    );
+      ) : (
+        <ExtensionBoundary
+          resetKey={`${item.id}:${request.surface}:${request.surfaceKey}:${request.point}:${request.instanceKey ?? ""}:${key}`}
+          onError={(error: Error) => {
+            const wrappedError = toUiExtensionRuntimeError(
+              item,
+              error,
+              "render",
+            );
+            observer?.emit({
+              level: "error",
+              area: "ui_extension",
+              action: "structured_render",
+              status: "failed",
+              message: wrappedError.message,
+              pluginIdentifier: item.pluginIdentifier,
+              targetPluginIdentifier: item.targetPluginIdentifier,
+              extensionId: item.id,
+              extensionKind: item.kind,
+              surface: request.surface,
+              surfaceKey: request.surfaceKey,
+              point: request.point,
+              module: item.module,
+              routePath,
+              details: {
+                renderMember: key,
+                code: wrappedError.code,
+                ...(request.instanceKey
+                  ? { instanceKey: request.instanceKey }
+                  : {}),
+              },
+            });
+          }}
+          fallback={({ error }: { error: Error }) => (
+            <span role="alert" data-extension-fallback="true">
+              {error.message}
+            </span>
+          )}
+        >
+          <PluginRuntimeProvider value={runtime}>
+            {render(...args)}
+          </PluginRuntimeProvider>
+        </ExtensionBoundary>
+      );
   }
 
   return wrapped;

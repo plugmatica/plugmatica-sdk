@@ -1,8 +1,9 @@
 use plugmatica_example_composition::register_plugin;
-use plugmatica_protocol::{BackendOperationPhase, BackendSurface, GuestInvocation, GuestInvocationValue};
+use plugmatica_protocol::{
+    BackendOperationPhase, BackendSurface, GuestInvocation, GuestInvocationValue,
+};
 use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::json;
-
 
 #[test]
 fn descriptor_covers_events_hooks_providers_and_jobs() {
@@ -10,13 +11,17 @@ fn descriptor_covers_events_hooks_providers_and_jobs() {
     assert_descriptor_valid(&registry);
     let descriptor = registry.descriptor();
 
-    assert!(descriptor.events.iter().any(|item| item.key == "composition.changed"));
+    assert!(descriptor
+        .events
+        .iter()
+        .any(|item| item.key == "composition.changed"));
     assert_eq!(descriptor.subscriptions.len(), 2);
     assert_eq!(descriptor.jobs.len(), 1);
     assert_eq!(descriptor.provider_points.len(), 1);
     assert_eq!(descriptor.provider_contributions.len(), 2);
 
-    let hook = descriptor.operation_hooks
+    let hook = descriptor
+        .operation_hooks
         .iter()
         .find(|item| item.key == "composition.customer_update_audit")
         .expect("hook");

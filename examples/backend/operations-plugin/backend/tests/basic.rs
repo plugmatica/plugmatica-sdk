@@ -1,9 +1,11 @@
 use plugmatica_example_operations::register_plugin;
-use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest, WorkflowNodeExecutor, WorkflowNodeIdempotency};
+use plugmatica_protocol::{
+    GuestInvocation, GuestInvocationValue, PluginHttpRequest, WorkflowNodeExecutor,
+    WorkflowNodeIdempotency,
+};
 use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
 use serde_json::json;
 use std::collections::BTreeMap;
-
 
 #[test]
 fn http_parsing_and_structured_error_are_stable() {
@@ -11,15 +13,20 @@ fn http_parsing_and_structured_error_are_stable() {
     let registry = registry_from(register_plugin);
     assert_descriptor_valid(&registry);
 
-    let failed = runtime.invoke("plugmatica.example-operations", "1.0.0", &registry, GuestInvocation::Http {
-        request: PluginHttpRequest {
-            method: "PATCH".into(),
-            path: "/widgets/W-1".into(),
-            query: Some("verbose=true".into()),
-            body: Some(json!({"name": ""})),
-            headers: BTreeMap::from([("x-request-id".into(), "REQ-1".into())]),
+    let failed = runtime.invoke(
+        "plugmatica.example-operations",
+        "1.0.0",
+        &registry,
+        GuestInvocation::Http {
+            request: PluginHttpRequest {
+                method: "PATCH".into(),
+                path: "/widgets/W-1".into(),
+                query: Some("verbose=true".into()),
+                body: Some(json!({"name": ""})),
+                headers: BTreeMap::from([("x-request-id".into(), "REQ-1".into())]),
+            },
         },
-    });
+    );
     assert!(!failed.ok);
     let error = failed.error.expect("structured plugin error");
     assert_eq!(error.code, "widget_name_required");
@@ -33,13 +40,31 @@ fn command_query_and_custom_operations_are_registered() {
     let registry = registry_from(register_plugin);
 
     for invocation in [
-        GuestInvocation::Command { key: "rebuild".into(), payload: json!({"force": true}) },
-        GuestInvocation::Query { key: "summary".into(), payload: json!({"active": true}) },
-        GuestInvocation::Custom { surface: "widget_tools".into(), operation: "preview".into(), payload: json!({"pid": "W-1"}) },
+        GuestInvocation::Command {
+            key: "rebuild".into(),
+            payload: json!({"force": true}),
+        },
+        GuestInvocation::Query {
+            key: "summary".into(),
+            payload: json!({"active": true}),
+        },
+        GuestInvocation::Custom {
+            surface: "widget_tools".into(),
+            operation: "preview".into(),
+            payload: json!({"pid": "W-1"}),
+        },
     ] {
-        let response = runtime.invoke("plugmatica.example-operations", "1.0.0", &registry, invocation);
+        let response = runtime.invoke(
+            "plugmatica.example-operations",
+            "1.0.0",
+            &registry,
+            invocation,
+        );
         assert!(response.ok, "operation failed: {response:?}");
-        assert!(matches!(response.value, Some(GuestInvocationValue::Json(_))));
+        assert!(matches!(
+            response.value,
+            Some(GuestInvocationValue::Json(_))
+        ));
     }
 }
 
@@ -104,7 +129,9 @@ fn typed_job_rejects_missing_and_invalid_execution_keys_with_original_error() {
 
 #[test]
 fn direct_typed_http_route_preserves_status_and_fixed_input_error() {
-    use plugmatica_sdk::prelude::{AccessPolicy, HttpInput, Method, PluginContext, PluginRegistry, Result, StatusCode};
+    use plugmatica_sdk::prelude::{
+        AccessPolicy, HttpInput, Method, PluginContext, PluginRegistry, Result, StatusCode,
+    };
     use serde::{Deserialize, Serialize};
 
     #[derive(Deserialize)]
@@ -116,7 +143,9 @@ fn direct_typed_http_route_preserves_status_and_fixed_input_error() {
         doubled: u32,
     }
     fn double(_ctx: PluginContext, input: CounterInput) -> Result<CounterOutput> {
-        Ok(CounterOutput { doubled: input.count * 2 })
+        Ok(CounterOutput {
+            doubled: input.count * 2,
+        })
     }
 
     // This is a direct HTTP invocation, not a command dispatch. It does not
@@ -132,20 +161,22 @@ fn direct_typed_http_route_preserves_status_and_fixed_input_error() {
     );
     assert_descriptor_valid(&registry);
     let runtime = TestRuntime::new();
-    let invoke = |body| runtime.invoke(
-        "plugmatica.example-operations",
-        "1.0.0",
-        &registry,
-        GuestInvocation::Http {
-            request: PluginHttpRequest {
-                method: "POST".into(),
-                path: "/counter".into(),
-                query: None,
-                body,
-                headers: Default::default(),
+    let invoke = |body| {
+        runtime.invoke(
+            "plugmatica.example-operations",
+            "1.0.0",
+            &registry,
+            GuestInvocation::Http {
+                request: PluginHttpRequest {
+                    method: "POST".into(),
+                    path: "/counter".into(),
+                    query: None,
+                    body,
+                    headers: Default::default(),
+                },
             },
-        },
-    );
+        )
+    };
 
     let valid = invoke(Some(json!({"count": 4})));
     assert!(valid.ok, "typed route failed: {valid:?}");
@@ -165,5 +196,8 @@ fn direct_typed_http_route_preserves_status_and_fixed_input_error() {
 
     let missing = invoke(None);
     assert!(!missing.ok);
-    assert_eq!(missing.error.expect("missing body").code, "missing_json_body");
+    assert_eq!(
+        missing.error.expect("missing body").code,
+        "missing_json_body"
+    );
 }

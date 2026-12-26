@@ -521,8 +521,9 @@ fn dispatch_host_call(state: &Arc<Mutex<TestState>>, request: HostCallRequest) -
             payload,
         } => {
             if resource == "relationships" && operation == "authorize" {
-                let parsed =
-                    serde_json::from_value::<plugmatica_protocol::EntityRelationshipRequest>(payload);
+                let parsed = serde_json::from_value::<plugmatica_protocol::EntityRelationshipRequest>(
+                    payload,
+                );
                 match parsed {
                     Ok(request) if request.validate().is_ok() => {
                         let key = (request.plugin, request.entity, request.pid);

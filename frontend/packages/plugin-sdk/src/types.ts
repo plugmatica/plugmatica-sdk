@@ -308,7 +308,8 @@ export type PluginWorkflowRunChange = {
   runPid: string;
   status: WorkflowRunStatus;
 };
-export type PluginWorkflowRunRealtimeStatus = "connecting" | "recovering" | "live" | "disconnected" | "error";
+export type PluginWorkflowRunRealtimeStatus =
+  "connecting" | "recovering" | "live" | "disconnected" | "error";
 export type PluginWorkflowRunSubscription = {
   /** Await the domain refresh before the gateway cursor is acknowledged. */
   onChange: (change: PluginWorkflowRunChange) => Promise<void> | void;
@@ -328,7 +329,10 @@ export type PluginWorkflowListSubscription = {
 /** The host authorizes each run or the whole run-list scope. Plugins never
  * receive socket handles, access tokens, or a user-selectable scope. */
 export type PluginWorkflowRealtimeApi = {
-  subscribeRun(runPid: string, handlers: PluginWorkflowRunSubscription): () => void;
+  subscribeRun(
+    runPid: string,
+    handlers: PluginWorkflowRunSubscription,
+  ): () => void;
   subscribeList(handlers: PluginWorkflowListSubscription): () => void;
 };
 
@@ -342,78 +346,154 @@ export type PluginWorkflowRealtimeApi = {
 type CoreWorkflowApi = ReturnType<typeof createWorkflowApi>;
 type CoreManagedResourceApi = ReturnType<typeof createManagedResourceApi>;
 type BoundScopeFirst<F> = F extends (
-  scopeKind: string, scopeKey: string, ...args: infer Args
-) => infer Result ? (...args: Args) => Result : never;
+  scopeKind: string,
+  scopeKey: string,
+  ...args: infer Args
+) => infer Result
+  ? (...args: Args) => Result
+  : never;
 type BoundScopeAfterPid<F> = F extends (
-  pid: string, scopeKind: string, scopeKey: string, ...args: infer Args
-) => infer Result ? (pid: string, ...args: Args) => Result : never;
+  pid: string,
+  scopeKind: string,
+  scopeKey: string,
+  ...args: infer Args
+) => infer Result
+  ? (pid: string, ...args: Args) => Result
+  : never;
 type BoundScopeAfterPidAndVersion<F> = F extends (
-  pid: string, version: number, scopeKind: string, scopeKey: string, ...args: infer Args
-) => infer Result ? (pid: string, version: number, ...args: Args) => Result : never;
+  pid: string,
+  version: number,
+  scopeKind: string,
+  scopeKey: string,
+  ...args: infer Args
+) => infer Result
+  ? (pid: string, version: number, ...args: Args) => Result
+  : never;
 type BoundScopeInput<F> = F extends (input: infer Input) => infer Result
-  ? (input: Omit<Input, "scopeKind" | "scopeKey">) => Result : never;
-type BoundScopeAfterPidInput<F> = F extends (pid: infer Pid, input: infer Input) => infer Result
-  ? (pid: Pid, input: Omit<Input, "scopeKind" | "scopeKey">) => Result : never;
+  ? (input: Omit<Input, "scopeKind" | "scopeKey">) => Result
+  : never;
+type BoundScopeAfterPidInput<F> = F extends (
+  pid: infer Pid,
+  input: infer Input,
+) => infer Result
+  ? (pid: Pid, input: Omit<Input, "scopeKind" | "scopeKey">) => Result
+  : never;
 type BoundScopeQuery<F> = F extends (query: infer Query) => infer Result
-  ? (query?: Omit<Query, "scopeKind" | "scopeKey">) => Result : never;
-type BoundResourceScope<F> = F extends (scope: ManagedResourceScope, ...args: infer Args) => infer Result
-  ? (...args: Args) => Result : never;
+  ? (query?: Omit<Query, "scopeKind" | "scopeKey">) => Result
+  : never;
+type BoundResourceScope<F> = F extends (
+  scope: ManagedResourceScope,
+  ...args: infer Args
+) => infer Result
+  ? (...args: Args) => Result
+  : never;
 
 type WorkflowScopeFirst =
-  | "listWorkflows" | "listTriggerRegistrations" | "listScheduleRegistrations"
-  | "listWebhookRegistrations" | "listNodeTypes" | "getOperationsOverview"
-  | "getAnalytics" | "getWorkflowSettings" | "updateWorkflowSettings"
-  | "runWorkflowRetentionSweep" | "listWorkflowOperations" | "listCustomEventContracts"
-  | "listApprovalTasks" | "listTemplates" | "listConfigVariables";
+  | "listWorkflows"
+  | "listTriggerRegistrations"
+  | "listScheduleRegistrations"
+  | "listWebhookRegistrations"
+  | "listNodeTypes"
+  | "getOperationsOverview"
+  | "getAnalytics"
+  | "getWorkflowSettings"
+  | "updateWorkflowSettings"
+  | "runWorkflowRetentionSweep"
+  | "listWorkflowOperations"
+  | "listCustomEventContracts"
+  | "listApprovalTasks"
+  | "listTemplates"
+  | "listConfigVariables";
 type WorkflowScopeAfterPid =
-  | "getTriggerActivity" | "setTriggerOperationalEnabled" | "setScheduleOperationalEnabled"
-  | "setWebhookOperationalEnabled" | "rotateWebhookCredential" | "getCustomEventContract"
-  | "updateCustomEventContract" | "deleteCustomEventContract" | "getCustomEventContractUsage"
-  | "getCustomEventContractHistory" | "getApprovalTask" | "decideApprovalTask"
-  | "getTemplate" | "createTemplateVersion" | "getConfigVariable"
-  | "updateConfigVariable" | "deleteConfigVariable" | "getConfigVariableUsage"
+  | "getTriggerActivity"
+  | "setTriggerOperationalEnabled"
+  | "setScheduleOperationalEnabled"
+  | "setWebhookOperationalEnabled"
+  | "rotateWebhookCredential"
+  | "getCustomEventContract"
+  | "updateCustomEventContract"
+  | "deleteCustomEventContract"
+  | "getCustomEventContractUsage"
+  | "getCustomEventContractHistory"
+  | "getApprovalTask"
+  | "decideApprovalTask"
+  | "getTemplate"
+  | "createTemplateVersion"
+  | "getConfigVariable"
+  | "updateConfigVariable"
+  | "deleteConfigVariable"
+  | "getConfigVariableUsage"
   | "getConfigVariableHistory";
 type WorkflowScopeInput =
-  | "createWorkflow" | "importWorkflow" | "createCustomEventContract"
-  | "createTemplate" | "importTemplate" | "createConfigVariable";
-type WorkflowHostMethodName<K> =
-  K extends "listTriggerRegistrations" ? "listTriggers" :
-  K extends "setTriggerOperationalEnabled" ? "setTriggerEnabled" :
-  K extends "listScheduleRegistrations" ? "listSchedules" :
-  K extends "setScheduleOperationalEnabled" ? "setScheduleEnabled" :
-  K extends "listWebhookRegistrations" ? "listWebhooks" :
-  K extends "setWebhookOperationalEnabled" ? "setWebhookEnabled" : K;
+  | "createWorkflow"
+  | "importWorkflow"
+  | "createCustomEventContract"
+  | "createTemplate"
+  | "importTemplate"
+  | "createConfigVariable";
+type WorkflowHostMethodName<K> = K extends "listTriggerRegistrations"
+  ? "listTriggers"
+  : K extends "setTriggerOperationalEnabled"
+    ? "setTriggerEnabled"
+    : K extends "listScheduleRegistrations"
+      ? "listSchedules"
+      : K extends "setScheduleOperationalEnabled"
+        ? "setScheduleEnabled"
+        : K extends "listWebhookRegistrations"
+          ? "listWebhooks"
+          : K extends "setWebhookOperationalEnabled"
+            ? "setWebhookEnabled"
+            : K;
 
 /**
  * Narrow host-owned Workflow management capability. The key aliases are the
  * original plugin-facing names, not raw operational Core SDK endpoint names.
  */
 export type PluginWorkflowManagementApi = {
-  -readonly [K in keyof CoreWorkflowApi as WorkflowHostMethodName<K>]:
-    K extends WorkflowScopeFirst ? BoundScopeFirst<CoreWorkflowApi[K]> :
-    K extends WorkflowScopeAfterPid ? BoundScopeAfterPid<CoreWorkflowApi[K]> :
-    K extends "getTemplateVersion" | "exportTemplate" ? BoundScopeAfterPidAndVersion<CoreWorkflowApi[K]> :
-    K extends WorkflowScopeInput ? BoundScopeInput<CoreWorkflowApi[K]> :
-    K extends "instantiateTemplate" ? BoundScopeAfterPidInput<CoreWorkflowApi[K]> :
-    K extends "listRuns" ? BoundScopeQuery<CoreWorkflowApi[K]> : CoreWorkflowApi[K];
+  -readonly [
+    K in keyof CoreWorkflowApi as WorkflowHostMethodName<K>
+  ]: K extends WorkflowScopeFirst
+    ? BoundScopeFirst<CoreWorkflowApi[K]>
+    : K extends WorkflowScopeAfterPid
+      ? BoundScopeAfterPid<CoreWorkflowApi[K]>
+      : K extends "getTemplateVersion" | "exportTemplate"
+        ? BoundScopeAfterPidAndVersion<CoreWorkflowApi[K]>
+        : K extends WorkflowScopeInput
+          ? BoundScopeInput<CoreWorkflowApi[K]>
+          : K extends "instantiateTemplate"
+            ? BoundScopeAfterPidInput<CoreWorkflowApi[K]>
+            : K extends "listRuns"
+              ? BoundScopeQuery<CoreWorkflowApi[K]>
+              : CoreWorkflowApi[K];
 };
 
 type ResourceScopeFirst =
-  | "listConnections" | "getConnection" | "setConnectionEnabled" | "setConnectionSecret"
-  | "deleteConnectionSecret" | "testConnection" | "reconnectConnection"
-  | "startConnectionOAuth" | "getConnectionOAuthStatus" | "disconnectConnectionOAuth"
-  | "getConnectionUsage" | "getConnectionDefault" | "setConnectionDefault"
-  | "clearConnectionDefault" | "deleteConnection";
+  | "listConnections"
+  | "getConnection"
+  | "setConnectionEnabled"
+  | "setConnectionSecret"
+  | "deleteConnectionSecret"
+  | "testConnection"
+  | "reconnectConnection"
+  | "startConnectionOAuth"
+  | "getConnectionOAuthStatus"
+  | "disconnectConnectionOAuth"
+  | "getConnectionUsage"
+  | "getConnectionDefault"
+  | "setConnectionDefault"
+  | "clearConnectionDefault"
+  | "deleteConnection";
 
 /**
  * Host-mediated management of reusable platform resources, independent of
  * Workflow. Scope stays host-owned and secrets remain write-only.
  */
 export type PluginManagedResourceApi = {
-  -readonly [K in keyof CoreManagedResourceApi]:
-    K extends ResourceScopeFirst ? BoundResourceScope<CoreManagedResourceApi[K]> :
-    K extends "upsertConnection" ? BoundScopeInput<CoreManagedResourceApi[K]> :
-    CoreManagedResourceApi[K];
+  -readonly [K in keyof CoreManagedResourceApi]: K extends ResourceScopeFirst
+    ? BoundResourceScope<CoreManagedResourceApi[K]>
+    : K extends "upsertConnection"
+      ? BoundScopeInput<CoreManagedResourceApi[K]>
+      : CoreManagedResourceApi[K];
 };
 
 export type PluginExtensionsApi = Pick<

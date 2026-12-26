@@ -12,5 +12,8 @@ test("keys cannot be empty, padded or duplicates even before hidden filtering", 
   }
 });
 test("JavaScript callers do not bypass runtime identity validation", () => {
-  assert.throws(() => assertStableKeys([42 as unknown as string], "definitions"), /identities/);
+  assert.throws(
+    () => assertStableKeys([42 as unknown as string], "definitions"),
+    /identities/,
+  );
 });

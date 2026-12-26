@@ -509,7 +509,9 @@ fn access_tokens(
     required_scope: Option<&str>,
 ) -> syn::Result<proc_macro2::TokenStream> {
     let visibility_tokens = match visibility {
-        "public" => quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Public),
+        "public" => {
+            quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Public)
+        }
         "protected" => {
             quote!(::plugmatica_sdk::__private::plugmatica_protocol::ExtensionVisibility::Protected)
         }

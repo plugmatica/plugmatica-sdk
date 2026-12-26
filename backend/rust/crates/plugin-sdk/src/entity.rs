@@ -281,11 +281,12 @@ impl<E: PluginEntity> Repository<E> {
     /// Reads one managed entity by persistent identifier.
     pub fn get(&self, pid: impl Into<String>) -> Result<Option<StoredEntity<E>>> {
         let descriptor = E::descriptor();
-        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
-            plugin: self.context.plugin_key().to_string(),
-            entity: descriptor.key,
-            pid: pid.into(),
-        })?;
+        let response =
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
+                plugin: self.context.plugin_key().to_string(),
+                entity: descriptor.key,
+                pid: pid.into(),
+            })?;
         response.entity.map(StoredEntity::from_wire).transpose()
     }
 
@@ -324,11 +325,12 @@ impl<E: PluginEntity> Repository<E> {
     /// Lists managed entities matching the supplied query.
     pub fn list(&self, query: EntityQuery) -> Result<Vec<StoredEntity<E>>> {
         let descriptor = E::descriptor();
-        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
-            plugin: self.context.plugin_key().to_string(),
-            entity: descriptor.key,
-            query: query.into_protocol(),
-        })?;
+        let response =
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
+                plugin: self.context.plugin_key().to_string(),
+                entity: descriptor.key,
+                query: query.into_protocol(),
+            })?;
         response
             .entities
             .unwrap_or_default()
@@ -376,11 +378,12 @@ impl ForeignEntityRepository {
 
     /// Reads one entity through a foreign entity contract.
     pub fn get(&self, pid: impl Into<String>) -> Result<Option<StoredEntityWire>> {
-        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
-            plugin: self.plugin.clone(),
-            entity: self.entity.clone(),
-            pid: pid.into(),
-        })?;
+        let response =
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityGet {
+                plugin: self.plugin.clone(),
+                entity: self.entity.clone(),
+                pid: pid.into(),
+            })?;
         Ok(response.entity)
     }
 
@@ -432,11 +435,12 @@ impl ForeignEntityRepository {
 
     /// Lists entities through a foreign entity contract.
     pub fn list(&self, query: EntityQuery) -> Result<Vec<StoredEntityWire>> {
-        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
-            plugin: self.plugin.clone(),
-            entity: self.entity.clone(),
-            query: query.into_protocol(),
-        })?;
+        let response =
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
+                plugin: self.plugin.clone(),
+                entity: self.entity.clone(),
+                query: query.into_protocol(),
+            })?;
         Ok(response.entities.unwrap_or_default())
     }
 }
@@ -461,12 +465,16 @@ impl<E: PluginEntity> Repository<E> {
     fn read_page(
         &self,
         query: plugmatica_protocol::EntityQuery,
-    ) -> Result<(Vec<StoredEntity<E>>, plugmatica_protocol::EntityListMetadata)> {
-        let response = crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
-            plugin: self.context.plugin_key().to_string(),
-            entity: E::descriptor().key,
-            query,
-        })?;
+    ) -> Result<(
+        Vec<StoredEntity<E>>,
+        plugmatica_protocol::EntityListMetadata,
+    )> {
+        let response =
+            crate::host_abi::host_call(plugmatica_protocol::HostCallRequest::EntityList {
+                plugin: self.context.plugin_key().to_string(),
+                entity: E::descriptor().key,
+                query,
+            })?;
         let metadata: plugmatica_protocol::EntityListMetadata = serde_json::from_value(
             response
                 .value

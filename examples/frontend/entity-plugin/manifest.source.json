@@ -46,8 +46,6 @@
   "frontend": {
     "entryPoint": "frontend/remoteEntry.js",
     "moduleName": "example_customer",
-    "exposes": [
-      "./CustomerListPage"
-    ]
+    "exposes": ["./CustomerListPage"]
   }
 }

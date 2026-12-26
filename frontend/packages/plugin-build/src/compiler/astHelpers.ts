@@ -47,7 +47,8 @@ export function resolveExportedTag(
   const [root, ...members] = localTag.split(".");
   const exportedRoot = imported.named.get(root);
   if (exportedRoot) return [exportedRoot, ...members].join(".");
-  if (imported.namespaces.has(root) && members.length > 0) return members.join(".");
+  if (imported.namespaces.has(root) && members.length > 0)
+    return members.join(".");
   return null;
 }
 

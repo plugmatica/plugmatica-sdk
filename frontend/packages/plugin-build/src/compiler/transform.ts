@@ -44,13 +44,26 @@ export function transformCompiledSource(
         if (ts.isObjectLiteralExpression(node) && node.pos >= 0) {
           const runtime = runtimeNodes.get(node.getStart(source));
           if (runtime) {
-            const properties = node.properties.filter((property) =>
-              !(ts.isPropertyAssignment(property) &&
-                (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) && property.name.text === COMPILED_EXTENSION_PROP));
-            return ts.visitEachChild(factory.updateObjectLiteralExpression(node, [
-              ...properties,
-              factory.createPropertyAssignment(COMPILED_EXTENSION_PROP, createRuntimeMetadataLiteral(runtime)),
-            ]), visit, context);
+            const properties = node.properties.filter(
+              (property) =>
+                !(
+                  ts.isPropertyAssignment(property) &&
+                  (ts.isIdentifier(property.name) ||
+                    ts.isStringLiteral(property.name)) &&
+                  property.name.text === COMPILED_EXTENSION_PROP
+                ),
+            );
+            return ts.visitEachChild(
+              factory.updateObjectLiteralExpression(node, [
+                ...properties,
+                factory.createPropertyAssignment(
+                  COMPILED_EXTENSION_PROP,
+                  createRuntimeMetadataLiteral(runtime),
+                ),
+              ]),
+              visit,
+              context,
+            );
           }
         }
         if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
@@ -83,21 +96,29 @@ export function transformCompiledSource(
             ]);
 
             if (ts.isJsxOpeningElement(node)) {
-              return ts.visitEachChild(factory.updateJsxOpeningElement(
+              return ts.visitEachChild(
+                factory.updateJsxOpeningElement(
+                  node,
+                  node.tagName,
+                  node.typeArguments,
+                  attributes,
+                ),
+                visit,
+                context,
+              );
+            }
+            // Descriptor actions and semantic JSX can live inside attributes.
+            // Visit them after updating the table's own metadata carrier.
+            return ts.visitEachChild(
+              factory.updateJsxSelfClosingElement(
                 node,
                 node.tagName,
                 node.typeArguments,
                 attributes,
-              ), visit, context);
-            }
-            // Descriptor actions and semantic JSX can live inside attributes.
-            // Visit them after updating the table's own metadata carrier.
-            return ts.visitEachChild(factory.updateJsxSelfClosingElement(
-              node,
-              node.tagName,
-              node.typeArguments,
-              attributes,
-            ), visit, context);
+              ),
+              visit,
+              context,
+            );
           }
         }
         return ts.visitEachChild(node, visit, context);

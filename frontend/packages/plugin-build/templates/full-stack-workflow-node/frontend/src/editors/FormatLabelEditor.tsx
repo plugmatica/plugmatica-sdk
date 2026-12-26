@@ -8,7 +8,9 @@ export default function FormatLabelEditor(context: WorkflowNodeEditorContext) {
   const t = (key: string) => context.translate?.(key) ?? key;
   return (
     <Stack gap="md" align="stretch">
-      <Typography.Text size="sm" color="muted">{t("workflow.formatLabel.help")}</Typography.Text>
+      <Typography.Text size="sm" color="muted">
+        {t("workflow.formatLabel.help")}
+      </Typography.Text>
       <WorkflowField
         fields={context.fields}
         path="prefix"

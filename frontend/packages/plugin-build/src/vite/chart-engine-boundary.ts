@@ -16,7 +16,8 @@ export function forbidDirectChartEngineImports(frontendRoot: string): Plugin {
         relative === ".." ||
         relative.startsWith(`..${path.sep}`) ||
         path.isAbsolute(relative)
-      ) return null;
+      )
+        return null;
       const echarts = source === "echarts" || source.startsWith("echarts/");
       const zrender = source === "zrender" || source.startsWith("zrender/");
       if (echarts || zrender || source.startsWith("echarts-")) {
@@ -29,7 +30,8 @@ export function forbidDirectChartEngineImports(frontendRoot: string): Plugin {
           (owner === "@plugmatica/data-viz" && echarts) ||
           (owner === "echarts" && (echarts || zrender)) ||
           (owner === "zrender" && zrender)
-        ) return null;
+        )
+          return null;
         throw new Error(
           `[plugmatica] Plugin source must not import '${source}' directly. Use the strict @plugmatica/data-viz API so chart theming, accessibility and runtime compatibility remain platform-owned. Importer: ${file}`,
         );
@@ -63,11 +65,15 @@ function installedRendererOwner(
     owner !== "@plugmatica/data-viz" &&
     owner !== "echarts" &&
     owner !== "zrender"
-  ) return undefined;
+  )
+    return undefined;
   if (parts.length <= end) return undefined;
   try {
     const manifest = JSON.parse(
-      fs.readFileSync(path.join(root, ...parts.slice(0, end), "package.json"), "utf8"),
+      fs.readFileSync(
+        path.join(root, ...parts.slice(0, end), "package.json"),
+        "utf8",
+      ),
     );
     if (manifest.name === owner && fs.statSync(file).isFile()) return owner;
   } catch {

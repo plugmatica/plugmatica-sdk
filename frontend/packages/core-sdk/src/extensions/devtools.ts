@@ -12,22 +12,14 @@ export const EXTENSION_DEVTOOLS_ARTIFACT_VERSION = 1 as const;
  * @category Diagnostics
  */
 export type ExtensionIdentityDerivationSource =
-  | "extension"
-  | "semantic"
-  | "container-kind"
-  | "route";
+  "extension" | "semantic" | "container-kind" | "route";
 
 /**
  * Kinds of semantic source elements reported by extension developer tooling.
  * @category Diagnostics
  */
 export type ExtensionSemanticDiagnosticKind =
-  | "surface"
-  | "field"
-  | "action"
-  | "table-column"
-  | "tab-item"
-  | "wizard-step";
+  "surface" | "field" | "action" | "table-column" | "tab-item" | "wizard-step";
 
 /**
  * Compiler/source metadata used only by developer tooling. None of these fields

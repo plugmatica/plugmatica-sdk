@@ -112,7 +112,7 @@ a collection is complete.
 Use `Repository::collect_scanned(query, ScanBudget::new(max_rows, max_pages))`
 when a caller needs an **entire** bounded array, applying any domain sort
 only after the full read. It calls the same SDK PID scan and requires
-completion before returning rows. For intended *recent/top N* reads where the
+completion before returning rows. For intended _recent/top N_ reads where the
 query field is indexed, use `EntityQuery::sort(field, descending).limit(N)`;
 the SDK opts into the host's offset-paging mode for custom sorting. For
 side-effecting jobs, preflight every required complete collection before any

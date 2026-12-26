@@ -53,5 +53,4 @@ test("backend descriptor storage naming and reserved columns", () => {
       ["schemaVersion", "schema_version"],
     ],
   );
-
 });

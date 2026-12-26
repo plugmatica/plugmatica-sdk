@@ -35,7 +35,8 @@ export type PlugmaticaRemoteFederationPolicy = {
 export function plugmaticaRemoteFederationPolicy(
   frontendRoot: string,
 ): PlugmaticaRemoteFederationPolicy {
-  const shared: PlugmaticaRemoteFederationPolicy["shared"] = plugmaticaFederationShared();
+  const shared: PlugmaticaRemoteFederationPolicy["shared"] =
+    plugmaticaFederationShared();
   const dedupe: string[] = [];
 
   for (const packageName of PLUGMATICA_FEDERATION_DEDUPE) {

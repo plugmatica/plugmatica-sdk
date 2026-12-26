@@ -26,18 +26,8 @@
     "slot_container",
     "custom"
   ],
-  "operationExtensionPhases": [
-    "before",
-    "after",
-    "error",
-    "finally"
-  ],
-  "extensionKinds": [
-    "ui",
-    "operation_hook",
-    "event_handler",
-    "provider"
-  ],
+  "operationExtensionPhases": ["before", "after", "error", "finally"],
+  "extensionKinds": ["ui", "operation_hook", "event_handler", "provider"],
   "backendCapabilityTypes": [
     "object_read",
     "object_write",
@@ -105,11 +95,7 @@
     "delete",
     "create_directory"
   ],
-  "accessVisibilities": [
-    "public",
-    "protected",
-    "internal"
-  ],
+  "accessVisibilities": ["public", "protected", "internal"],
   "maxBackendDescriptorBytes": 4194304,
   "entityQueryDefaultLimit": 100,
   "entityQueryMaxLimit": 500,

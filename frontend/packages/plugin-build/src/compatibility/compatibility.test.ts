@@ -701,25 +701,54 @@ function manifestWithContract(
 }
 
 // Public backend workflow history is a compatibility contract, not another test owner.
-vitestTest("backend workflow compatibility rejects removals and unversioned fingerprints", () => {
-  const node = (version = 1, fingerprint = "a") => ({
-    nodeType: "acme.orders:action:create", contractVersion: version, contractFingerprint: fingerprint,
-  });
-  const oldNode = { workflowNodes: [node()], events: [] };
-  const removed = compareBackendWorkflowCompatibility(oldNode, { workflowNodes: [], events: [] });
-  assert.equal(removed.status, "breaking");
-  assert.match(removed.changes[0].reason, /Published workflows/);
-  assert.equal(compareBackendWorkflowCompatibility(oldNode, {
-    workflowNodes: [node(1, "b")], events: [],
-  }).status, "breaking");
-  assert.equal(compareBackendWorkflowCompatibility(oldNode, {
-    workflowNodes: [node(2, "b")], events: [],
-  }).status, "compatible");
-  const previousEvent = { key: "order.created", contractVersion: 1, contractFingerprint: "e1",
-    workflow: { triggerable: true, publishable: true } };
-  const revocation = compareBackendWorkflowCompatibility({ workflowNodes: [], events: [previousEvent] }, {
-    workflowNodes: [], events: [{ ...previousEvent, workflow: { triggerable: false, publishable: false } }],
-  });
-  assert.equal(revocation.status, "breaking");
-  assert.equal(revocation.changes.filter((item) => item.breaking).length, 2);
-});
+vitestTest(
+  "backend workflow compatibility rejects removals and unversioned fingerprints",
+  () => {
+    const node = (version = 1, fingerprint = "a") => ({
+      nodeType: "acme.orders:action:create",
+      contractVersion: version,
+      contractFingerprint: fingerprint,
+    });
+    const oldNode = { workflowNodes: [node()], events: [] };
+    const removed = compareBackendWorkflowCompatibility(oldNode, {
+      workflowNodes: [],
+      events: [],
+    });
+    assert.equal(removed.status, "breaking");
+    assert.match(removed.changes[0].reason, /Published workflows/);
+    assert.equal(
+      compareBackendWorkflowCompatibility(oldNode, {
+        workflowNodes: [node(1, "b")],
+        events: [],
+      }).status,
+      "breaking",
+    );
+    assert.equal(
+      compareBackendWorkflowCompatibility(oldNode, {
+        workflowNodes: [node(2, "b")],
+        events: [],
+      }).status,
+      "compatible",
+    );
+    const previousEvent = {
+      key: "order.created",
+      contractVersion: 1,
+      contractFingerprint: "e1",
+      workflow: { triggerable: true, publishable: true },
+    };
+    const revocation = compareBackendWorkflowCompatibility(
+      { workflowNodes: [], events: [previousEvent] },
+      {
+        workflowNodes: [],
+        events: [
+          {
+            ...previousEvent,
+            workflow: { triggerable: false, publishable: false },
+          },
+        ],
+      },
+    );
+    assert.equal(revocation.status, "breaking");
+    assert.equal(revocation.changes.filter((item) => item.breaking).length, 2);
+  },
+);

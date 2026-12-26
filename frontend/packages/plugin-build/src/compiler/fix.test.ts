@@ -8,13 +8,14 @@ import { compilePluginSource } from "./analyze";
 import { fixRedundantExtensionOverrides } from "./fix";
 
 vitestTest("compiler — fix contracts", async () => {
-
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "plugmatica-extension-fix-"));
-try {
-  const file = path.join(dir, "ContactForm.tsx");
-  fs.writeFileSync(
-    file,
-    `
+  const dir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "plugmatica-extension-fix-"),
+  );
+  try {
+    const file = path.join(dir, "ContactForm.tsx");
+    fs.writeFileSync(
+      file,
+      `
 import { Form } from "@plugmatica/ui-kit";
 
 export function ContactForm() {
@@ -26,33 +27,33 @@ export function ContactForm() {
   );
 }
 `,
-  );
+    );
 
-  const dryRun = fixRedundantExtensionOverrides({
-    sourceDir: dir,
-    dryRun: true,
-  });
-  assert.equal(dryRun.candidates, 1);
-  assert.match(fs.readFileSync(file, "utf8"), /extension="email"/);
+    const dryRun = fixRedundantExtensionOverrides({
+      sourceDir: dir,
+      dryRun: true,
+    });
+    assert.equal(dryRun.candidates, 1);
+    assert.match(fs.readFileSync(file, "utf8"), /extension="email"/);
 
-  const fixed = fixRedundantExtensionOverrides({ sourceDir: dir });
-  assert.equal(fixed.candidates, 1);
-  const source = fs.readFileSync(file, "utf8");
-  assert.equal(source.includes('extension="email"'), false);
-  assert.equal(source.includes('extension="legacy-email"'), true);
+    const fixed = fixRedundantExtensionOverrides({ sourceDir: dir });
+    assert.equal(fixed.candidates, 1);
+    const source = fs.readFileSync(file, "utf8");
+    assert.equal(source.includes('extension="email"'), false);
+    assert.equal(source.includes('extension="legacy-email"'), true);
 
-  const compiled = compilePluginSource(dir);
-  assert.equal(
-    compiled.issues.some(
-      (issue) => issue.code === "redundant_extension_override",
-    ),
-    false,
-  );
-  assert.ok(compiled.nodes.some((node) => node.key === "contact.form.email"));
-  assert.ok(
-    compiled.nodes.some((node) => node.key === "contact.form.legacy-email"),
-  );
-} finally {
-  fs.rmSync(dir, { recursive: true, force: true });
-}
+    const compiled = compilePluginSource(dir);
+    assert.equal(
+      compiled.issues.some(
+        (issue) => issue.code === "redundant_extension_override",
+      ),
+      false,
+    );
+    assert.ok(compiled.nodes.some((node) => node.key === "contact.form.email"));
+    assert.ok(
+      compiled.nodes.some((node) => node.key === "contact.form.legacy-email"),
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

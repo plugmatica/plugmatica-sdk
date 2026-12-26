@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-import {
-  createPluginScaffold,
-  listPluginTemplates,
-} from "./scaffold";
+import { createPluginScaffold, listPluginTemplates } from "./scaffold";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -250,8 +247,13 @@ async function main(): Promise<void> {
           requireUi: booleanArg(parsed.options, "require-ui"),
         });
         console.log(formatWorkflowNodePackageInspection(report));
-        if (parsed.options["json-out"]) writeJson(path.resolve(parsed.options["json-out"]), report);
-        if (report.packageStatus === "invalid" || report.registryStatus === "mismatch") process.exitCode = 1;
+        if (parsed.options["json-out"])
+          writeJson(path.resolve(parsed.options["json-out"]), report);
+        if (
+          report.packageStatus === "invalid" ||
+          report.registryStatus === "mismatch"
+        )
+          process.exitCode = 1;
         return;
       }
       case "inspect":
@@ -315,7 +317,10 @@ function pluginI18nOptions(
   args: Record<string, string>,
   { manifestPath, sourceDir }: ReturnType<typeof pluginSourcePaths>,
 ) {
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<
+    string,
+    unknown
+  >;
   const pluginKey = typeof manifest.key === "string" ? manifest.key.trim() : "";
   if (!pluginKey)
     throw new Error(`Manifest '${manifestPath}' is missing a non-empty key.`);

@@ -1,14 +1,19 @@
 import type { PluginManagedResourceApi } from "@plugmatica/plugin-sdk";
 
 // Use the host-owned managed-resource contract; Blocks must not import core-sdk.
-type ConnectionProfile = Awaited<ReturnType<PluginManagedResourceApi["listConnections"]>>[number];
-type ConnectionTypeDescriptor = Awaited<ReturnType<PluginManagedResourceApi["listConnectionTypes"]>>[number];
+type ConnectionProfile = Awaited<
+  ReturnType<PluginManagedResourceApi["listConnections"]>
+>[number];
+type ConnectionTypeDescriptor = Awaited<
+  ReturnType<PluginManagedResourceApi["listConnectionTypes"]>
+>[number];
 
 /**
  * Public, source-less Connection catalogue projection. This is a presentation
  * layer, never an authorization, compatibility, health or secret boundary.
  */
-export type ConnectionCatalogueHealth = "all" | "ready" | "attention" | "disabled";
+export type ConnectionCatalogueHealth =
+  "all" | "ready" | "attention" | "disabled";
 export type ConnectionCatalogueFilter = {
   capability?: string;
   category?: string;
@@ -40,13 +45,17 @@ export type ConnectionCatalogueTypeGroup = {
 
 const slug = /^[a-z][a-z0-9-]{0,31}$/u;
 const safeIcon = /^[A-Z][A-Za-z0-9]{0,31}$/u;
-const safeDocumentation = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:\/[\w\-./~%]*)?(?:\?[\w\-=&.%]*)?$/iu;
+const safeDocumentation =
+  /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:\/[\w\-./~%]*)?(?:\?[\w\-=&.%]*)?$/iu;
 
 export function connectionCatalogueCategoryLabel(category: string): string {
   return category === "other"
     ? "Other"
-    : category.split("-").filter(Boolean)
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    : category
+        .split("-")
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
 }
 
 /** Never render arbitrary provider-supplied icon paths or navigation schemes. */
@@ -54,23 +63,32 @@ export function connectionCataloguePresentation(
   descriptor: ConnectionTypeDescriptor | null | undefined,
 ): ConnectionCataloguePresentation {
   const metadata = descriptor?.catalogue;
-  const category = typeof metadata?.category === "string" && slug.test(metadata.category)
-    ? metadata.category : "other";
-  const provider = typeof metadata?.providerName === "string"
-    && metadata.providerName.trim() === metadata.providerName
-    && metadata.providerName.length <= 80 && metadata.providerName.length > 0
-    && !/[\x00-\x1f\x7f]/u.test(metadata.providerName)
-      ? metadata.providerName : (descriptor?.title ?? "Provider unavailable");
+  const category =
+    typeof metadata?.category === "string" && slug.test(metadata.category)
+      ? metadata.category
+      : "other";
+  const provider =
+    typeof metadata?.providerName === "string" &&
+    metadata.providerName.trim() === metadata.providerName &&
+    metadata.providerName.length <= 80 &&
+    metadata.providerName.length > 0 &&
+    !/[\x00-\x1f\x7f]/u.test(metadata.providerName)
+      ? metadata.providerName
+      : (descriptor?.title ?? "Provider unavailable");
   return {
     category,
     categoryLabel: connectionCatalogueCategoryLabel(category),
     provider,
-    icon: typeof metadata?.icon === "string" && safeIcon.test(metadata.icon)
-      ? metadata.icon : "Plug",
-    documentationUrl: typeof metadata?.documentationUrl === "string"
-      && metadata.documentationUrl.length <= 512
-      && safeDocumentation.test(metadata.documentationUrl)
-      ? metadata.documentationUrl : null,
+    icon:
+      typeof metadata?.icon === "string" && safeIcon.test(metadata.icon)
+        ? metadata.icon
+        : "Plug",
+    documentationUrl:
+      typeof metadata?.documentationUrl === "string" &&
+      metadata.documentationUrl.length <= 512 &&
+      safeDocumentation.test(metadata.documentationUrl)
+        ? metadata.documentationUrl
+        : null,
   };
 }
 
@@ -89,24 +107,49 @@ export function uniqueConnectionCatalogueTypes(
 }
 
 function queryTokens(value: string): string[] {
-  return value.slice(0, 160).trim().toLocaleLowerCase().split(/\s+/u).filter(Boolean).slice(0, 12);
+  return value
+    .slice(0, 160)
+    .trim()
+    .toLocaleLowerCase()
+    .split(/\s+/u)
+    .filter(Boolean)
+    .slice(0, 12);
 }
 
-function matchesTokens(fields: readonly (string | undefined | null)[], tokens: readonly string[]): boolean {
+function matchesTokens(
+  fields: readonly (string | undefined | null)[],
+  tokens: readonly string[],
+): boolean {
   if (!tokens.length) return true;
-  const haystack = fields.filter(Boolean).join(" ").slice(0, 2048).toLocaleLowerCase();
+  const haystack = fields
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 2048)
+    .toLocaleLowerCase();
   return tokens.every((token) => haystack.includes(token));
 }
 
 /** Public fields only: no config JSON, secretMetadata values or OAuth grant state. */
 export function connectionCatalogueSearchFields(
-  profile: Pick<ConnectionProfile, "profileKey" | "resourceType" | "health" | "transport">,
+  profile: Pick<
+    ConnectionProfile,
+    "profileKey" | "resourceType" | "health" | "transport"
+  >,
   descriptor: ConnectionTypeDescriptor | null,
 ): string[] {
   const meta = connectionCataloguePresentation(descriptor);
-  return [profile.profileKey, profile.resourceType, profile.health, profile.transport,
-    descriptor?.title ?? "", descriptor?.description ?? "", meta.provider,
-    meta.category, meta.categoryLabel, ...(descriptor?.capabilities ?? [])];
+  return [
+    profile.profileKey,
+    profile.resourceType,
+    profile.health,
+    profile.transport,
+    descriptor?.title ?? "",
+    descriptor?.description ?? "",
+    meta.provider,
+    meta.category,
+    meta.categoryLabel,
+    ...(descriptor?.capabilities ?? []),
+  ];
 }
 
 export function connectionCatalogueTypeGroups(
@@ -116,12 +159,27 @@ export function connectionCatalogueTypeGroups(
 ): ConnectionCatalogueTypeGroup[] {
   const tokens = queryTokens(query);
   const buckets = new Map<string, ConnectionCatalogueTypeGroup>();
-  for (const descriptor of uniqueConnectionCatalogueTypes(descriptors).values()) {
+  for (const descriptor of uniqueConnectionCatalogueTypes(
+    descriptors,
+  ).values()) {
     if (capability && !descriptor.capabilities.includes(capability)) continue;
     const presentation = connectionCataloguePresentation(descriptor);
-    if (!matchesTokens([descriptor.key, descriptor.title, descriptor.description,
-      descriptor.transport, presentation.provider, presentation.category,
-      presentation.categoryLabel, ...descriptor.capabilities], tokens)) continue;
+    if (
+      !matchesTokens(
+        [
+          descriptor.key,
+          descriptor.title,
+          descriptor.description,
+          descriptor.transport,
+          presentation.provider,
+          presentation.category,
+          presentation.categoryLabel,
+          ...descriptor.capabilities,
+        ],
+        tokens,
+      )
+    )
+      continue;
     const group = buckets.get(presentation.category) ?? {
       category: presentation.category,
       label: presentation.categoryLabel,
@@ -131,11 +189,21 @@ export function connectionCatalogueTypeGroups(
     buckets.set(presentation.category, group);
   }
   return [...buckets.values()]
-    .map((group) => ({ ...group, types: group.types.sort((a, b) =>
-      connectionCataloguePresentation(a).provider.localeCompare(connectionCataloguePresentation(b).provider)
-      || a.title.localeCompare(b.title) || a.key.localeCompare(b.key)),
+    .map((group) => ({
+      ...group,
+      types: group.types.sort(
+        (a, b) =>
+          connectionCataloguePresentation(a).provider.localeCompare(
+            connectionCataloguePresentation(b).provider,
+          ) ||
+          a.title.localeCompare(b.title) ||
+          a.key.localeCompare(b.key),
+      ),
     }))
-    .sort((a, b) => a.label.localeCompare(b.label) || a.category.localeCompare(b.category));
+    .sort(
+      (a, b) =>
+        a.label.localeCompare(b.label) || a.category.localeCompare(b.category),
+    );
 }
 
 export function buildConnectionCatalogue(
@@ -150,24 +218,52 @@ export function buildConnectionCatalogue(
     const descriptor = types.get(profile.resourceType) ?? null;
     // Authoritative capabilities are signed installed descriptor metadata. No
     // capability may be inferred from stale profile snapshots or unknown types.
-    if (filter.capability && !descriptor?.capabilities.includes(filter.capability)) continue;
+    if (
+      filter.capability &&
+      !descriptor?.capabilities.includes(filter.capability)
+    )
+      continue;
     const presentation = connectionCataloguePresentation(descriptor);
-    if (filter.category && filter.category !== "all" && filter.category !== presentation.category) continue;
-    const status = !profile.enabled || profile.health === "disabled" ? "disabled"
-      : profile.health === "ready" && profile.ownerAvailable && descriptor ? "ready" : "attention";
-    if (filter.health && filter.health !== "all" && status !== filter.health) continue;
-    if (!matchesTokens(connectionCatalogueSearchFields(profile, descriptor), tokens)) continue;
+    if (
+      filter.category &&
+      filter.category !== "all" &&
+      filter.category !== presentation.category
+    )
+      continue;
+    const status =
+      !profile.enabled || profile.health === "disabled"
+        ? "disabled"
+        : profile.health === "ready" && profile.ownerAvailable && descriptor
+          ? "ready"
+          : "attention";
+    if (filter.health && filter.health !== "all" && status !== filter.health)
+      continue;
+    if (
+      !matchesTokens(
+        connectionCatalogueSearchFields(profile, descriptor),
+        tokens,
+      )
+    )
+      continue;
     entries.push({ profile, descriptor, presentation });
   }
-  entries.sort((a, b) =>
-    a.presentation.categoryLabel.localeCompare(b.presentation.categoryLabel)
-    || a.presentation.provider.localeCompare(b.presentation.provider)
-    || a.profile.profileKey.localeCompare(b.profile.profileKey)
-    || a.profile.pid.localeCompare(b.profile.pid));
+  entries.sort(
+    (a, b) =>
+      a.presentation.categoryLabel.localeCompare(
+        b.presentation.categoryLabel,
+      ) ||
+      a.presentation.provider.localeCompare(b.presentation.provider) ||
+      a.profile.profileKey.localeCompare(b.profile.profileKey) ||
+      a.profile.pid.localeCompare(b.profile.pid),
+  );
   const buckets = new Map<string, ConnectionCatalogueGroup>();
   for (const entry of entries) {
     const { category, categoryLabel } = entry.presentation;
-    const group = buckets.get(category) ?? { category, label: categoryLabel, entries: [] };
+    const group = buckets.get(category) ?? {
+      category,
+      label: categoryLabel,
+      entries: [],
+    };
     group.entries.push(entry);
     buckets.set(category, group);
   }

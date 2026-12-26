@@ -42,7 +42,11 @@ afterEach(() => {
 describe("@plugmatica/plugin-testing", () => {
   it("makes a host-supplied guest reset available to plugin runtime hooks", async () => {
     const reset = vi.fn(async () => undefined);
-    const guest = { mode: "kiosk" as const, exposureKey: "checkin-entry", reset };
+    const guest = {
+      mode: "kiosk" as const,
+      exposureKey: "checkin-entry",
+      reset,
+    };
     const fake = createFakePluginRuntime({ guest });
     expect(fake.runtime.guest).toBe(guest);
     expect(fake.context.guest).toBe(guest);
@@ -316,11 +320,14 @@ describe("@plugmatica/plugin-testing", () => {
     const controller = new AbortController();
     const api = createMockScopedPluginApi({
       handlers: {
-        "GET /options": (request) => request.options?.signal === controller.signal ? "ok" : "missing",
+        "GET /options": (request) =>
+          request.options?.signal === controller.signal ? "ok" : "missing",
       },
     });
     expect(await api.get("/options", { signal: controller.signal })).toBe("ok");
-    expect((await api.getWithMeta("/options", { signal: controller.signal })).data).toBe("ok");
+    expect(
+      (await api.getWithMeta("/options", { signal: controller.signal })).data,
+    ).toBe("ok");
     expect(api.requests[0].options?.signal).toBe(controller.signal);
     expect(api.requests[1].options?.signal).toBe(controller.signal);
   });
@@ -330,15 +337,27 @@ describe("@plugmatica/plugin-testing", () => {
     const reason = new DOMException("Cancelled by caller", "AbortError");
     cancelled.abort(reason);
     const neverCalled = vi.fn(() => ({ ok: true }));
-    const preAborted = createMockScopedPluginApi({ defaultHandler: neverCalled });
-    await expect(preAborted.get("/unreachable", { signal: cancelled.signal })).rejects.toBe(reason);
+    const preAborted = createMockScopedPluginApi({
+      defaultHandler: neverCalled,
+    });
+    await expect(
+      preAborted.get("/unreachable", { signal: cancelled.signal }),
+    ).rejects.toBe(reason);
     expect(neverCalled).not.toHaveBeenCalled();
 
     let complete!: (value: unknown) => void;
-    const pending = new Promise((resolve) => { complete = resolve; });
+    const pending = new Promise((resolve) => {
+      complete = resolve;
+    });
     const controller = new AbortController();
-    const api = createMockScopedPluginApi({ handlers: { "POST /slow": () => pending } });
-    const response = api.post("/slow", { name: "Ada" }, { signal: controller.signal });
+    const api = createMockScopedPluginApi({
+      handlers: { "POST /slow": () => pending },
+    });
+    const response = api.post(
+      "/slow",
+      { name: "Ada" },
+      { signal: controller.signal },
+    );
     controller.abort(reason);
     await expect(response).rejects.toBe(reason);
     complete({ name: "late" });

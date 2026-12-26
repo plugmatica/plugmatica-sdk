@@ -1,7 +1,7 @@
 /** Keep HTTP status information even when a transport rejects with a plain object. */
 export function toError(reason: unknown): Error {
   if (reason instanceof Error) return reason;
-  const detail = reason as { message?: unknown; status?: unknown; } | null;
+  const detail = reason as { message?: unknown; status?: unknown } | null;
   const error = new Error(
     typeof detail?.message === "string" ? detail.message : String(reason),
     { cause: reason },
@@ -13,9 +13,9 @@ export function toError(reason: unknown): Error {
 }
 
 export type RequestResult<T> =
-  | { status: "success"; value: T; }
-  | { status: "error"; error: Error; }
-  | { status: "cancelled"; };
+  | { status: "success"; value: T }
+  | { status: "error"; error: Error }
+  | { status: "cancelled" };
 
 /**
  * Latest-request-wins execution, independent of React. A transport may ignore
@@ -33,7 +33,9 @@ export class LatestRequest {
 
   async run<T>(
     load: (signal: AbortSignal) => T | Promise<T>,
-    commit: (result: Exclude<RequestResult<T>, { status: "cancelled"; }>) => void,
+    commit: (
+      result: Exclude<RequestResult<T>, { status: "cancelled" }>,
+    ) => void,
   ): Promise<RequestResult<T>> {
     this.cancel();
     const generation = this.generation;
@@ -46,7 +48,7 @@ export class LatestRequest {
     await Promise.resolve();
     if (!current()) return { status: "cancelled" };
 
-    let result: Exclude<RequestResult<T>, { status: "cancelled"; }>;
+    let result: Exclude<RequestResult<T>, { status: "cancelled" }>;
     try {
       result = { status: "success", value: await load(controller.signal) };
     } catch (reason) {
@@ -61,9 +63,9 @@ export class LatestRequest {
 
 /** An action result distinguishes failure from a refused duplicate invocation. */
 export type ActionResult<T> =
-  | { status: "success"; value: T; }
-  | { status: "error"; error: Error; }
-  | { status: "busy"; };
+  | { status: "success"; value: T }
+  | { status: "error"; error: Error }
+  | { status: "busy" };
 
 /** Mutations are never silently cancelled: cancellation cannot undo a write. */
 export class SingleFlight {

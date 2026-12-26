@@ -6,7 +6,10 @@ import { ResourceBoundary, ResourceError } from "../src/ResourceFeedback";
 describe("safe resource feedback", () => {
   it("never exposes a failed request body and dispatches the declared retry", () => {
     const retry = vi.fn();
-    const failure = Object.assign(new Error("private access token and SQL trace"), { status: 403 });
+    const failure = Object.assign(
+      new Error("private access token and SQL trace"),
+      { status: 403 },
+    );
     render(<ResourceError error={failure} retry={retry} />);
 
     const alert = screen.getByRole("alert");
@@ -20,7 +23,12 @@ describe("safe resource feedback", () => {
     const refresh = vi.fn(async () => undefined);
     render(
       <ResourceBoundary
-        resource={{ value: ["Existing row"], loading: false, error: new Error("private database error"), refresh }}
+        resource={{
+          value: ["Existing row"],
+          loading: false,
+          error: new Error("private database error"),
+          refresh,
+        }}
       >
         {(rows) => <p>{rows.join(", ")}</p>}
       </ResourceBoundary>,
@@ -35,7 +43,12 @@ describe("safe resource feedback", () => {
 
   it("does not display an empty state during initial loading or after an error", () => {
     const refresh = vi.fn(async () => undefined);
-    const resource = { value: null as string[] | null, error: null as Error | null, loading: true, refresh };
+    const resource = {
+      value: null as string[] | null,
+      error: null as Error | null,
+      loading: true,
+      refresh,
+    };
     const content = (state: typeof resource) => (
       <ResourceBoundary resource={state} empty={<p>No rows</p>}>
         {(rows) => <p>{rows.join(", ")}</p>}
@@ -44,7 +57,13 @@ describe("safe resource feedback", () => {
     const { rerender } = render(content(resource));
     expect(screen.queryByText("No rows")).toBeNull();
 
-    rerender(content({ ...resource, loading: false, error: new Error("server failure") }));
+    rerender(
+      content({
+        ...resource,
+        loading: false,
+        error: new Error("server failure"),
+      }),
+    );
     expect(screen.getByRole("alert")).not.toBeNull();
     expect(screen.queryByText("No rows")).toBeNull();
 

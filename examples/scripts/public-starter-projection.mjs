@@ -8,7 +8,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const EXAMPLES_ROOT = path.join(ROOT, "examples");
 const REGISTRY_PATH = path.join(EXAMPLES_ROOT, "starter-registry.json");
-const RELEASE_POLICY_PATH = path.join(ROOT, "examples", "dependency-sources.json");
+const RELEASE_POLICY_PATH = path.join(
+  ROOT,
+  "examples",
+  "dependency-sources.json",
+);
 
 const IGNORE_SEGMENTS = new Set([
   ".git",
@@ -75,9 +79,11 @@ function logical(relative) {
 
 function existingPolicyPath(relative) {
   const normalized = logical(relative).replace(/^\.\//, "");
-  if (path.isAbsolute(normalized) || normalized.split("/").includes("..")) fail(`invalid SDK dependency source path: ${normalized}`);
+  if (path.isAbsolute(normalized) || normalized.split("/").includes(".."))
+    fail(`invalid SDK dependency source path: ${normalized}`);
   const found = path.join(ROOT, ...normalized.split("/"));
-  if (!fs.existsSync(found)) fail(`release-owned package path does not exist: ${normalized}`);
+  if (!fs.existsSync(found))
+    fail(`release-owned package path does not exist: ${normalized}`);
   return found;
 }
 
@@ -101,10 +107,19 @@ function loadReleaseDependencyVersions() {
 
   const npm = new Map();
   for (const entry of policy.npm?.public ?? []) {
-    const pkg = entry.versionFrom === "package.json#devDependencies"
-      ? { name: entry.name, version: readJson(path.join(ROOT, "package.json")).devDependencies[entry.name] }
-      : readJson(path.join(existingPolicyPath(entry.path), "package.json"));
-    if (pkg.name !== entry.name || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version ?? "")) {
+    const pkg =
+      entry.versionFrom === "package.json#devDependencies"
+        ? {
+            name: entry.name,
+            version: readJson(path.join(ROOT, "package.json")).devDependencies[
+              entry.name
+            ],
+          }
+        : readJson(path.join(existingPolicyPath(entry.path), "package.json"));
+    if (
+      pkg.name !== entry.name ||
+      !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version ?? "")
+    ) {
       fail(`missing or non-exact public package identity: ${entry.name}`);
     }
     npm.set(entry.name, `^${pkg.version}`);
@@ -428,7 +443,8 @@ function generatedRootToolingFiles(starter, versions) {
     checks.push("cargo test --manifest-path backend/Cargo.toml");
   }
   if (starter.id === "full-stack-workflow-node") {
-    scripts["workflow:inspect"] = "plugmatica workflow inspect --package dist/plugin --require-ui";
+    scripts["workflow:inspect"] =
+      "plugmatica workflow inspect --package dist/plugin --require-ui";
   }
   if (checks.length) scripts.check = checks.join(" && ");
   if (builds.length) scripts.build = builds.join(" && ");
@@ -455,7 +471,9 @@ function generatedRootToolingFiles(starter, versions) {
     "These terms do not prescribe a licence for your own original code.",
     "",
     fs.readFileSync(path.join(ROOT, "LICENSE-MIT"), "utf8"),
-    ...(hasBackend ? ["", fs.readFileSync(path.join(ROOT, "LICENSE-APACHE"), "utf8")] : []),
+    ...(hasBackend
+      ? ["", fs.readFileSync(path.join(ROOT, "LICENSE-APACHE"), "utf8")]
+      : []),
   ].join("\n");
   const files = [
     { path: "package.json", content: rootPackage },
@@ -518,7 +536,11 @@ function assertPortableFile(starter, file) {
 // One-way runtime owner references are legal ONLY with a declared versioned
 // manifest dependency. Capability selectors are deliberately not owner refs.
 // This check runs on projected files, including replacements and aliases.
-export function validateProjectedStarterIndependence(starter, files, publicNpmNames) {
+export function validateProjectedStarterIndependence(
+  starter,
+  files,
+  publicNpmNames,
+) {
   const byPath = new Map(files.map((file) => [file.path, file.content]));
   const manifest = JSON.parse(byPath.get("manifest.source.json") ?? "null");
   if (!manifest || typeof manifest.key !== "string") {
@@ -526,8 +548,12 @@ export function validateProjectedStarterIndependence(starter, files, publicNpmNa
   }
   const directDependencies = new Map();
   for (const dependency of manifest.dependencies?.plugins ?? []) {
-    if (typeof dependency.key !== "string" || !dependency.key.trim() ||
-        typeof dependency.version !== "string" || !dependency.version.trim()) {
+    if (
+      typeof dependency.key !== "string" ||
+      !dependency.key.trim() ||
+      typeof dependency.version !== "string" ||
+      !dependency.version.trim()
+    ) {
       fail(`${starter.id} has an invalid versioned runtime plugin dependency`);
     }
     directDependencies.set(dependency.key, dependency.version);
@@ -535,31 +561,50 @@ export function validateProjectedStarterIndependence(starter, files, publicNpmNa
 
   const directTargets = [
     ["entity reference", /#\[plugin_entity_ref\s*\(\s*plugin\s*=\s*"([^"]+)"/g],
-    ["entity augmentation", /\bEntityAugmentationTarget::(?:Entity|Augmentation)\s*\{\s*plugin\s*:\s*"([^"]+)"/g],
+    [
+      "entity augmentation",
+      /\bEntityAugmentationTarget::(?:Entity|Augmentation)\s*\{\s*plugin\s*:\s*"([^"]+)"/g,
+    ],
     ["event subscription", /\bBackendEventTarget::new\s*\(\s*"([^"]+)"/g],
     ["operation hook", /\bOperations::entity\s*\(\s*"([^"]+)"/g],
     ["operation target", /\bBackendOperationTarget::new\s*\(\s*"([^"]+)"/g],
     ["provider contribution", /\bProviderTarget::new\s*\(\s*"([^"]+)"/g],
-    ["entity lifecycle", /\.on_entity_(?:updated|created|deleted)\s*\(\s*"[^"]+"\s*,\s*"([^"]+)"/g],
-    ["cross-plugin call", /\.plugins\s*\(\s*\)\s*\.\s*(?:query|command)\s*\(\s*"([^"]+)"/g],
+    [
+      "entity lifecycle",
+      /\.on_entity_(?:updated|created|deleted)\s*\(\s*"[^"]+"\s*,\s*"([^"]+)"/g,
+    ],
+    [
+      "cross-plugin call",
+      /\.plugins\s*\(\s*\)\s*\.\s*(?:query|command)\s*\(\s*"([^"]+)"/g,
+    ],
     ["entity resource", /\.entities\s*\(\s*"([^"]+)"/g],
   ];
   const sourceExtensions = /\.(?:ts|tsx|js|jsx|mjs|cjs|rs)$/;
-  const jsImport = /(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\(|\bimport\s*)["']([^"']+)["']/g;
+  const jsImport =
+    /(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\(|\bimport\s*)["']([^"']+)["']/g;
   const publicNames = new Set(publicNpmNames);
   const checkPackage = (file, name) => {
     if (name.startsWith("@plugmatica/") && !publicNames.has(name)) {
-      fail(`${starter.id}/${file} imports/depends on plugin or private package '${name}'; use SDK text contracts`);
+      fail(
+        `${starter.id}/${file} imports/depends on plugin or private package '${name}'; use SDK text contracts`,
+      );
     }
   };
   for (const file of files) {
     if (file.path === "package.json" || file.path.endsWith("/package.json")) {
       const pkg = JSON.parse(file.content);
-      for (const group of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+      for (const group of [
+        "dependencies",
+        "devDependencies",
+        "peerDependencies",
+        "optionalDependencies",
+      ]) {
         for (const [name, version] of Object.entries(pkg[group] ?? {})) {
           checkPackage(file.path, name);
           // npm aliases can hide another plugin behind an innocent-looking key.
-          const alias = typeof version === "string" && version.match(/^npm:(@plugmatica\/[^@/]+)@/);
+          const alias =
+            typeof version === "string" &&
+            version.match(/^npm:(@plugmatica\/[^@/]+)@/);
           if (alias) checkPackage(file.path, alias[1]);
         }
       }
@@ -567,12 +612,17 @@ export function validateProjectedStarterIndependence(starter, files, publicNpmNa
     if (file.path.endsWith("tsconfig.json")) {
       const config = JSON.parse(file.content);
       const paths = Object.values(config.compilerOptions?.paths ?? {}).flat();
-      const relativeTargets = [config.extends, ...paths].filter((target) =>
-        typeof target === "string" && target.startsWith("."));
+      const relativeTargets = [config.extends, ...paths].filter(
+        (target) => typeof target === "string" && target.startsWith("."),
+      );
       for (const target of relativeTargets) {
-        const normalized = path.posix.normalize(path.posix.join(path.posix.dirname(file.path), target));
+        const normalized = path.posix.normalize(
+          path.posix.join(path.posix.dirname(file.path), target),
+        );
         if (normalized === ".." || normalized.startsWith("../")) {
-          fail(`${starter.id}/${file.path} resolves an external source/config alias '${target}'`);
+          fail(
+            `${starter.id}/${file.path} resolves an external source/config alias '${target}'`,
+          );
         }
       }
     }
@@ -582,7 +632,9 @@ export function validateProjectedStarterIndependence(starter, files, publicNpmNa
         for (const match of file.content.matchAll(pattern)) {
           const owner = match[1];
           if (owner !== manifest.key && !directDependencies.has(owner)) {
-            fail(`${starter.id}/${file.path} ${label} targets '${owner}' without a versioned runtime manifest dependency`);
+            fail(
+              `${starter.id}/${file.path} ${label} targets '${owner}' without a versioned runtime manifest dependency`,
+            );
           }
         }
       }
@@ -593,9 +645,13 @@ export function validateProjectedStarterIndependence(starter, files, publicNpmNa
           checkPackage(file.path, imported.split("/").slice(0, 2).join("/"));
         }
         if (imported.startsWith(".")) {
-          const normalized = path.posix.normalize(path.posix.join(path.posix.dirname(file.path), imported));
+          const normalized = path.posix.normalize(
+            path.posix.join(path.posix.dirname(file.path), imported),
+          );
           if (normalized === ".." || normalized.startsWith("../")) {
-            fail(`${starter.id}/${file.path} imports source outside its own independently packaged starter: '${imported}'`);
+            fail(
+              `${starter.id}/${file.path} imports source outside its own independently packaged starter: '${imported}'`,
+            );
           }
         }
       }

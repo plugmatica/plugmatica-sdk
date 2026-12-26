@@ -6,7 +6,10 @@ import {
   type ReactNode,
 } from "react";
 import type { StructuredUiExtensionModule } from "./types";
-import { workflowNodeFacetAccepts, type WorkflowNodeFacetPayload } from "./workflowNodeFacet";
+import {
+  workflowNodeFacetAccepts,
+  type WorkflowNodeFacetPayload,
+} from "./workflowNodeFacet";
 import type {
   WorkflowNodeEditorContext,
   WorkflowNodeEditorContribution,
@@ -101,8 +104,10 @@ export function defineWorkflowNode<const T extends WorkflowNodeDefinition>(
     editor: Boolean(editor),
     presentation: Boolean(presentation),
   };
-  const accepts = (point: string, payload: WorkflowPayload | undefined): boolean =>
-    workflowNodeFacetAccepts(point, payload, key, availability);
+  const accepts = (
+    point: string,
+    payload: WorkflowPayload | undefined,
+  ): boolean => workflowNodeFacetAccepts(point, payload, key, availability);
   return {
     visible: ({ point, payload }) => accepts(point, payload),
     contribute: ({ point, payload, t }) => {

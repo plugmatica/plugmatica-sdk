@@ -13,37 +13,39 @@ export default function FormValidationDemo() {
 
   return (
     <Stack gap="md">
-    <FormBlock<Values>
-      extension="customers.validation"
-      form={form}
-      fields={[
-        {
-          kind: "text",
-          name: "name",
-          label: "Name",
-          required: true,
-          rules: { required: "Enter a customer name." },
-        },
-        {
-          kind: "text",
-          name: "email",
-          label: "Billing email",
-          required: true,
-          rules: {
-            required: "Enter a billing email.",
-            pattern: {
-              value: /^[^@\s]+@[^@\s]+\.[^@\s]+$/,
-              message: "Enter a valid email address.",
+      <FormBlock<Values>
+        extension="customers.validation"
+        form={form}
+        fields={[
+          {
+            kind: "text",
+            name: "name",
+            label: "Name",
+            required: true,
+            rules: { required: "Enter a customer name." },
+          },
+          {
+            kind: "text",
+            name: "email",
+            label: "Billing email",
+            required: true,
+            rules: {
+              required: "Enter a billing email.",
+              pattern: {
+                value: /^[^@\s]+@[^@\s]+\.[^@\s]+$/,
+                message: "Enter a valid email address.",
+              },
             },
           },
-        },
-      ]}
-      actions={[{ key: "save", type: "submit", label: "Save customer" }]}
-      onSubmit={(values) => setSaved({ ...values })}
-    />
-    <Typography.Text color="muted">
-      {saved ? `Validated locally: ${saved.name} (${saved.email})` : "Submit to inspect required-field and email validation."}
-    </Typography.Text>
+        ]}
+        actions={[{ key: "save", type: "submit", label: "Save customer" }]}
+        onSubmit={(values) => setSaved({ ...values })}
+      />
+      <Typography.Text color="muted">
+        {saved
+          ? `Validated locally: ${saved.name} (${saved.email})`
+          : "Submit to inspect required-field and email validation."}
+      </Typography.Text>
     </Stack>
   );
 }

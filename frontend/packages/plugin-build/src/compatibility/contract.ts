@@ -299,7 +299,8 @@ export function contractFromManifestPayload(value: unknown): {
 /** Optional manifest metadata is normalized in one place for nested,
  * contract-bearing, and compiled manifest payloads. Identity selection remains
  * branch-specific (notably `version` on a full plugin manifest). */
-type ManifestMetadataKey = "pluginId" | "pluginVersion" | "publishedAt" | "installedAt";
+type ManifestMetadataKey =
+  "pluginId" | "pluginVersion" | "publishedAt" | "installedAt";
 
 function readManifestMetadata(
   values: Partial<Record<ManifestMetadataKey, unknown>>,

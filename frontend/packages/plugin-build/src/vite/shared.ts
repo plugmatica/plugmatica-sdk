@@ -12,12 +12,17 @@ export const PLUGMATICA_FEDERATION_SHARED_VERSIONS = {
   "react-dom": PLUGMATICA_FRONTEND_POLICY.packages["react-dom"],
   "react-hook-form": PLUGMATICA_FRONTEND_POLICY.packages["react-hook-form"],
   "@xyflow/react": PLUGMATICA_FRONTEND_POLICY.packages["@xyflow/react"],
-  "@tanstack/react-query": PLUGMATICA_FRONTEND_POLICY.packages["@tanstack/react-query"],
-  "@plugmatica/core-sdk": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/core-sdk"],
+  "@tanstack/react-query":
+    PLUGMATICA_FRONTEND_POLICY.packages["@tanstack/react-query"],
+  "@plugmatica/core-sdk":
+    PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/core-sdk"],
   "@plugmatica/i18n": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/i18n"],
-  "@plugmatica/plugin-sdk": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/plugin-sdk"],
-  "@plugmatica/ui-kit": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/ui-kit"],
-  "@plugmatica/data-viz": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/data-viz"],
+  "@plugmatica/plugin-sdk":
+    PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/plugin-sdk"],
+  "@plugmatica/ui-kit":
+    PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/ui-kit"],
+  "@plugmatica/data-viz":
+    PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/data-viz"],
   "@plugmatica/graph": PLUGMATICA_FRONTEND_POLICY.packages["@plugmatica/graph"],
 } as const;
 

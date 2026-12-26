@@ -698,7 +698,11 @@ export type WorkflowTriggerActivity = {
     cancelled: number;
   };
   /** Most recent 12 admitted runs, including runs older than the summary window. */
-  recentRuns: { runPid: string; status: WorkflowRunStatus; createdAt: string }[];
+  recentRuns: {
+    runPid: string;
+    status: WorkflowRunStatus;
+    createdAt: string;
+  }[];
   /** Event queue totals are for owner+event in the whole authorized scope,
    * not an individual trigger/version or a count of successful Workflow runs.
    */

@@ -2,7 +2,8 @@ export type ManagedResourceHealth =
   "ready" | "missing" | "incompatible" | "disabled" | "unhealthy" | "unknown";
 
 /** Typed host-managed configuration. Secret values are never returned. */
-export type ConfigurationValueType = "string" | "url" | "number" | "boolean" | "json";
+export type ConfigurationValueType =
+  "string" | "url" | "number" | "boolean" | "json";
 export type ConfigurationProtection = "ordinary" | "secret";
 export type ConfigurationVariable = {
   key: string;
@@ -94,11 +95,28 @@ export type ConnectionTypeDescriptor = {
   configSchema: Record<string, unknown>;
   secretSchema: Record<string, unknown>;
   /** Exact plugin-owned secret JSON credential bundle identities. */
-  oauthApplication?: { credentialsVariable: string; regionVariables: Record<string, string>; regionDiscovery?: { authorizationRegion: string; callbackRegionParameter: string; callbackIssuerParameter: string }; regionPolicies: Record<string, {
-    authorizationUrl: string; tokenUrl: string; resourceOrigin: string;
-    authorizationScheme: string; scopes: string[]; scopeSeparator: " " | ",";
-    tokenParameterLocation: "form" | "query"; authorizationParams: Record<string, string>;
-  }> } | null;
+  oauthApplication?: {
+    credentialsVariable: string;
+    regionVariables: Record<string, string>;
+    regionDiscovery?: {
+      authorizationRegion: string;
+      callbackRegionParameter: string;
+      callbackIssuerParameter: string;
+    };
+    regionPolicies: Record<
+      string,
+      {
+        authorizationUrl: string;
+        tokenUrl: string;
+        resourceOrigin: string;
+        authorizationScheme: string;
+        scopes: string[];
+        scopeSeparator: " " | ",";
+        tokenParameterLocation: "form" | "query";
+        authorizationParams: Record<string, string>;
+      }
+    >;
+  } | null;
   healthTest?: ConnectionHealthTestDescriptor | null;
   reconnect?: ConnectionReconnectDescriptor | null;
 };
@@ -125,7 +143,6 @@ export type ManagedResourceUsageReport = {
   references: ManagedResourceUsageReference[];
 };
 
-
 export type ManagedResourceDefaultBinding = {
   pid: string;
   scopeKind: string;
@@ -141,7 +158,10 @@ export type ManagedResourceDefaultBinding = {
 };
 
 /** OAuth grants are host-owned; clients only receive short-lived redirect URLs and metadata. */
-export type OAuthConnectionStart = { authorizationUrl: string; expiresInSeconds: number };
+export type OAuthConnectionStart = {
+  authorizationUrl: string;
+  expiresInSeconds: number;
+};
 export type OAuthConnectionStatus = {
   state: "connected" | "disconnected" | "expired" | "reauthorization_required";
   expiresAt: string | null;

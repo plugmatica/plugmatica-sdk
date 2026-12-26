@@ -3,9 +3,7 @@ import { useAsyncAction, type AsyncActionResult } from "./useAsyncAction";
 
 /** Exactly one editor mode can be active; no null/undefined sentinel protocol. */
 export type CrudEditorState<TRecord> =
-  | { mode: "closed"; }
-  | { mode: "create"; }
-  | { mode: "edit"; record: TRecord; };
+  { mode: "closed" } | { mode: "create" } | { mode: "edit"; record: TRecord };
 
 /** The plugin owns authorization, validation, URLs, DTOs, and persistence. */
 export interface CrudEditorOptions<TRecord, TValues, TResult> {
@@ -23,7 +21,9 @@ export interface CrudEditor<TRecord, TValues, TResult> {
   openEdit(record: TRecord): boolean;
   close(): boolean;
   /** A closed editor cannot perform a write. Failure leaves current values open. */
-  submit(values: TValues): Promise<AsyncActionResult<TResult> | { status: "closed"; }>;
+  submit(
+    values: TValues,
+  ): Promise<AsyncActionResult<TResult> | { status: "closed" }>;
 }
 
 /**
@@ -35,18 +35,27 @@ export interface CrudEditor<TRecord, TValues, TResult> {
 export function useCrudEditor<TRecord, TValues, TResult = unknown>(
   options: CrudEditorOptions<TRecord, TValues, TResult>,
 ): CrudEditor<TRecord, TValues, TResult> {
-  const [state, setState] = React.useState<CrudEditorState<TRecord>>({ mode: "closed" });
+  const [state, setState] = React.useState<CrudEditorState<TRecord>>({
+    mode: "closed",
+  });
   const current = React.useRef(state);
   const mounted = React.useRef(false);
   React.useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
-  const mutation = useAsyncAction(async (selection: Exclude<CrudEditorState<TRecord>, { mode: "closed"; }>, values: TValues) => {
-    if (selection.mode === "create") return options.create(values);
-    if (!options.update) throw new Error("This editor has no update handler");
-    return options.update(selection.record, values);
-  });
+  const mutation = useAsyncAction(
+    async (
+      selection: Exclude<CrudEditorState<TRecord>, { mode: "closed" }>,
+      values: TValues,
+    ) => {
+      if (selection.mode === "create") return options.create(values);
+      if (!options.update) throw new Error("This editor has no update handler");
+      return options.update(selection.record, values);
+    },
+  );
   const transition = (next: CrudEditorState<TRecord>): boolean => {
     if (mutation.isPending()) return false;
     current.current = next;
@@ -61,13 +70,19 @@ export function useCrudEditor<TRecord, TValues, TResult = unknown>(
     pending: mutation.pending,
     error: mutation.error,
     openCreate: () => transition({ mode: "create" }),
-    openEdit: (record) => Boolean(options.update) && transition({ mode: "edit", record }),
+    openEdit: (record) =>
+      Boolean(options.update) && transition({ mode: "edit", record }),
     close: () => transition({ mode: "closed" }),
     submit: async (values) => {
       const selection = current.current;
       if (selection.mode === "closed") return { status: "closed" };
       const result = await mutation.run(selection, values);
-      if (result.status === "success" && mounted.current && current.current === selection) transition({ mode: "closed" });
+      if (
+        result.status === "success" &&
+        mounted.current &&
+        current.current === selection
+      )
+        transition({ mode: "closed" });
       return result;
     },
   };

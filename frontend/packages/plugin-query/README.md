@@ -56,16 +56,15 @@ The package deliberately does not hide TanStack Query options or introduce anoth
 
 Reference-many cache keys represent **sets** of PIDs: `pluginEntityQueryKeys.ownerReferenceMany` trims, deduplicates and sorts IDs, matching `useOwnerEntityReferenceManyQuery`. Use a local key for `usePluginMutation` invalidation; the hook adds plugin identity. See the [SDK boundary recipes](https://plugmatica.com/plugmatica/sdk/plugin-runtime-boundaries).
 
-
 ## Provider, cache and cancellation troubleshooting
 
-| Symptom | Check at the owning boundary |
-| --- | --- |
-| Missing QueryClient/provider | Confirm the host mounted its `QueryClientProvider` and the remote uses the same shared TanStack Query/React instances. Do not fix production plugin code by creating another client. |
-| Missing plugin runtime context | Mount the component as a host-loaded plugin. In isolated tests use `renderPlugin` from Plugin Testing. |
-| Invalidation misses a query | Pass a plugin-local key to `usePluginQuery` and `usePluginMutation`; these hooks add plugin identity. Use `pluginQueryKey` only for direct QueryClient operations, not before passing a key to these hooks. |
-| Filters return unrelated cached results | Include every response-shaping filter or cursor in the local key. Do not add host credentials or authorization state to plugin-owned keys. |
-| Cancelled reads keep doing work | Forward the supplied `signal` to the scoped API request. Do not turn an abort into a successful empty response. |
+| Symptom                                 | Check at the owning boundary                                                                                                                                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing QueryClient/provider            | Confirm the host mounted its `QueryClientProvider` and the remote uses the same shared TanStack Query/React instances. Do not fix production plugin code by creating another client.                        |
+| Missing plugin runtime context          | Mount the component as a host-loaded plugin. In isolated tests use `renderPlugin` from Plugin Testing.                                                                                                      |
+| Invalidation misses a query             | Pass a plugin-local key to `usePluginQuery` and `usePluginMutation`; these hooks add plugin identity. Use `pluginQueryKey` only for direct QueryClient operations, not before passing a key to these hooks. |
+| Filters return unrelated cached results | Include every response-shaping filter or cursor in the local key. Do not add host credentials or authorization state to plugin-owned keys.                                                                  |
+| Cancelled reads keep doing work         | Forward the supplied `signal` to the scoped API request. Do not turn an abort into a successful empty response.                                                                                             |
 
 The host retires its client on effective authorization/session, application
 generation or runtime-context changes. Plugin identity in a query key is not a

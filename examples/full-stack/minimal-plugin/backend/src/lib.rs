@@ -27,7 +27,8 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
         .configuration_variable(ConfigurationVariableDescriptor {
             key: VARIABLE_KEY.into(),
             title: "Acceptance probe".into(),
-            description: "Required secret used only to verify installed-host Variable resolution.".into(),
+            description: "Required secret used only to verify installed-host Variable resolution."
+                .into(),
             value_type: ConfigurationValueType::String,
             protection: ConfigurationProtection::Secret,
             required: true,

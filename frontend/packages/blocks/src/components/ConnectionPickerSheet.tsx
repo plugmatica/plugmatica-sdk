@@ -328,13 +328,25 @@ export function ConnectionPickerSheet({
       ),
     [resource.value, compatibleTypes, compatibleCapabilities],
   );
-  const categories = React.useMemo(() => [...new Map(options.map(({ descriptor }) => {
-    const meta = connectionCataloguePresentation(descriptor);
-    return [meta.category, meta.categoryLabel] as const;
-  })).entries()].sort((a, b) => a[1].localeCompare(b[1])), [options]);
+  const categories = React.useMemo(
+    () =>
+      [
+        ...new Map(
+          options.map(({ descriptor }) => {
+            const meta = connectionCataloguePresentation(descriptor);
+            return [meta.category, meta.categoryLabel] as const;
+          }),
+        ).entries(),
+      ].sort((a, b) => a[1].localeCompare(b[1])),
+    [options],
+  );
   const filtered = React.useMemo(
-    () => searchConnectionOptions(options, query).filter(({ descriptor }) =>
-      category === "all" || connectionCataloguePresentation(descriptor).category === category),
+    () =>
+      searchConnectionOptions(options, query).filter(
+        ({ descriptor }) =>
+          category === "all" ||
+          connectionCataloguePresentation(descriptor).category === category,
+      ),
     [options, query, category],
   );
   const shown = filtered.slice(0, visibleCount);
@@ -353,7 +365,9 @@ export function ConnectionPickerSheet({
     (!selectedProfile || !selectedProfile.selectable);
   const busy = selecting || saving || loadingDetail || Boolean(action);
   const blocked = resource.loading || Boolean(resource.error) || busy;
-  const isDenied = [401, 403].includes(resourceErrorStatus(resource.error) ?? 0);
+  const isDenied = [401, 403].includes(
+    resourceErrorStatus(resource.error) ?? 0,
+  );
   const descriptor = detail
     ? resource.value?.descriptors.find(
         (item) => item.key === detail.resourceType,
@@ -697,12 +711,19 @@ export function ConnectionPickerSheet({
                     aria-label={copy.search}
                     placeholder={copy.search}
                     value={query}
-                    onChange={(event) => setQuery(event.target.value.slice(0, 160))}
+                    onChange={(event) =>
+                      setQuery(event.target.value.slice(0, 160))
+                    }
                   />
-                  <Select aria-label={copy.category} value={category}
-                    options={[{ value: "all", label: copy.allCategories },
-                      ...categories.map(([value, label]) => ({ value, label }))]}
-                    onValueChange={setCategory} />
+                  <Select
+                    aria-label={copy.category}
+                    value={category}
+                    options={[
+                      { value: "all", label: copy.allCategories },
+                      ...categories.map(([value, label]) => ({ value, label })),
+                    ]}
+                    onValueChange={setCategory}
+                  />
                 </Stack>
                 {missingSelection && view === "browse" ? (
                   <Callout
@@ -770,7 +791,12 @@ export function ConnectionPickerSheet({
                                 {option.profile.profileKey}
                               </Typography.Text>
                               <Typography.Text size="sm" color="muted">
-                                {connectionCataloguePresentation(option.descriptor).provider} · {option.descriptor?.title ?? copy.unavailable}
+                                {
+                                  connectionCataloguePresentation(
+                                    option.descriptor,
+                                  ).provider
+                                }{" "}
+                                · {option.descriptor?.title ?? copy.unavailable}
                               </Typography.Text>
                             </Stack>
                             <Button

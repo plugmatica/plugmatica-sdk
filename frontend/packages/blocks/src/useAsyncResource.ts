@@ -49,15 +49,30 @@ export function useAsyncResource<T>(
   const mounted = React.useRef(false);
   const live = React.useRef({ load, enabled, scopeKey });
   const [snapshot, setSnapshot] = React.useState<Snapshot<T>>(() => ({
-    scopeKey, load, value: null, error: null, loading: enabled,
+    scopeKey,
+    load,
+    value: null,
+    error: null,
+    loading: enabled,
   }));
 
   const execute = React.useCallback(async (): Promise<RequestResult<T>> => {
-    if (!enabled || !mounted.current || !live.current.enabled || live.current.load !== load || live.current.scopeKey !== scopeKey) return { status: "cancelled" };
+    if (
+      !enabled ||
+      !mounted.current ||
+      !live.current.enabled ||
+      live.current.load !== load ||
+      live.current.scopeKey !== scopeKey
+    )
+      return { status: "cancelled" };
     setSnapshot((previous) => ({
       scopeKey,
       load,
-      value: previous.scopeKey === scopeKey && (keepPreviousData || previous.load === load) ? previous.value : null,
+      value:
+        previous.scopeKey === scopeKey &&
+        (keepPreviousData || previous.load === load)
+          ? previous.value
+          : null,
       error: null,
       loading: true,
     }));
@@ -82,7 +97,10 @@ export function useAsyncResource<T>(
     const result = await execute();
     if (result.status === "error") throw result.error;
     if (result.status === "cancelled") {
-      throw new DOMException("Resource request cancelled or disabled", "AbortError");
+      throw new DOMException(
+        "Resource request cancelled or disabled",
+        "AbortError",
+      );
     }
     return result.value;
   }, [execute]);
@@ -102,16 +120,29 @@ export function useAsyncResource<T>(
     };
   }, [enabled, load, refresh, runner, scopeKey]);
 
-  const setValue = React.useCallback<React.Dispatch<React.SetStateAction<T | null>>>(
+  const setValue = React.useCallback<
+    React.Dispatch<React.SetStateAction<T | null>>
+  >(
     (update) => {
-      if (!mounted.current || !live.current.enabled || live.current.load !== load || live.current.scopeKey !== scopeKey) return;
+      if (
+        !mounted.current ||
+        !live.current.enabled ||
+        live.current.load !== load ||
+        live.current.scopeKey !== scopeKey
+      )
+        return;
       setSnapshot((previous) => ({
         ...previous,
         scopeKey,
         load,
-        value: typeof update === "function"
-          ? (update as (current: T | null) => T | null)(previous.load === load && previous.scopeKey === scopeKey ? previous.value : null)
-          : update,
+        value:
+          typeof update === "function"
+            ? (update as (current: T | null) => T | null)(
+                previous.load === load && previous.scopeKey === scopeKey
+                  ? previous.value
+                  : null,
+              )
+            : update,
       }));
     },
     [load, scopeKey],
@@ -120,7 +151,10 @@ export function useAsyncResource<T>(
   const sameScope = snapshot.scopeKey === scopeKey;
   const sameResource = sameScope && snapshot.load === load;
   return {
-    value: enabled && sameScope && (sameResource || keepPreviousData) ? snapshot.value : null,
+    value:
+      enabled && sameScope && (sameResource || keepPreviousData)
+        ? snapshot.value
+        : null,
     error: enabled && sameResource ? snapshot.error : null,
     loading: enabled && (!sameResource || snapshot.loading),
     refresh,

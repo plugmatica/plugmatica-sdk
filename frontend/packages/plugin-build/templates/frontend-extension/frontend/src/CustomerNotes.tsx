@@ -5,7 +5,10 @@ const relatedItems = extensionTarget.ui({
   surface: "{{targetSurface}}",
   key: "{{targetKey}}",
   point: "{{targetPoint}}",
-  contract: { id: "{{targetContractId}}", version: "{{targetContractVersion}}" },
+  contract: {
+    id: "{{targetContractId}}",
+    version: "{{targetContractVersion}}",
+  },
 });
 
 export default defineExtension({

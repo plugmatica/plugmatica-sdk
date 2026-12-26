@@ -1,6 +1,6 @@
+use example_full_stack_minimal::register_plugin;
 use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
 use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
-use example_full_stack_minimal::register_plugin;
 
 #[test]
 fn full_stack_hello_is_declared_and_executes() {
@@ -8,7 +8,9 @@ fn full_stack_hello_is_declared_and_executes() {
     assert_descriptor_valid(&registry);
     let descriptor = registry.descriptor();
     let routes = &descriptor.routes;
-    assert!(routes.iter().any(|route| route.method == "GET" && route.path == "/hello"));
+    assert!(routes
+        .iter()
+        .any(|route| route.method == "GET" && route.path == "/hello"));
 
     let runtime = TestRuntime::new();
     let result = runtime.invoke(
@@ -38,12 +40,22 @@ fn required_variable_descriptor_and_probe_route_are_owned_by_this_plugin() {
     let registry = registry_from(register_plugin);
     assert_descriptor_valid(&registry);
     let descriptor = registry.descriptor();
-    let variable = descriptor.configuration_variables.iter()
+    let variable = descriptor
+        .configuration_variables
+        .iter()
         .find(|item| item.key == "example.full-stack-minimal:acceptance.probe")
         .expect("required Variable must be declared in the installed descriptor");
     assert!(variable.required);
-    assert_eq!(variable.protection, plugmatica_protocol::ConfigurationProtection::Secret);
-    assert_eq!(variable.scope_policy, plugmatica_protocol::ConfigurationScopePolicy::CurrentScope);
-    assert!(descriptor.routes.iter().any(|route|
-        route.method == "GET" && route.path == "/required-variable"));
+    assert_eq!(
+        variable.protection,
+        plugmatica_protocol::ConfigurationProtection::Secret
+    );
+    assert_eq!(
+        variable.scope_policy,
+        plugmatica_protocol::ConfigurationScopePolicy::CurrentScope
+    );
+    assert!(descriptor
+        .routes
+        .iter()
+        .any(|route| route.method == "GET" && route.path == "/required-variable"));
 }

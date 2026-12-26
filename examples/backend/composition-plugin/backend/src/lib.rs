@@ -3,9 +3,9 @@ use plugmatica_sdk::prelude::*;
 // Deliberately extends Customer via public STRING targets and the required
 // runtime manifest dependency. No Customer plugin package/source is imported.
 
-
 fn publish_and_enqueue(ctx: PluginContext, payload: Value) -> Result<Value> {
-    ctx.events().publish("composition.changed", payload.clone())?;
+    ctx.events()
+        .publish("composition.changed", payload.clone())?;
     ctx.jobs().enqueue("composition.rebuild", payload.clone())?;
     Ok(json!({ "queued": true }))
 }
@@ -80,7 +80,10 @@ pub fn register_plugin(registry: &mut PluginRegistry) {
         )
         .provide(
             "composition.local_decorator.default",
-            ProviderTarget::new("plugmatica.example-composition", "composition.local_decorator"),
+            ProviderTarget::new(
+                "plugmatica.example-composition",
+                "composition.local_decorator",
+            ),
             BackendContractRequirement::new("plugmatica.example.decorator", "^1.0.0"),
             100,
             local_decorator,

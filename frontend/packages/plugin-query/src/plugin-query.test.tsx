@@ -176,12 +176,22 @@ function queryClient() {
 describe("@plugmatica/plugin-query", () => {
   it("builds canonical many-reference keys for equivalent PID sets", () => {
     const pids = [" b ", "a", "a", "", "  "];
-    expect(pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", pids)).toEqual(
-      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", ["a", "b"]),
+    expect(
+      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", pids),
+    ).toEqual(
+      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", [
+        "a",
+        "b",
+      ]),
     );
     expect(pids).toEqual([" b ", "a", "a", "", "  "]);
-    expect(pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", ["a"])).not.toEqual(
-      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", ["a", "b"]),
+    expect(
+      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", ["a"]),
+    ).not.toEqual(
+      pluginEntityQueryKeys.ownerReferenceMany("contact", "customer", [
+        "a",
+        "b",
+      ]),
     );
   });
 

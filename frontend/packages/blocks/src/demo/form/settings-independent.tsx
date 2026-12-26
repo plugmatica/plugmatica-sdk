@@ -16,8 +16,14 @@ export default function IndependentSettingsDemo() {
 
   return (
     <Stack gap="md">
-      <Button type="button" variant="outlined" onClick={() => setPending((v) => !v)}>
-        {pending ? "Release digest save lock" : "Simulate a pending digest save"}
+      <Button
+        type="button"
+        variant="outlined"
+        onClick={() => setPending((v) => !v)}
+      >
+        {pending
+          ? "Release digest save lock"
+          : "Simulate a pending digest save"}
       </Button>
       <SettingsBlock<Digest>
         extension="examples.settings.digest"
@@ -28,7 +34,10 @@ export default function IndependentSettingsDemo() {
           pending,
           fields: [{ kind: "switch", name: "enabled", label: "Email digest" }],
           actions: [{ key: "save", type: "submit", label: "Save digest" }],
-          onSubmit: (values) => { setDigestSaved(values.enabled); digest.reset(values); },
+          onSubmit: (values) => {
+            setDigestSaved(values.enabled);
+            digest.reset(values);
+          },
         }}
       />
       <SettingsBlock<Locale>
@@ -37,16 +46,27 @@ export default function IndependentSettingsDemo() {
         description="Change and save this preference independently."
         form={{
           form: locale,
-          fields: [{
-            kind: "select", name: "language", label: "Language",
-            options: [{ value: "en", label: "English" }, { value: "fr", label: "French" }],
-          }],
+          fields: [
+            {
+              kind: "select",
+              name: "language",
+              label: "Language",
+              options: [
+                { value: "en", label: "English" },
+                { value: "fr", label: "French" },
+              ],
+            },
+          ],
           actions: [{ key: "save", type: "submit", label: "Save language" }],
-          onSubmit: (values) => { setLocaleSaved(values.language); locale.reset(values); },
+          onSubmit: (values) => {
+            setLocaleSaved(values.language);
+            locale.reset(values);
+          },
         }}
       />
       <Typography.Text color="muted">
-        Saved independently: digest {digestSaved ? "on" : "off"}, language {localeSaved}.
+        Saved independently: digest {digestSaved ? "on" : "off"}, language{" "}
+        {localeSaved}.
       </Typography.Text>
     </Stack>
   );

@@ -104,7 +104,6 @@ function requiredString(value, label) {
   return value.trim();
 }
 
-
 function optionalLocalMessageKey(value, label) {
   if (value === undefined || value === null) return undefined;
   if (
@@ -115,7 +114,9 @@ function optionalLocalMessageKey(value, label) {
     value.includes(":") ||
     !/^[A-Za-z0-9._-]+$/.test(value)
   )
-    throw new Error(`${label} must be an owner-local i18n key up to 160 characters`);
+    throw new Error(
+      `${label} must be an owner-local i18n key up to 160 characters`,
+    );
   return value;
 }
 
@@ -142,17 +143,20 @@ function validateExplicitWorkflowAction(pluginKey, node, descriptor) {
     throw new Error(
       `backend workflow node '${nodeType}' must be an action; event triggers are derived from owned events`,
     );
-  requiredString(
-    node.title,
-    `backend workflow node '${nodeType}'.title`,
+  requiredString(node.title, `backend workflow node '${nodeType}'.title`);
+  requiredString(node.category, `backend workflow node '${nodeType}'.category`);
+  optionalLocalMessageKey(
+    node.titleKey,
+    `backend workflow node '${nodeType}'.titleKey`,
   );
-  requiredString(
-    node.category,
-    `backend workflow node '${nodeType}'.category`,
+  optionalLocalMessageKey(
+    node.descriptionKey,
+    `backend workflow node '${nodeType}'.descriptionKey`,
   );
-  optionalLocalMessageKey(node.titleKey, `backend workflow node '${nodeType}'.titleKey`);
-  optionalLocalMessageKey(node.descriptionKey, `backend workflow node '${nodeType}'.descriptionKey`);
-  optionalLocalMessageKey(node.categoryKey, `backend workflow node '${nodeType}'.categoryKey`);
+  optionalLocalMessageKey(
+    node.categoryKey,
+    `backend workflow node '${nodeType}'.categoryKey`,
+  );
   const contractVersion = node.contractVersion;
   if (!Number.isInteger(contractVersion) || contractVersion < 1)
     throw new Error(
@@ -233,89 +237,205 @@ function validateExplicitWorkflowAction(pluginKey, node, descriptor) {
 }
 
 export function synthesizeWorkflowEventTriggers(pluginKey, backendDescriptor) {
-  return records(backendDescriptor.events, "backend descriptor events").flatMap((event) => {
-    if (event.workflow?.triggerable !== true) return [];
-    const eventKey = requiredString(event.key, "backend descriptor event.key");
-    const title = requiredString(event.title, `backend descriptor event '${eventKey}'.title`);
-    const contractVersion = event.contractVersion;
-    if (!Number.isInteger(contractVersion) || contractVersion < 1)
-      throw new Error(`backend descriptor event '${eventKey}'.contractVersion must be an integer >= 1`);
-    const eventFingerprint = requiredString(event.contractFingerprint, `backend descriptor event '${eventKey}'.contractFingerprint`);
-    if (!/^[a-fA-F0-9]{64}$/.test(eventFingerprint))
-      throw new Error(`backend descriptor event '${eventKey}'.contractFingerprint must be a SHA-256 hex digest`);
-    if (!event.payloadSchema || typeof event.payloadSchema !== "object" || Array.isArray(event.payloadSchema))
-      throw new Error(`backend descriptor event '${eventKey}'.payloadSchema must be a JSON Schema object`);
-    const requiredScopes = event.workflow?.requiredScopes ?? [];
-    if (!Array.isArray(requiredScopes) || !requiredScopes.every((scope) => typeof scope === "string" && scope.trim()))
-      throw new Error(`backend descriptor event '${eventKey}'.workflow.requiredScopes must be an array of non-empty strings`);
-    if (eventFingerprint !== workflowEventContractFingerprint(event))
-      throw new Error(`backend descriptor event '${eventKey}'.contractFingerprint does not match its typed event contract`);
-    return [{
-      nodeType: `${pluginKey}:trigger:event.${eventKey.toLowerCase()}`,
-      title,
-      ...(event.titleKey ? { titleKey: optionalLocalMessageKey(event.titleKey, `backend descriptor event '${eventKey}'.titleKey`) } : {}),
-      description: typeof event.description === "string" ? event.description : "",
-      ...(event.descriptionKey ? { descriptionKey: optionalLocalMessageKey(event.descriptionKey, `backend descriptor event '${eventKey}'.descriptionKey`) } : {}),
-      category: "Triggers",
-      icon: "Zap",
-      kind: "trigger",
-      configSchema: { type: "object", additionalProperties: false },
-      inputSchema: null,
-      outputSchema: event.payloadSchema,
-      requiredScopes: [...new Set(requiredScopes.map((scope) => scope.trim()))].sort(),
-      trigger: { kind: "event", event: eventKey },
-      idempotency: "at_most_once",
-      contractVersion,
-      // Pin the owned event's fingerprint directly, as required by the runtime.
-      contractFingerprint: eventFingerprint,
-      deprecated: false,
-    }];
-  });
+  return records(backendDescriptor.events, "backend descriptor events").flatMap(
+    (event) => {
+      if (event.workflow?.triggerable !== true) return [];
+      const eventKey = requiredString(
+        event.key,
+        "backend descriptor event.key",
+      );
+      const title = requiredString(
+        event.title,
+        `backend descriptor event '${eventKey}'.title`,
+      );
+      const contractVersion = event.contractVersion;
+      if (!Number.isInteger(contractVersion) || contractVersion < 1)
+        throw new Error(
+          `backend descriptor event '${eventKey}'.contractVersion must be an integer >= 1`,
+        );
+      const eventFingerprint = requiredString(
+        event.contractFingerprint,
+        `backend descriptor event '${eventKey}'.contractFingerprint`,
+      );
+      if (!/^[a-fA-F0-9]{64}$/.test(eventFingerprint))
+        throw new Error(
+          `backend descriptor event '${eventKey}'.contractFingerprint must be a SHA-256 hex digest`,
+        );
+      if (
+        !event.payloadSchema ||
+        typeof event.payloadSchema !== "object" ||
+        Array.isArray(event.payloadSchema)
+      )
+        throw new Error(
+          `backend descriptor event '${eventKey}'.payloadSchema must be a JSON Schema object`,
+        );
+      const requiredScopes = event.workflow?.requiredScopes ?? [];
+      if (
+        !Array.isArray(requiredScopes) ||
+        !requiredScopes.every(
+          (scope) => typeof scope === "string" && scope.trim(),
+        )
+      )
+        throw new Error(
+          `backend descriptor event '${eventKey}'.workflow.requiredScopes must be an array of non-empty strings`,
+        );
+      if (eventFingerprint !== workflowEventContractFingerprint(event))
+        throw new Error(
+          `backend descriptor event '${eventKey}'.contractFingerprint does not match its typed event contract`,
+        );
+      return [
+        {
+          nodeType: `${pluginKey}:trigger:event.${eventKey.toLowerCase()}`,
+          title,
+          ...(event.titleKey
+            ? {
+                titleKey: optionalLocalMessageKey(
+                  event.titleKey,
+                  `backend descriptor event '${eventKey}'.titleKey`,
+                ),
+              }
+            : {}),
+          description:
+            typeof event.description === "string" ? event.description : "",
+          ...(event.descriptionKey
+            ? {
+                descriptionKey: optionalLocalMessageKey(
+                  event.descriptionKey,
+                  `backend descriptor event '${eventKey}'.descriptionKey`,
+                ),
+              }
+            : {}),
+          category: "Triggers",
+          icon: "Zap",
+          kind: "trigger",
+          configSchema: { type: "object", additionalProperties: false },
+          inputSchema: null,
+          outputSchema: event.payloadSchema,
+          requiredScopes: [
+            ...new Set(requiredScopes.map((scope) => scope.trim())),
+          ].sort(),
+          trigger: { kind: "event", event: eventKey },
+          idempotency: "at_most_once",
+          contractVersion,
+          // Pin the owned event's fingerprint directly, as required by the runtime.
+          contractFingerprint: eventFingerprint,
+          deprecated: false,
+        },
+      ];
+    },
+  );
 }
 
 export function assertBackendProjectionSourceOwnership(source) {
   if (Object.hasOwn(source, "connectionTypes"))
-    throw new Error("manifest.source.json must not author connectionTypes when a backend descriptor is present; declare them through PluginRegistry.connection_type(...).");
+    throw new Error(
+      "manifest.source.json must not author connectionTypes when a backend descriptor is present; declare them through PluginRegistry.connection_type(...).",
+    );
   if (Object.hasOwn(source, "configurationVariables"))
-    throw new Error("manifest.source.json must not author configurationVariables; declare them through PluginRegistry.configuration_variable(...).");
+    throw new Error(
+      "manifest.source.json must not author configurationVariables; declare them through PluginRegistry.configuration_variable(...).",
+    );
   if (Object.hasOwn(source, "workflowNodes"))
-    throw new Error("manifest.source.json must not author workflowNodes when a backend descriptor is present; declare actions through PluginRegistry and event triggers through owned event workflow policy.");
+    throw new Error(
+      "manifest.source.json must not author workflowNodes when a backend descriptor is present; declare actions through PluginRegistry and event triggers through owned event workflow policy.",
+    );
 }
 
 function backendProjection(pluginKey, descriptor) {
   pluginKey = requiredString(pluginKey, "manifest.key");
-  if (!descriptor || typeof descriptor !== "object" || Array.isArray(descriptor))
+  if (
+    !descriptor ||
+    typeof descriptor !== "object" ||
+    Array.isArray(descriptor)
+  )
     throw new Error("backend descriptor must be an object");
-  const configurationVariables = records(descriptor.configurationVariables, "backend descriptor configurationVariables");
+  const configurationVariables = records(
+    descriptor.configurationVariables,
+    "backend descriptor configurationVariables",
+  );
   const variableKeys = new Set();
   for (const variable of configurationVariables) {
-    const key = requiredString(variable.key, "backend descriptor configuration variable.key");
-    const local = key.startsWith(`${pluginKey}:`) ? key.slice(pluginKey.length + 1) : "";
-    if (!local || local.includes(":") || key.length > 200 || !/^[a-z0-9._:-]+$/.test(key) || local.startsWith(".") || local.endsWith("."))
-      throw new Error(`backend configuration variable '${key}' must be owned by '${pluginKey}' using a canonical lowercase key`);
-    if (variableKeys.has(key)) throw new Error(`backend descriptor contains duplicate configuration variable '${key}'`);
+    const key = requiredString(
+      variable.key,
+      "backend descriptor configuration variable.key",
+    );
+    const local = key.startsWith(`${pluginKey}:`)
+      ? key.slice(pluginKey.length + 1)
+      : "";
+    if (
+      !local ||
+      local.includes(":") ||
+      key.length > 200 ||
+      !/^[a-z0-9._:-]+$/.test(key) ||
+      local.startsWith(".") ||
+      local.endsWith(".")
+    )
+      throw new Error(
+        `backend configuration variable '${key}' must be owned by '${pluginKey}' using a canonical lowercase key`,
+      );
+    if (variableKeys.has(key))
+      throw new Error(
+        `backend descriptor contains duplicate configuration variable '${key}'`,
+      );
     variableKeys.add(key);
-    requiredString(variable.title, `backend configuration variable '${key}'.title`);
-    if (variable.title.length > 160 || (variable.description ?? "").length > 1024)
-      throw new Error(`backend configuration variable '${key}' metadata is too long`);
-    if (!["string", "url", "number", "boolean", "json"].includes(variable.valueType))
-      throw new Error(`backend configuration variable '${key}' has invalid valueType`);
+    requiredString(
+      variable.title,
+      `backend configuration variable '${key}'.title`,
+    );
+    if (
+      variable.title.length > 160 ||
+      (variable.description ?? "").length > 1024
+    )
+      throw new Error(
+        `backend configuration variable '${key}' metadata is too long`,
+      );
+    if (
+      !["string", "url", "number", "boolean", "json"].includes(
+        variable.valueType,
+      )
+    )
+      throw new Error(
+        `backend configuration variable '${key}' has invalid valueType`,
+      );
     if (!["secret", "ordinary"].includes(variable.protection))
-      throw new Error(`backend configuration variable '${key}' has invalid protection`);
-    if (variable.required !== undefined && typeof variable.required !== "boolean")
-      throw new Error(`backend configuration variable '${key}' required must be boolean`);
+      throw new Error(
+        `backend configuration variable '${key}' has invalid protection`,
+      );
+    if (
+      variable.required !== undefined &&
+      typeof variable.required !== "boolean"
+    )
+      throw new Error(
+        `backend configuration variable '${key}' required must be boolean`,
+      );
   }
-  const connectionTypes = records(descriptor.connectionTypes, "backend descriptor connectionTypes");
-  const explicitNodes = records(descriptor.workflowNodes, "backend descriptor workflowNodes");
-  const generatedTriggers = synthesizeWorkflowEventTriggers(pluginKey, descriptor);
+  const connectionTypes = records(
+    descriptor.connectionTypes,
+    "backend descriptor connectionTypes",
+  );
+  const explicitNodes = records(
+    descriptor.workflowNodes,
+    "backend descriptor workflowNodes",
+  );
+  const generatedTriggers = synthesizeWorkflowEventTriggers(
+    pluginKey,
+    descriptor,
+  );
   const workflowNodes = [...explicitNodes, ...generatedTriggers];
   const connectionKeys = new Set();
   for (const connection of connectionTypes) {
-    const key = requiredString(connection.key, "backend descriptor connection type.key");
+    const key = requiredString(
+      connection.key,
+      "backend descriptor connection type.key",
+    );
     if (!key.startsWith(`${pluginKey}:`) || key.length === pluginKey.length + 1)
-      throw new Error(`backend connection type '${key}' must be owned by '${pluginKey}'`);
+      throw new Error(
+        `backend connection type '${key}' must be owned by '${pluginKey}'`,
+      );
     if (connectionKeys.has(key))
-      throw new Error(`backend descriptor contains duplicate connection type '${key}'`);
+      throw new Error(
+        `backend descriptor contains duplicate connection type '${key}'`,
+      );
     connectionKeys.add(key);
   }
   const nodeTypes = new Set();
@@ -332,21 +452,32 @@ function backendProjection(pluginKey, descriptor) {
   }
   nodeTypes.clear();
   for (const node of workflowNodes) {
-    const nodeType = requiredString(node.nodeType, "backend descriptor workflow node.nodeType");
-    if (!nodeType.startsWith(`${pluginKey}:`) || nodeType.length === pluginKey.length + 1)
-      throw new Error(`backend workflow node '${nodeType}' must be owned by '${pluginKey}'`);
+    const nodeType = requiredString(
+      node.nodeType,
+      "backend descriptor workflow node.nodeType",
+    );
+    if (
+      !nodeType.startsWith(`${pluginKey}:`) ||
+      nodeType.length === pluginKey.length + 1
+    )
+      throw new Error(
+        `backend workflow node '${nodeType}' must be owned by '${pluginKey}'`,
+      );
     const identity = nodeType.toLowerCase();
     if (nodeTypes.has(identity))
-      throw new Error(`backend descriptor generates duplicate workflow node type '${identity}'`);
+      throw new Error(
+        `backend descriptor generates duplicate workflow node type '${identity}'`,
+      );
     nodeTypes.add(identity);
     if (node.trigger?.kind === "event" && !generatedTriggers.includes(node))
-      throw new Error(`backend descriptor workflow node '${identity}' manually declares an event trigger; mark the owned event workflow.triggerable instead.`);
+      throw new Error(
+        `backend descriptor workflow node '${identity}' manually declares an event trigger; mark the owned event workflow.triggerable instead.`,
+      );
     if (!generatedTriggers.includes(node))
       validateExplicitWorkflowAction(pluginKey, node, descriptor);
   }
   return { connectionTypes, workflowNodes, configurationVariables };
 }
-
 
 function collectSchemaLocalizationKeys(schema, out) {
   if (!schema || typeof schema !== "object") return;
@@ -354,9 +485,14 @@ function collectSchemaLocalizationKeys(schema, out) {
     for (const item of schema) collectSchemaLocalizationKeys(item, out);
     return;
   }
-  for (const field of ["x-plugmatica-title-key", "x-plugmatica-description-key"]) {
+  for (const field of [
+    "x-plugmatica-title-key",
+    "x-plugmatica-description-key",
+  ]) {
     if (schema[field] !== undefined)
-      out.add(optionalLocalMessageKey(schema[field], `workflow schema ${field}`));
+      out.add(
+        optionalLocalMessageKey(schema[field], `workflow schema ${field}`),
+      );
   }
   for (const value of Object.values(schema))
     collectSchemaLocalizationKeys(value, out);
@@ -367,22 +503,39 @@ function collectSchemaLocalizationKeys(schema, out) {
  */
 export function workflowLocalizationKeys(manifest) {
   const keys = new Set();
-  for (const node of records(manifest.workflowNodes, "manifest workflowNodes")) {
+  for (const node of records(
+    manifest.workflowNodes,
+    "manifest workflowNodes",
+  )) {
     for (const [field, value] of [
       ["titleKey", node.titleKey],
       ["descriptionKey", node.descriptionKey],
       ["categoryKey", node.categoryKey],
     ]) {
       if (value !== undefined && value !== null)
-        keys.add(optionalLocalMessageKey(value, `workflow node '${node.nodeType ?? "unknown"}'.${field}`));
+        keys.add(
+          optionalLocalMessageKey(
+            value,
+            `workflow node '${node.nodeType ?? "unknown"}'.${field}`,
+          ),
+        );
     }
-    for (const schema of [node.configSchema, node.inputSchema, node.outputSchema])
+    for (const schema of [
+      node.configSchema,
+      node.inputSchema,
+      node.outputSchema,
+    ])
       collectSchemaLocalizationKeys(schema, keys);
     const fields = node.summary?.fields;
     if (Array.isArray(fields)) {
       for (const field of fields) {
         if (field?.labelKey !== undefined && field?.labelKey !== null)
-          keys.add(optionalLocalMessageKey(field.labelKey, `workflow node '${node.nodeType ?? "unknown"}'.summary.labelKey`));
+          keys.add(
+            optionalLocalMessageKey(
+              field.labelKey,
+              `workflow node '${node.nodeType ?? "unknown"}'.summary.labelKey`,
+            ),
+          );
       }
     }
   }
@@ -401,7 +554,9 @@ export function assertWorkflowLocalizationCatalog(manifest, messages) {
       `plugin '${manifest.key}' contributes localized workflow nodes but does not own an i18n catalogue`,
     );
   if (!messages || typeof messages !== "object" || Array.isArray(messages))
-    throw new Error(`plugin '${manifest.key}' default i18n catalogue is invalid`);
+    throw new Error(
+      `plugin '${manifest.key}' default i18n catalogue is invalid`,
+    );
   const missing = keys.filter(
     (key) => typeof messages[key] !== "string" || messages[key].length === 0,
   );
@@ -420,11 +575,19 @@ export function projectBackendManifest(source, descriptor) {
 /** Reject incomplete/stale packages; do not repair them during installation. */
 export function assertBackendManifestProjection(manifest, descriptor) {
   const expected = backendProjection(manifest.key, descriptor);
-  for (const field of ["connectionTypes", "workflowNodes", "configurationVariables"]) {
+  for (const field of [
+    "connectionTypes",
+    "workflowNodes",
+    "configurationVariables",
+  ]) {
     if (!Object.hasOwn(manifest, field))
-      throw new Error(`manifest ${field} must exactly match the backend descriptor projection for '${manifest.key}'; rebuild the plugin package.`);
+      throw new Error(
+        `manifest ${field} must exactly match the backend descriptor projection for '${manifest.key}'; rebuild the plugin package.`,
+      );
     const actual = records(manifest[field], `manifest ${field}`);
     if (!isDeepStrictEqual(actual, expected[field]))
-      throw new Error(`manifest ${field} must exactly match the backend descriptor projection for '${manifest.key}'; rebuild the plugin package.`);
+      throw new Error(
+        `manifest ${field} must exactly match the backend descriptor projection for '${manifest.key}'; rebuild the plugin package.`,
+      );
   }
 }
