@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "plugmatica-protocol"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "percent-encoding",
  "semver",
@@ -176,7 +176,7 @@ dependencies = [
 
 [[package]]
 name = "plugmatica-sdk"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "plugmatica-protocol",
  "plugmatica-sdk-macros",
@@ -188,7 +188,7 @@ dependencies = [
 
 [[package]]
 name = "plugmatica-sdk-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -197,7 +197,7 @@ dependencies = [
 
 [[package]]
 name = "plugmatica-testing"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "plugmatica-protocol",
  "plugmatica-sdk",

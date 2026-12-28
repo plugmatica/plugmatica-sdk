@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Initial libraries, descriptor or independent manifest release'
+        description: 'Libraries, descriptor or independent manifest release'
         type: choice
         options: [libraries, descriptor, manifest]
         default: libraries
@@ -105,12 +105,12 @@ jobs:
           cargo +1.100.1 new sdk-consumer --lib --vcs none --edition 2021
           cd sdk-consumer
           cat >> Cargo.toml <<'MANIFEST'
-          plugmatica-protocol = "=0.1.0"
-          plugmatica-sdk-macros = "=0.1.0"
-          plugmatica-sdk = "=0.1.0"
+          plugmatica-protocol = "=0.2.0"
+          plugmatica-sdk-macros = "=0.2.0"
+          plugmatica-sdk = "=0.2.0"
 
           [dev-dependencies]
-          plugmatica-testing = "=0.1.0"
+          plugmatica-testing = "=0.2.0"
 
           [lib]
           crate-type = ["cdylib", "rlib"]
@@ -136,8 +136,8 @@ jobs:
         if: inputs.target == 'descriptor'
         working-directory: ${{ runner.temp }}
         run: |
-          cargo +1.100.1 install --locked --registry crates-io --version '=0.1.0' --root "$RUNNER_TEMP/sdk-tools" plugmatica-describe
-          test "$("$RUNNER_TEMP/sdk-tools/bin/plugmatica-plugin-describe" --version)" = 'plugmatica-plugin-describe 0.1.0'
+          cargo +1.100.1 install --locked --registry crates-io --version '=0.2.0' --root "$RUNNER_TEMP/sdk-tools" plugmatica-describe
+          test "$("$RUNNER_TEMP/sdk-tools/bin/plugmatica-plugin-describe" --version)" = 'plugmatica-plugin-describe 0.2.0'
       - name: Independent registry manifest consumer
         if: inputs.target == 'manifest'
         working-directory: ${{ runner.temp }}
@@ -145,8 +145,8 @@ jobs:
           cargo +1.100.1 new manifest-consumer --lib --vcs none --edition 2024
           cd manifest-consumer
           cat >> Cargo.toml <<'MANIFEST'
-          plugmatica-manifest = { version = "=0.1.0", features = ["schema"] }
-          plugmatica-protocol = "=0.1.0"
+          plugmatica-manifest = { version = "=0.2.0", features = ["schema"] }
+          plugmatica-protocol = "=0.2.0"
           serde_json = "1"
           schemars = "1"
           MANIFEST
@@ -189,5 +189,5 @@ jobs:
           cargo +1.100.1 generate-lockfile
           cargo +1.100.1 metadata --locked --format-version 1 | jq -e '
             [.packages[] | select(.name == "plugmatica-protocol" or .name == "plugmatica-manifest")]
-            | length == 2 and all(.version == "0.1.0" and (.source | startswith("registry+")))'
+            | length == 2 and all(.version == "0.2.0" and (.source | startswith("registry+")))'
           cargo +1.100.1 test --locked

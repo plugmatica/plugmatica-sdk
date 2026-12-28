@@ -792,7 +792,6 @@ function renderPackagedTemplatesReadme(starters) {
     ...starters.map(
       (starter) => `- \`${starter.id}\` — ${starter.description}`,
     ),
-    "",
   ];
   return `${lines.join("\n")}\n`;
 }

@@ -1,7 +1,12 @@
 use plugmatica_sdk::prelude::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PluginEntity)]
-#[plugin_entity(name = "customer", version = 2, visibility = "public", removed_field = "legacyCode")]
+#[plugin_entity(
+    name = "customer",
+    version = 2,
+    visibility = "public",
+    removed_field = "legacyCode"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct Customer {
     #[plugin_id]
@@ -10,7 +15,10 @@ pub struct Customer {
     pub account_code: String,
     #[plugin_rename(from = "displayName")]
     pub legal_name: String,
-    #[plugin_sensitive(read_capability = "customer.private.read", write_capability = "customer.private.write")]
+    #[plugin_sensitive(
+        read_capability = "customer.private.read",
+        write_capability = "customer.private.write"
+    )]
     pub private_email: Option<String>,
     #[plugin_secret]
     pub integration_secret: Option<String>,
@@ -37,6 +45,8 @@ impl PluginEntityAugmentation for CustomerAnalytics {
             fields: vec![EntityFieldDescriptor {
                 name: "externalScore".to_string(),
                 rename_from: None,
+                migration: None,
+                creation_default: None,
                 kind: EntityFieldKind::Integer,
                 entity_ref: None,
                 nullable: true,
@@ -51,27 +61,35 @@ impl PluginEntityAugmentation for CustomerAnalytics {
 
 fn list_customers(ctx: PluginContext, request: Request) -> Result<Response> {
     #[derive(Deserialize)]
-    struct Params { after: Option<String> }
+    struct Params {
+        after: Option<String>,
+    }
     let params: Params = request.query()?;
     let mut query = EntityQuery::new().limit(50);
-    if let Some(after) = params.after { query = query.after_pid(after); }
+    if let Some(after) = params.after {
+        query = query.after_pid(after);
+    }
     let rows = ctx.data().repository::<Customer>().list(query)?;
-    Response::ok().json(rows.into_iter().map(|row| json!({
-        "pid": row.pid,
-        "revision": row.revision,
-        "customer": row.value,
-    })).collect::<Vec<_>>())
+    Response::ok().json(
+        rows.into_iter()
+            .map(|row| {
+                json!({
+                    "pid": row.pid,
+                    "revision": row.revision,
+                    "customer": row.value,
+                })
+            })
+            .collect::<Vec<_>>(),
+    )
 }
 
 #[plugin]
 pub fn register_plugin(registry: &mut PluginRegistry) {
     registry
-        .entity_with_access::<Customer>(
-            EntityAccessProfile::inherit().for_operation(
-                EntityOperation::Delete,
-                AccessPolicy::public().requiring_scope("customer.delete"),
-            ),
-        )
+        .entity_with_access::<Customer>(EntityAccessProfile::inherit().for_operation(
+            EntityOperation::Delete,
+            AccessPolicy::public().requiring_scope("customer.delete"),
+        ))
         .entity_augmentation::<CustomerAnalytics>()
         .route(Method::Get, "/customers", list_customers);
 }

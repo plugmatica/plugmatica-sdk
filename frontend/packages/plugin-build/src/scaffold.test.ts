@@ -142,7 +142,7 @@ vitestTest("scaffold contracts", async () => {
         "full-stack native test must use the personalized plugin identity",
       );
       assert.match(page, /usePluginApi/);
-      assert.match(page, /api\.get<Greeting>\("\/hello"\)/);
+      assert.match(page, /api\s*\.get<Greeting>\("\/hello"\)/);
     }
 
     if (template.id === "backend-entities") {

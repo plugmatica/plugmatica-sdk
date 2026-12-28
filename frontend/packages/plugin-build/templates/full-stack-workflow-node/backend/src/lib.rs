@@ -4,12 +4,19 @@ use plugmatica_sdk::prelude::*;
 const NODE_TYPE: &str = "example.workflow-node:action:format-label";
 
 fn format_label(_ctx: PluginContext, payload: Value) -> Result<Value> {
-    let prefix = payload.get("prefix").and_then(Value::as_str).unwrap_or("Hello, ");
-    let name = payload.get("name").and_then(Value::as_str).ok_or_else(||
-        Error::bad_request("name_required", "name must be a string")
-    )?;
+    let prefix = payload
+        .get("prefix")
+        .and_then(Value::as_str)
+        .unwrap_or("Hello, ");
+    let name = payload
+        .get("name")
+        .and_then(Value::as_str)
+        .ok_or_else(|| Error::bad_request("name_required", "name must be a string"))?;
     if prefix.len() > 128 || name.trim().is_empty() || name.len() > 256 {
-        return Err(Error::bad_request("invalid_label_input", "invalid prefix or name"));
+        return Err(Error::bad_request(
+            "invalid_label_input",
+            "invalid prefix or name",
+        ));
     }
     Ok(json!({ "label": format!("{prefix}{name}"), "nameLength": name.chars().count() }))
 }

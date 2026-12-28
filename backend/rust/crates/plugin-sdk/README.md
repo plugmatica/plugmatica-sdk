@@ -9,13 +9,13 @@ Backend plugin authors should use this crate for plugin registration, managed en
 ## Installation
 
 ```bash
-cargo add plugmatica-sdk@0.1.0 serde_json@1
+cargo add plugmatica-sdk@0.2.0 serde_json@1
 ```
 
 For a typical plugin test suite also add:
 
 ```bash
-cargo add --dev plugmatica-testing@0.1.0 plugmatica-protocol@0.1.0
+cargo add --dev plugmatica-testing@0.2.0 plugmatica-protocol@0.2.0
 ```
 
 ## Requirements

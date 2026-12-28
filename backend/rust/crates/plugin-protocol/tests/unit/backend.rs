@@ -409,6 +409,8 @@ fn field(name: &str, nullable: bool) -> EntityFieldDescriptor {
     EntityFieldDescriptor {
         name: name.to_string(),
         rename_from: None,
+        migration: None,
+        creation_default: None,
         kind: EntityFieldKind::String,
         entity_ref: None,
         nullable,
@@ -783,4 +785,376 @@ fn event_activity_requires_public_safe_contract_and_does_not_change_legacy_finge
     .current_contract_errors()
     .iter()
     .any(|error| error.contains("public event visibility")));
+}
+
+fn migration_descriptor(fields: Vec<EntityFieldDescriptor>) -> PluginBackendDescriptor {
+    PluginBackendDescriptor {
+        entities: vec![EntityDescriptor {
+            schema_version: 2,
+            ..entity(fields)
+        }],
+        ..Default::default()
+    }
+}
+
+#[test]
+fn legacy_field_descriptor_serialization_is_unchanged() {
+    let original = field("sku", false);
+    let encoded = serde_json::to_value(&original).unwrap();
+    assert!(encoded.get("migration").is_none());
+    assert!(encoded.get("creationDefault").is_none());
+    assert_eq!(
+        serde_json::from_value::<EntityFieldDescriptor>(encoded).unwrap(),
+        original
+    );
+}
+
+#[test]
+fn migration_declarations_are_typed_and_closed() {
+    use serde_json::json;
+
+    for (kind, value) in [
+        (EntityFieldKind::String, json!("unknown")),
+        (EntityFieldKind::Integer, json!(-42)),
+        (EntityFieldKind::Boolean, json!(false)),
+    ] {
+        let migration = serde_json::from_value::<EntityFieldMigration>(json!({
+            "kind": "constant", "value": value.clone()
+        }))
+        .unwrap();
+        let mut target = field("newField", false);
+        target.kind = kind;
+        target.migration = Some(migration.clone());
+        assert!(migration_descriptor(vec![target])
+            .current_contract_errors()
+            .is_empty());
+        assert_eq!(
+            serde_json::to_value(migration).unwrap(),
+            json!({"kind": "constant", "value": value})
+        );
+    }
+    for invalid in [
+        json!({"kind": "constant", "value": null}),
+        json!({"kind": "constant", "value": 1.25}),
+        json!({"kind": "constant", "value": {"sql": "SELECT 1"}}),
+        json!({"kind": "constant", "value": [1]}),
+        json!({"kind": "constant", "value": 18446744073709551615_u64}),
+        json!({"kind": "copy", "field": "sku", "expression": "anything"}),
+        json!({"kind": "expression", "value": "sku"}),
+    ] {
+        assert!(serde_json::from_value::<EntityFieldMigration>(invalid).is_err());
+    }
+}
+
+#[test]
+fn migration_rejects_incompatible_target_fields_and_constants() {
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("legacy".to_owned()),
+    });
+    assert!(migration_descriptor(vec![target.clone()])
+        .current_contract_errors()
+        .is_empty());
+
+    let mut nullable = target.clone();
+    nullable.nullable = true;
+    let mut secret = target.clone();
+    secret.access.sensitivity = FieldSensitivity::Secret;
+    let mut sensitive = target.clone();
+    sensitive.access.sensitivity = FieldSensitivity::Sensitive;
+    let mut capability = target.clone();
+    capability.access.read_capability = Some("private.read".to_owned());
+    let mut renamed = target.clone();
+    renamed.rename_from = Some("oldBarcode".to_owned());
+    let mut id = target.clone();
+    id.id = true;
+    let mut wrong_type = target.clone();
+    wrong_type.kind = EntityFieldKind::Integer;
+    let mut oversized = target.clone();
+    oversized.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("x".repeat(65_537)),
+    });
+    let mut nul = target.clone();
+    nul.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("x\0y".to_owned()),
+    });
+    for invalid in [
+        nullable, secret, sensitive, capability, renamed, id, wrong_type, oversized, nul,
+    ] {
+        assert!(migration_descriptor(vec![invalid])
+            .current_contract_errors()
+            .iter()
+            .any(|error| error.contains("migration")));
+    }
+    let mut initial = migration_descriptor(vec![target]);
+    initial.entities[0].schema_version = 1;
+    assert!(initial
+        .current_contract_errors()
+        .iter()
+        .any(|error| error.contains("schema version 2")));
+}
+
+#[test]
+fn field_copy_requires_an_existing_ordinary_required_source() {
+    let source = field("sku", false);
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Copy {
+        field: "sku".to_owned(),
+    });
+    let candidate = migration_descriptor(vec![source.clone(), target.clone()]);
+    assert!(candidate.current_contract_errors().is_empty());
+
+    let mut nullable = source.clone();
+    nullable.nullable = true;
+    let mut sensitive = source.clone();
+    sensitive.access.sensitivity = FieldSensitivity::Sensitive;
+    let mut renamed = source.clone();
+    renamed.rename_from = Some("oldSku".to_owned());
+    let mut wrong_kind = source.clone();
+    wrong_kind.kind = EntityFieldKind::Integer;
+    let mut chained = source.clone();
+    chained.migration = Some(EntityFieldMigration::Copy {
+        field: "barcode".to_owned(),
+    });
+    for invalid in [nullable, sensitive, renamed, wrong_kind, chained] {
+        assert!(migration_descriptor(vec![invalid, target.clone()])
+            .current_contract_errors()
+            .iter()
+            .any(|error| error.contains("source 'sku'")));
+    }
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![field("barcode", true)])],
+        ..Default::default()
+    };
+    assert!(candidate
+        .upgrade_errors_from(&previous)
+        .iter()
+        .any(|error| error.contains("previous schema")));
+    assert!(migration_descriptor(vec![target])
+        .current_contract_errors()
+        .iter()
+        .any(|error| error.contains("source 'sku'")));
+}
+
+#[test]
+fn migration_markers_cannot_be_added_to_an_unchanged_required_field() {
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![field("barcode", false)])],
+        ..Default::default()
+    };
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("legacy".to_owned()),
+    });
+    assert!(migration_descriptor(vec![target])
+        .upgrade_errors_from(&previous)
+        .iter()
+        .any(|error| error.contains("must introduce a required field")));
+}
+
+#[test]
+fn migration_declarations_allow_only_validated_upgrade_transitions() {
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![field("barcode", true)])],
+        ..Default::default()
+    };
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("legacy".to_owned()),
+    });
+    let candidate = migration_descriptor(vec![target.clone()]);
+    assert!(candidate.upgrade_errors_from(&previous).is_empty());
+    let mut skipped = candidate.clone();
+    skipped.entities[0].schema_version = 3;
+    assert!(!skipped.upgrade_errors_from(&previous).is_empty());
+    target.migration = None;
+    assert!(migration_descriptor(vec![target])
+        .upgrade_errors_from(&previous)
+        .iter()
+        .any(|error| error.contains("changes from nullable to required")));
+}
+
+#[test]
+fn required_field_copy_migration_requires_previous_unrestricted_source() {
+    let source = field("sku", false);
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Copy { field: "sku".into() });
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![source.clone()])],
+        ..Default::default()
+    };
+    let candidate = migration_descriptor(vec![source, target]);
+    assert!(candidate.upgrade_errors_from(&previous).is_empty());
+    let mut restricted = previous.clone();
+    restricted.entities[0].fields[0].access.read_capability = Some("private.read".into());
+    assert!(candidate.upgrade_errors_from(&restricted).iter().any(|error| error.contains("previous schema")));
+}
+
+#[test]
+fn augmentation_backfills_are_not_supported() {
+    let mut target = field("barcode", false);
+    target.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("legacy".to_owned()),
+    });
+    let descriptor = PluginBackendDescriptor {
+        entity_augmentations: vec![EntityAugmentationDescriptor {
+            key: "stock.analytics".to_owned(),
+            schema_version: 2,
+            target: EntityAugmentationTarget::Entity {
+                plugin: "example.stock".to_owned(),
+                entity: "stock_item".to_owned(),
+            },
+            fields: vec![target],
+            removed_fields: vec![],
+        }],
+        ..Default::default()
+    };
+    assert!(descriptor
+        .current_contract_errors()
+        .iter()
+        .any(|error| error.contains("does not support field backfills")));
+}
+
+
+#[test]
+fn creation_defaults_are_typed_and_independent_of_backfills() {
+    use serde_json::json;
+
+    for (kind, value) in [
+        (EntityFieldKind::String, json!("available")),
+        (EntityFieldKind::Integer, json!(-42)),
+        (EntityFieldKind::Boolean, json!(false)),
+    ] {
+        let default = serde_json::from_value::<EntityFieldDefault>(json!({
+            "kind": "constant", "value": value.clone()
+        })).unwrap();
+        let mut target = field("newField", false);
+        target.kind = kind;
+        target.creation_default = Some(default.clone());
+        let descriptor = PluginBackendDescriptor {
+            entities: vec![entity(vec![target])],
+            ..Default::default()
+        };
+        assert!(descriptor.current_contract_errors().is_empty());
+        assert_eq!(serde_json::to_value(default).unwrap(), json!({"kind": "constant", "value": value}));
+    }
+    for invalid in [
+        json!({"kind": "constant", "value": null}),
+        json!({"kind": "constant", "value": 1.25}),
+        json!({"kind": "constant", "value": {"expression": "sku"}}),
+        json!({"kind": "copy", "field": "sku", "expression": "sku"}),
+        json!({"kind": "function", "value": "generate"}),
+    ] {
+        assert!(serde_json::from_value::<EntityFieldDefault>(invalid).is_err());
+    }
+
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![field("barcode", true)])],
+        ..Default::default()
+    };
+    let mut target = field("barcode", false);
+    target.creation_default = Some(EntityFieldDefault::Constant {
+        value: EntityMigrationValue::String("new".into()),
+    });
+    let candidate = migration_descriptor(vec![target.clone()]);
+    assert!(candidate.upgrade_errors_from(&previous).iter().any(|error| error.contains("changes from nullable to required")));
+    target.migration = Some(EntityFieldMigration::Constant {
+        value: EntityMigrationValue::String("legacy".into()),
+    });
+    assert!(migration_descriptor(vec![target]).upgrade_errors_from(&previous).is_empty());
+}
+
+#[test]
+fn creation_default_copy_requires_an_explicit_normal_scalar_source() {
+    let source = field("sku", false);
+    let mut target = field("barcode", false);
+    target.creation_default = Some(EntityFieldDefault::Copy { field: "sku".into() });
+    assert!(migration_descriptor(vec![source.clone(), target.clone()]).current_contract_errors().is_empty());
+    let mut invalid_sources = Vec::new();
+    let mut restricted = source.clone();
+    restricted.access.read_capability = Some("private.read".into());
+    invalid_sources.push(restricted);
+    let mut secret = source.clone();
+    secret.access.sensitivity = FieldSensitivity::Secret;
+    invalid_sources.push(secret);
+    let mut sensitive = source.clone();
+    sensitive.access.sensitivity = FieldSensitivity::Sensitive;
+    invalid_sources.push(sensitive);
+    let mut nullable = source.clone();
+    nullable.nullable = true;
+    invalid_sources.push(nullable);
+    let mut wrong_kind = source.clone();
+    wrong_kind.kind = EntityFieldKind::Boolean;
+    invalid_sources.push(wrong_kind);
+    let mut chained = source.clone();
+    chained.creation_default = Some(EntityFieldDefault::Copy { field: "barcode".into() });
+    invalid_sources.push(chained);
+    for invalid in invalid_sources {
+        assert!(migration_descriptor(vec![invalid, target.clone()]).current_contract_errors().iter().any(|error| error.contains("creation default")));
+    }
+    assert!(migration_descriptor(vec![target.clone()]).current_contract_errors().iter().any(|error| error.contains("creation default")));
+    target.access.write_capability = Some("private.write".into());
+    assert!(migration_descriptor(vec![source, target]).current_contract_errors().iter().any(|error| error.contains("creation default")));
+}
+
+#[test]
+fn creation_default_contract_changes_require_a_schema_increment() {
+    let previous = PluginBackendDescriptor {
+        entities: vec![entity(vec![field("status", false)])],
+        ..Default::default()
+    };
+    let mut candidate = previous.clone();
+    candidate.entities[0].fields[0].creation_default = Some(EntityFieldDefault::Constant {
+        value: EntityMigrationValue::String("available".into()),
+    });
+    assert!(candidate.upgrade_errors_from(&previous).iter().any(|error| error.contains("schemaVersion did not increase")));
+    candidate.entities[0].schema_version += 1;
+    assert!(candidate.upgrade_errors_from(&previous).is_empty());
+    let mut changed = candidate.clone();
+    changed.entities[0].fields[0].creation_default = None;
+    assert!(!changed.upgrade_errors_from(&candidate).is_empty());
+    changed.entities[0].schema_version += 1;
+    assert!(changed.upgrade_errors_from(&candidate).is_empty());
+}
+
+
+#[test]
+fn creation_defaults_reject_nonordinary_targets_and_augmentations() {
+    let mut target = field("status", false);
+    target.creation_default = Some(EntityFieldDefault::Constant {
+        value: EntityMigrationValue::String("available".into()),
+    });
+    let mut nullable = target.clone();
+    nullable.nullable = true;
+    let mut wrong_kind = target.clone();
+    wrong_kind.kind = EntityFieldKind::Boolean;
+    let mut sensitive = target.clone();
+    sensitive.access.sensitivity = FieldSensitivity::Sensitive;
+    let mut secret = target.clone();
+    secret.access.sensitivity = FieldSensitivity::Secret;
+    let mut oversized = target.clone();
+    oversized.creation_default = Some(EntityFieldDefault::Constant {
+        value: EntityMigrationValue::String("x".repeat(65_537)),
+    });
+    let mut nul = target.clone();
+    nul.creation_default = Some(EntityFieldDefault::Constant {
+        value: EntityMigrationValue::String("x\0y".into()),
+    });
+    for invalid in [nullable, wrong_kind, sensitive, secret, oversized, nul] {
+        assert!(migration_descriptor(vec![invalid]).current_contract_errors().iter().any(|error| error.contains("creation default")));
+    }
+    let descriptor = PluginBackendDescriptor {
+        entity_augmentations: vec![EntityAugmentationDescriptor {
+            key: "stock.analytics".into(),
+            schema_version: 2,
+            target: EntityAugmentationTarget::Entity {
+                plugin: "example.stock".into(),
+                entity: "stock_item".into(),
+            },
+            fields: vec![target],
+            removed_fields: vec![],
+        }],
+        ..Default::default()
+    };
+    assert!(descriptor.current_contract_errors().iter().any(|error| error.contains("does not support creation defaults")));
 }

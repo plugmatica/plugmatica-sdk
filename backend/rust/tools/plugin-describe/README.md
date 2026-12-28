@@ -10,7 +10,7 @@ Most plugin developers do not call the binary directly. Install it once and
 use `@plugmatica/plugin-build`:
 
 ```bash
-cargo install --locked --version 0.1.0 plugmatica-describe
+cargo install --locked --version 0.2.0 plugmatica-describe
 # From a plugin project with Plugin Build installed:
 pnpm exec plugmatica backend build
 ```

@@ -45,6 +45,8 @@ impl PluginEntityAugmentation for CustomerAnalytics {
             fields: vec![EntityFieldDescriptor {
                 name: "externalScore".to_string(),
                 rename_from: None,
+                migration: None,
+                creation_default: None,
                 kind: EntityFieldKind::Integer,
                 entity_ref: None,
                 nullable: true,

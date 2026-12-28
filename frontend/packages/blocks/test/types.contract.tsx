@@ -34,16 +34,16 @@ const fields = [
   actions={[]}
   onSubmit={() => {}}
 />;
-// @ts-expect-error Unknown field paths are not allowed by the values model.
 const invalidName: FieldDefinition<Values> = {
   kind: "text",
+  // @ts-expect-error Unknown field paths are not allowed by the values model.
   name: "typo",
   label: "Name",
 };
 // @ts-expect-error Ordinary fields require visible labels.
 const missingLabel: FieldDefinition<Values> = { kind: "text", name: "name" };
-// @ts-expect-error Unsupported controls do not become untyped builder data.
 const invalidKind: FieldDefinition<Values> = {
+  // @ts-expect-error Unsupported controls do not become untyped builder data.
   kind: "custom-runtime-code",
   name: "name",
   label: "Name",
