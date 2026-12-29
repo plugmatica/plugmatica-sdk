@@ -9,14 +9,14 @@ Use this package in plugin test suites that need realistic runtime context, exte
 ## Installation
 
 ```bash
-pnpm add -D @plugmatica/plugin-testing@beta @testing-library/react@^16 @tanstack/react-query@^5.90.21 @module-federation/enhanced@2.9.4
+pnpm add -D @plugmatica/plugin-testing@beta @testing-library/react@^16 @tanstack/react-query@^5.90.21 @module-federation/enhanced@2.9.7
 ```
 
 ## Requirements
 
 Peer requirements:
 
-- `@module-federation/enhanced 2.9.4`
+- `@module-federation/enhanced 2.9.7`
 - `@testing-library/react ^16.0.0`
 - `@tanstack/react-query ^5.90.21`
 - `react ^19.0.0`
