@@ -33,7 +33,7 @@ Install the Rust WASM target and the descriptor tool before building:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install --locked --version 0.1.0 plugmatica-describe
+cargo install --locked --version 0.2.0 plugmatica-describe
 ```
 
 ```sh

@@ -7,7 +7,7 @@ and packaging tools are source-only.
 
 ## Release contract
 
-The initial release targets `0.1.0`. Package and crate versions are independent;
+Package and crate versions are independent;
 npm `beta` is a distribution tag, not a SemVer prerelease suffix. Publish only
 reviewed versions, in dependency order:
 
@@ -67,8 +67,7 @@ passing a dry run does not authorize registry writes.
   exact-archive promotion mechanism. The registry consumer builds the four
   libraries natively and for WASM, installs the descriptor binary with
   its packaged lockfile, or exercises the manifest library with its schema
-  feature and the same registry protocol identity. This initial release workflow tests registry version
-  0.1.0; update the consumer pins for subsequent release versions.
+  feature and the same registry protocol identity. The registry consumer pins must match the crate versions being released.
 
 Neither registry supports overwriting a published version. An interrupted
 multi-package release is not atomic. For npm, retry only failed jobs of the

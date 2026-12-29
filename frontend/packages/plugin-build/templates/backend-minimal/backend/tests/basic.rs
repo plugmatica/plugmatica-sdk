@@ -1,8 +1,7 @@
+use plugmatica_example_notes::register_plugin;
 use plugmatica_protocol::{GuestInvocation, GuestInvocationValue, PluginHttpRequest};
 use plugmatica_testing::{assert_descriptor_valid, registry_from, TestRuntime};
-use plugmatica_example_notes::register_plugin;
 use serde_json::json;
-
 
 #[test]
 fn create_then_read_note() {

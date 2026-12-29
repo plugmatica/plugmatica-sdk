@@ -142,7 +142,7 @@ vitestTest("scaffold contracts", async () => {
         "full-stack native test must use the personalized plugin identity",
       );
       assert.match(page, /usePluginApi/);
-      assert.match(page, /api\.get<Greeting>\("\/hello"\)/);
+      assert.match(page, /api\s*\.get<Greeting>\("\/hello"\)/);
     }
 
     if (template.id === "backend-entities") {
@@ -200,7 +200,7 @@ vitestTest("scaffold contracts", async () => {
     );
     assert.equal(
       rootPackage.devDependencies?.["@plugmatica/plugin-build"],
-      "^0.1.0",
+      "^0.1.1",
     );
     assert.equal(rootPackage.scripts?.["plugin:package"], "plugmatica package");
     assert.equal(rootPackage.scripts?.["plugin:install"], "plugmatica install");

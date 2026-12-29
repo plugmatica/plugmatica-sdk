@@ -1,6 +1,6 @@
 {
   "name": "@plugmatica/blocks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Props-first UI compositions built on Plugmatica UI-kit, with resource and editor lifecycle helpers.",
   "type": "module",
   "main": "./dist/index.js",
@@ -27,13 +27,13 @@
     "test:types": "tsc -p test/tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.1",
     "@plugmatica/ui-kit": "^0.1.0",
     "react": "^19.0.0",
     "react-hook-form": "^7.71.1"
   },
   "devDependencies": {
-    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.1",
     "@plugmatica/ui-kit": "^0.1.0",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.14",

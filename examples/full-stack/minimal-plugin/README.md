@@ -13,7 +13,7 @@ Install the Rust WASM target and descriptor tool once:
 
 ```bash
 rustup target add wasm32-unknown-unknown
-cargo install --locked --version 0.1.0 plugmatica-describe
+cargo install --locked --version 0.2.0 plugmatica-describe
 ```
 
 From a generated project: `pnpm install`, `pnpm check`, `pnpm build`,

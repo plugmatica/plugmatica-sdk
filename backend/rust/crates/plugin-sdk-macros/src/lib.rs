@@ -74,8 +74,8 @@ pub fn plugin(_attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// Derives the `PluginEntity` contract and descriptor metadata for a backend entity type.
 ///
 /// The derive consumes `plugin_entity`, `plugin_id`, `plugin_index`, `plugin_sensitive`,
-/// `plugin_secret`, `plugin_field`, `plugin_entity_ref`, and `plugin_rename` attributes and emits
-/// the schema metadata used by managed entity storage.
+/// `plugin_secret`, `plugin_field`, `plugin_entity_ref`, `plugin_rename`, `plugin_migrate`, and `plugin_default`
+/// attributes and emits the schema metadata used by managed entity storage.
 #[proc_macro_derive(
     PluginEntity,
     attributes(
@@ -87,6 +87,8 @@ pub fn plugin(_attribute: TokenStream, item: TokenStream) -> TokenStream {
         plugin_field,
         plugin_entity_ref,
         plugin_rename,
+        plugin_migrate,
+        plugin_default,
         serde
     )
 )]
@@ -120,7 +122,65 @@ struct FieldOptions {
     read_capability: Option<String>,
     write_capability: Option<String>,
     rename_from: Option<String>,
+    migration: Option<proc_macro2::TokenStream>,
+    creation_default: Option<proc_macro2::TokenStream>,
     entity_ref: Option<(String, String)>,
+}
+
+fn scalar_literal(expr: &syn::Expr, attribute: &str) -> syn::Result<proc_macro2::TokenStream> {
+    let integer = match expr {
+        syn::Expr::Lit(lit) => match &lit.lit {
+            syn::Lit::Str(value) => return Ok(quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityMigrationValue::String(#value.to_string()))),
+            syn::Lit::Bool(value) => return Ok(quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityMigrationValue::Boolean(#value))),
+            syn::Lit::Int(value) => value.base10_parse::<i64>().ok(),
+            _ => None,
+        },
+        syn::Expr::Unary(unary) if matches!(&unary.op, syn::UnOp::Neg(_)) => {
+            match unary.expr.as_ref() {
+                syn::Expr::Lit(lit) => match &lit.lit {
+                    syn::Lit::Int(value) => value.base10_parse::<i128>().ok()
+                        .and_then(|value| value.checked_neg()).and_then(|value| i64::try_from(value).ok()),
+                    _ => None,
+                },
+                _ => None,
+            }
+        }
+        _ => None,
+    };
+    let integer = integer.ok_or_else(|| syn::Error::new_spanned(expr, format!("{attribute} value must be a string, boolean or signed 64-bit integer literal")))?;
+    Ok(quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityMigrationValue::Integer(#integer)))
+}
+
+fn parse_field_value_policy(
+    attr: &syn::Attribute,
+    attribute: &str,
+    descriptor: proc_macro2::TokenStream,
+    policy: &mut Option<proc_macro2::TokenStream>,
+) -> syn::Result<()> {
+    if policy.is_some() {
+        return Err(syn::Error::new_spanned(attr, format!("{attribute} may only be declared once")));
+    }
+    attr.parse_nested_meta(|meta| {
+        if policy.is_some() {
+            return Err(meta.error(format!("{attribute} requires exactly one value or from option")));
+        }
+        let tokens = if meta.path.is_ident("from") {
+            let field = meta.value()?.parse::<LitStr>()?.value();
+            quote!(#descriptor::Copy { field: #field.to_string() })
+        } else if meta.path.is_ident("value") {
+            let expr = meta.value()?.parse::<syn::Expr>()?;
+            let value = scalar_literal(&expr, attribute)?;
+            quote!(#descriptor::Constant { value: #value })
+        } else {
+            return Err(meta.error(format!("unsupported {attribute} option; use value or from")));
+        };
+        *policy = Some(tokens);
+        Ok(())
+    })?;
+    if policy.is_none() {
+        return Err(syn::Error::new_spanned(attr, format!("{attribute} requires value or from")));
+    }
+    Ok(())
 }
 
 fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
@@ -162,6 +222,8 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
         let mut read_capability = None;
         let mut write_capability = None;
         let mut rename_from = None;
+        let mut migration = None;
+        let mut creation_default = None;
         let mut entity_ref = None;
 
         for attr in &field.attrs {
@@ -188,6 +250,22 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             }
             if attr.path().is_ident("plugin_secret") {
                 secret = true;
+            }
+            if attr.path().is_ident("plugin_migrate") {
+                parse_field_value_policy(
+                    attr,
+                    "plugin_migrate",
+                    quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldMigration),
+                    &mut migration,
+                )?;
+            }
+            if attr.path().is_ident("plugin_default") {
+                parse_field_value_policy(
+                    attr,
+                    "plugin_default",
+                    quote!(::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldDefault),
+                    &mut creation_default,
+                )?;
             }
             if attr.path().is_ident("plugin_rename") {
                 attr.parse_nested_meta(|meta| {
@@ -296,6 +374,8 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             read_capability,
             write_capability,
             rename_from,
+            migration,
+            creation_default,
             entity_ref,
         });
     }
@@ -336,6 +416,8 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             .as_ref()
             .map(|value| quote!(Some(#value.to_string())))
             .unwrap_or_else(|| quote!(None));
+        let migration = field.migration.as_ref().map(|tokens| quote!(Some(#tokens))).unwrap_or_else(|| quote!(None));
+        let creation_default = field.creation_default.as_ref().map(|tokens| quote!(Some(#tokens))).unwrap_or_else(|| quote!(None));
         let nullable = is_option(&field.ty);
         let id = field.id;
         let indexed = field.indexed;
@@ -370,6 +452,8 @@ fn expand_plugin_entity(input: DeriveInput) -> syn::Result<proc_macro2::TokenStr
             ::plugmatica_sdk::__private::plugmatica_protocol::EntityFieldDescriptor {
                 name: #name.to_string(),
                 rename_from: #rename_from,
+                migration: #migration,
+                creation_default: #creation_default,
                 kind: #kind,
                 entity_ref: #entity_ref,
                 nullable: #nullable,

@@ -142,7 +142,7 @@ Backend/full-stack starters require the public descriptor executable once:
 
 ```bash
 rustup target add wasm32-unknown-unknown
-cargo install --locked --version 0.1.0 plugmatica-describe
+cargo install --locked --version 0.2.0 plugmatica-describe
 ```
 
 `plugmatica backend build` compiles the guest and generates `backend/descriptor.json`; `plugmatica package` assembles `dist/plugin`.

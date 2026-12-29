@@ -9,13 +9,13 @@ Backend plugin authors should normally install `plugmatica-sdk`, which re-export
 ## Installation
 
 ```bash
-cargo add plugmatica-sdk-macros@0.1.0
+cargo add plugmatica-sdk-macros@0.2.0
 ```
 
 Normal plugin projects should instead use:
 
 ```bash
-cargo add plugmatica-sdk@0.1.0
+cargo add plugmatica-sdk@0.2.0
 ```
 
 ## Requirements

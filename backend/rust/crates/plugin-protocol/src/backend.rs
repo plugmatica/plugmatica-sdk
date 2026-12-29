@@ -422,6 +422,55 @@ impl Default for EntityFieldAccess {
     }
 }
 
+/// Scalar value used for a host-managed field backfill or creation default.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(untagged)]
+pub enum EntityMigrationValue {
+    /// A string value.
+    String(String),
+    /// A signed 64-bit integer value.
+    Integer(i64),
+    /// A boolean value.
+    Boolean(bool),
+}
+
+/// Host-managed backfill for an added required field or a nullable-to-required transition.
+/// Existing non-null values are retained. This declaration is not a creation default.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum EntityFieldMigration {
+    /// Populate missing values with a constant of the field's declared kind.
+    Constant {
+        /// Value to persist for existing missing records.
+        value: EntityMigrationValue,
+    },
+    /// Copy a required field of the same kind from the same persisted entity.
+    Copy {
+        /// Serialized name of the source field.
+        field: String,
+    },
+}
+
+/// Value supplied by the host when an ordinary entity creation omits a field.
+/// Explicit values (including null) are not replaced. This is not a migration.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum EntityFieldDefault {
+    /// Supply a typed constant.
+    Constant {
+        /// Value to use when the field is omitted.
+        value: EntityMigrationValue,
+    },
+    /// Copy an explicitly supplied ordinary required field in the same entity.
+    Copy {
+        /// Serialized name of the source field.
+        field: String,
+    },
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -436,6 +485,13 @@ pub struct EntityFieldDescriptor {
     /// name is established. The host persists the field lineage itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rename_from: Option<String>,
+    /// Backfill declaration for the schema version introducing a required field.
+    /// Omit on subsequent schema versions once the transition is established.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub migration: Option<EntityFieldMigration>,
+    /// Default for omitted values on ordinary creation. Not applied to updates, seeds or imports.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creation_default: Option<EntityFieldDefault>,
 
     /// Kind discriminator for this value.
     pub kind: EntityFieldKind,
@@ -1086,6 +1142,17 @@ impl PluginBackendDescriptor {
                 &entity.removed_fields,
                 &mut errors,
             );
+            validate_field_defaults(
+                &format!("entity '{}'", entity.key),
+                &entity.fields,
+                &mut errors,
+            );
+            validate_field_migrations(
+                &format!("entity '{}'", entity.key),
+                entity.schema_version,
+                &entity.fields,
+                &mut errors,
+            );
             validate_entity_ref_fields(
                 &format!("entity '{}'", entity.key),
                 &entity.fields,
@@ -1144,6 +1211,19 @@ impl PluginBackendDescriptor {
             }
         }
         for augmentation in &self.entity_augmentations {
+            if augmentation.fields.iter().any(|field| field.creation_default.is_some()) {
+                errors.push(format!("entity augmentation '{}' does not support creation defaults", augmentation.key));
+            }
+            if augmentation
+                .fields
+                .iter()
+                .any(|field| field.migration.is_some())
+            {
+                errors.push(format!(
+                    "entity augmentation '{}' does not support field backfills",
+                    augmentation.key
+                ));
+            }
             validate_field_lifecycle(
                 &format!("entity augmentation '{}'", augmentation.key),
                 &augmentation.fields,
@@ -1667,6 +1747,133 @@ fn validate_field_lifecycle(
     }
 }
 
+fn ordinary_required_scalar_field(field: &EntityFieldDescriptor) -> bool {
+    !field.id
+        && !field.nullable
+        && field.entity_ref.is_none()
+        && field.access == EntityFieldAccess::default()
+        && matches!(
+            field.kind,
+            EntityFieldKind::String | EntityFieldKind::Integer | EntityFieldKind::Boolean
+        )
+}
+
+fn validate_scalar_constant(
+    label: &str,
+    kind: EntityFieldKind,
+    value: &EntityMigrationValue,
+    errors: &mut Vec<String>,
+) {
+    if !matches!(
+        (kind, value),
+        (EntityFieldKind::String, EntityMigrationValue::String(_))
+            | (EntityFieldKind::Integer, EntityMigrationValue::Integer(_))
+            | (EntityFieldKind::Boolean, EntityMigrationValue::Boolean(_))
+    ) {
+        errors.push(format!("{label} constant does not match the field kind"));
+    }
+    if matches!(value, EntityMigrationValue::String(value) if value.len() > 65_536 || value.contains('\0')) {
+        errors.push(format!("{label} string must be at most 65536 bytes and contain no NUL characters"));
+    }
+}
+
+fn validate_field_defaults(
+    owner: &str,
+    fields: &[EntityFieldDescriptor],
+    errors: &mut Vec<String>,
+) {
+    for field in fields {
+        let Some(default) = &field.creation_default else { continue };
+        let label = format!("{owner} field '{}' creation default", field.name);
+        if !ordinary_required_scalar_field(field) {
+            errors.push(format!("{label} requires a required normal scalar field"));
+            continue;
+        }
+        match default {
+            EntityFieldDefault::Constant { value } => {
+                validate_scalar_constant(&label, field.kind, value, errors);
+            }
+            EntityFieldDefault::Copy { field: source } => {
+                if source == &field.name || !fields.iter().any(|candidate| {
+                    candidate.name == *source
+                        && ordinary_required_scalar_field(candidate)
+                        && candidate.kind == field.kind
+                        && candidate.creation_default.is_none()
+                }) {
+                    errors.push(format!("{label} source '{source}' must be another required normal field of the same kind without a creation default"));
+                }
+            }
+        }
+    }
+}
+
+fn validate_field_migrations(
+    owner: &str,
+    schema_version: u32,
+    fields: &[EntityFieldDescriptor],
+    errors: &mut Vec<String>,
+) {
+    for field in fields {
+        let Some(migration) = &field.migration else {
+            continue;
+        };
+        let label = format!("{owner} field '{}' migration", field.name);
+        if schema_version < 2 || !ordinary_required_scalar_field(field) || field.rename_from.is_some() {
+            errors.push(format!("{label} requires schema version 2 or later and a required normal scalar field without a rename"));
+            continue;
+        }
+        match migration {
+            EntityFieldMigration::Constant { value } => {
+                validate_scalar_constant(&label, field.kind, value, errors);
+            }
+            EntityFieldMigration::Copy { field: source } => {
+                if source == &field.name
+                    || !fields.iter().any(|candidate| {
+                        candidate.name == *source
+                            && ordinary_required_scalar_field(candidate)
+                            && candidate.kind == field.kind
+                            && candidate.rename_from.is_none()
+                            && candidate.migration.is_none()
+                    })
+                {
+                    errors.push(format!("{label} source '{source}' must be another required normal field of the same kind without a rename or backfill"));
+                }
+            }
+        }
+    }
+}
+
+fn validate_field_migration_transition(
+    previous: &EntityDescriptor,
+    candidate: &EntityDescriptor,
+    errors: &mut Vec<String>,
+) {
+    for field in &candidate.fields {
+        let Some(migration) = &field.migration else {
+            continue;
+        };
+        let old = previous.field(&field.name);
+        if candidate.schema_version == previous.schema_version
+            && old.is_some_and(|old| old == field)
+        {
+            continue;
+        }
+        let label = format!("entity '{}' field '{}' migration", candidate.key, field.name);
+        if previous.schema_version.checked_add(1) != Some(candidate.schema_version)
+            || old.is_some_and(|old| !old.nullable || old.access != EntityFieldAccess::default())
+        {
+            errors.push(format!("{label} must introduce a required field or tighten nullability of an unrestricted field in the next schema version"));
+        }
+        if let EntityFieldMigration::Copy { field: source } = migration {
+            if !previous.field(source).is_some_and(|old| {
+                ordinary_required_scalar_field(old) && old.kind == field.kind
+            }) {
+                errors.push(format!("{label} source '{source}' must be a required normal field of the same kind in the previous schema"));
+            }
+        }
+    }
+}
+
 fn compare_entity_contracts(
     previous: &PluginBackendDescriptor,
     candidate: &PluginBackendDescriptor,
@@ -1686,6 +1893,14 @@ fn compare_entity_contracts(
             ));
             continue;
         };
+        validate_field_defaults(&format!("entity '{}'", new.key), &new.fields, errors);
+        validate_field_migrations(
+            &format!("entity '{}'", new.key),
+            new.schema_version,
+            &new.fields,
+            errors,
+        );
+        validate_field_migration_transition(old, new, errors);
         compare_owned_fields(
             &format!("entity '{}'", old.key),
             old.schema_version,
@@ -1729,6 +1944,12 @@ fn compare_augmentation_contracts(
             ));
             continue;
         };
+        if new.fields.iter().any(|field| field.creation_default.is_some()) {
+            errors.push(format!("entity augmentation '{}' does not support creation defaults", new.key));
+        }
+        if new.fields.iter().any(|field| field.migration.is_some()) {
+            errors.push(format!("entity augmentation '{}' does not support field backfills", new.key));
+        }
         if old.target != new.target {
             errors.push(format!(
                 "entity augmentation '{}' changed target; ownership transfer is not supported automatically",
@@ -1912,7 +2133,7 @@ fn compare_owned_fields(
                 old.name
             ));
         }
-        if old.nullable && !new.nullable {
+        if old.nullable && !new.nullable && new.migration.is_none() {
             errors.push(format!(
                 "{owner} field '{}' changes from nullable to required; defaults/data migration are required",
                 old.name
@@ -1931,6 +2152,7 @@ fn compare_owned_fields(
             || old.kind != new.kind
             || old.entity_ref != new.entity_ref
             || old.access != new.access
+            || old.creation_default != new.creation_default
         {
             changed = true;
         }
@@ -1948,7 +2170,7 @@ fn compare_owned_fields(
                 field.rename_from.as_deref().unwrap_or_default()
             ));
         }
-        if !field.nullable && !field.id {
+        if !field.nullable && !field.id && field.migration.is_none() {
             errors.push(format!(
                 "{owner} adds required field '{}'; new fields must be nullable until a default/data migration mechanism is supplied",
                 field.name

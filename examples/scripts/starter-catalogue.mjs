@@ -239,7 +239,7 @@ function renderReadme(starters) {
     "",
   );
 
-  return `${lines.join("\n")}\n`;
+  return lines.join("\n");
 }
 
 const registry = readJson(REGISTRY_PATH);

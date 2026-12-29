@@ -7,8 +7,8 @@ on the runtime or perform runtime authorization.
 
 ```toml
 [dependencies]
-plugmatica-manifest = "=0.1.0"
-plugmatica-protocol = "=0.1.0"
+plugmatica-manifest = "=0.2.0"
+plugmatica-protocol = "=0.2.0"
 ```
 
 Use `plugmatica_manifest::PluginManifest::parse_detailed` to deserialize and

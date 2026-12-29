@@ -9,7 +9,7 @@ Most backend plugin authors should depend on `plugmatica-sdk`, which re-exports 
 ## Installation
 
 ```bash
-cargo add plugmatica-protocol@0.1.0
+cargo add plugmatica-protocol@0.2.0
 ```
 
 ## Requirements

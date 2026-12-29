@@ -16,7 +16,7 @@
     "build": "plugmatica backend build && pnpm --dir frontend run build"
   },
   "devDependencies": {
-    "@plugmatica/plugin-build": "^0.1.0"
+    "@plugmatica/plugin-build": "^0.1.1"
   },
   "engines": {
     "node": ">=22"

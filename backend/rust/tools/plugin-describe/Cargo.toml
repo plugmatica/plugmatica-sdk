@@ -1,6 +1,6 @@
 [package]
 name = "plugmatica-describe"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Public Plugmatica backend WASM descriptor generator and schema-upgrade validator."
@@ -18,7 +18,7 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
-plugmatica-protocol = { version = "0.1.0", path = "../../crates/plugin-protocol" }
+plugmatica-protocol = { version = "0.2.0", path = "../../crates/plugin-protocol" }
 serde_json = "1"
 wasmtime = "51.0.0"
 

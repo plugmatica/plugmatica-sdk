@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generator": "plugmatica-source-surface-v2",
-  "surfaceDigest": "5ae68c11bd1d39571558fc0d33b137da0340f1ec496cf33b7ed5c7eb28d224c0",
+  "surfaceDigest": "3d0db29b35deb7e5d12901782e40b232fa934721d1ca8f1b77fa373849022d96",
   "npm": {
     "@plugmatica/blocks": {
       "entryPoints": {
@@ -243,9 +243,9 @@
               "source": "frontend/packages/blocks/src/components/FormBlock.tsx"
             },
             "ResourceBoundary": {
-              "fingerprint": "9364378935606590aeb75e09cff36fb71b7979462c50c694aa7c6f5097ef944b",
+              "fingerprint": "ec86f14ec12f00a993cf832903c0e71132bd2f6c46f451ded6f2ba390d118a05",
               "kind": "FunctionDeclaration",
-              "signature": "export function ResourceBoundary<T>({resource,children,empty=null,loading}:ResourceBoundaryProps<T>);",
+              "signature": "export function ResourceBoundary<T>({resource,children,empty=null,loading,}:ResourceBoundaryProps<T>);",
               "source": "frontend/packages/blocks/src/ResourceFeedback.tsx"
             },
             "ResourceBoundaryProps": {
@@ -255,9 +255,9 @@
               "source": "frontend/packages/blocks/src/ResourceFeedback.tsx"
             },
             "ResourceError": {
-              "fingerprint": "c606b9d4b1fe89bd32be7c803b72effdd8052c0ada9d78a00c95318703f14964",
+              "fingerprint": "f291d52175dfe7470b186ad44ee53cdc67227d86079a6bf433798f64bba7819e",
               "kind": "FunctionDeclaration",
-              "signature": "export function ResourceError({error,retry,title,description}:ResourceErrorProps);",
+              "signature": "export function ResourceError({error,retry,title,description,}:ResourceErrorProps);",
               "source": "frontend/packages/blocks/src/ResourceFeedback.tsx"
             },
             "ResourceErrorProps": {
@@ -333,9 +333,9 @@
               "source": "frontend/packages/blocks/src/components/connectionPickerModel.ts"
             },
             "connectionAuthoringTypes": {
-              "fingerprint": "51558a40575881b6136c7b333f8a0fed17637ee652b60e08cd5fc5f76dab6bb0",
+              "fingerprint": "b07a3eb3397bcb33a0c9741ff78f57ed38f3ecbdea85cd75ed44851269a0683b",
               "kind": "FunctionDeclaration",
-              "signature": "export function connectionAuthoringTypes(types:readonly ConnectionType[],{compatibleTypes=[],compatibleCapabilities=[]}:ConnectionPickerCompatibility={}):ConnectionType[];",
+              "signature": "export function connectionAuthoringTypes(types:readonly ConnectionType[],{compatibleTypes=[],compatibleCapabilities=[],}:ConnectionPickerCompatibility={}):ConnectionType[];",
               "source": "frontend/packages/blocks/src/components/connectionEditorModel.ts"
             },
             "connectionCatalogueCategoryLabel": {
@@ -5837,7 +5837,7 @@
           "source": "backend/rust/crates/plugin-manifest/src/i18n.rs"
         }
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "plugmatica-protocol": {
       "source": "src/lib.rs",
@@ -6502,16 +6502,28 @@
           "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(default,deny_unknown_fields,rename_all=\"camelCase\")]pub struct EntityFieldAccess{pub sensitivity:FieldSensitivity,pub read_capability:Option<String>,pub write_capability:Option<String>,}",
           "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
+        "EntityFieldDefault": {
+          "fingerprint": "4b847a39866b1ccc2ed7d4ded01f0ca4254a012a6844c0650aa1be070fc4c85d",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"kind\",rename_all=\"snake_case\",deny_unknown_fields)]pub enum EntityFieldDefault{Constant{value:EntityMigrationValue,},Copy{field:String,},}",
+          "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
+        },
         "EntityFieldDescriptor": {
-          "fingerprint": "87c74014ed01eaa2cef9d68bc2a9bfb537eefc780e49327d965f33731ceecbf6",
+          "fingerprint": "4f0561a8d1c745b1f716000c6ba54f45be6bc165fc397725c7231c3b4de6067d",
           "kind": "struct",
-          "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct EntityFieldDescriptor{pub name:String,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub rename_from:Option<String>,pub kind:EntityFieldKind,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub entity_ref:Option<crate::EntityRefTarget>,pub nullable:bool,pub id:bool,pub indexed:bool,#[serde(default)]pub access:EntityFieldAccess,}",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct EntityFieldDescriptor{pub name:String,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub rename_from:Option<String>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub migration:Option<EntityFieldMigration>,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub creation_default:Option<EntityFieldDefault>,pub kind:EntityFieldKind,#[serde(default,skip_serializing_if=\"Option::is_none\")]pub entity_ref:Option<crate::EntityRefTarget>,pub nullable:bool,pub id:bool,pub indexed:bool,#[serde(default)]pub access:EntityFieldAccess,}",
           "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
         "EntityFieldKind": {
           "fingerprint": "bd82a6e9fd9d4b88fcba931b2f3ee9bd5745f605e4090ac009eb3dcd66ee9fbb",
           "kind": "enum",
           "signature": "#[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq,Eq,Hash)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(rename_all=\"snake_case\")]pub enum EntityFieldKind{Id,BlobRef,EntityRef,String,Integer,Number,Boolean,Date,DateTime,Json,}",
+          "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
+        },
+        "EntityFieldMigration": {
+          "fingerprint": "1a262165045c0d8f09bc500f13244f1b1c5035e916760acb39364be2ff785c86",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(tag=\"kind\",rename_all=\"snake_case\",deny_unknown_fields)]pub enum EntityFieldMigration{Constant{value:EntityMigrationValue,},Copy{field:String,},}",
           "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
         "EntityFilter": {
@@ -6531,6 +6543,12 @@
           "kind": "struct",
           "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq)]#[serde(deny_unknown_fields,rename_all=\"camelCase\")]pub struct EntityListMetadata{pub total:Option<u64>,pub groups:Vec<EntityCountGroup>,pub next_after_pid:Option<String>,}",
           "source": "backend/rust/crates/plugin-protocol/src/host_call.rs"
+        },
+        "EntityMigrationValue": {
+          "fingerprint": "66e3b2d0a2ec5f2ed930b9a80624c8bed3027aad0bcc30bcdcae8e85b4bbcd16",
+          "kind": "enum",
+          "signature": "#[derive(Serialize,Deserialize,Clone,Debug,PartialEq,Eq)]#[cfg_attr(feature=\"schema\",derive(schemars::JsonSchema))]#[serde(untagged)]pub enum EntityMigrationValue{String(String),Integer(i64),Boolean(bool),}",
+          "source": "backend/rust/crates/plugin-protocol/src/backend.rs"
         },
         "EntityQuery": {
           "fingerprint": "ff8d642107d5140d6b44d41709dfa68b748842327931fec34b885ed0444cf0c2",
@@ -7637,7 +7655,7 @@
           "source": "backend/rust/crates/plugin-protocol/src/activity.rs"
         }
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "plugmatica-sdk": {
       "source": "src/lib.rs",
@@ -8909,15 +8927,15 @@
           "source": "backend/rust/crates/plugin-sdk/src/validation.rs"
         }
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "plugmatica-sdk-macros": {
       "source": "src/lib.rs",
       "symbols": {
         "derive_plugin_entity": {
-          "fingerprint": "57effdbae59dbb24133bcb7418352ad0617f9d0f18a23d1d6c127bfd0f18d569",
+          "fingerprint": "7e9aa367a116be976e13b2514c29b50c793657fcf2c2ac714480581ae8c2cbb8",
           "kind": "fn",
-          "signature": "#[proc_macro_derive(PluginEntity,attributes(plugin_entity,plugin_id,plugin_index,plugin_sensitive,plugin_secret,plugin_field,plugin_entity_ref,plugin_rename,serde))]pub fn derive_plugin_entity(input:TokenStream)->TokenStream;",
+          "signature": "#[proc_macro_derive(PluginEntity,attributes(plugin_entity,plugin_id,plugin_index,plugin_sensitive,plugin_secret,plugin_field,plugin_entity_ref,plugin_rename,plugin_migrate,plugin_default,serde))]pub fn derive_plugin_entity(input:TokenStream)->TokenStream;",
           "source": "backend/rust/crates/plugin-sdk-macros/src/lib.rs"
         },
         "plugin": {
@@ -8927,7 +8945,7 @@
           "source": "backend/rust/crates/plugin-sdk-macros/src/lib.rs"
         }
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "plugmatica-testing": {
       "source": "src/lib.rs",
@@ -9113,7 +9131,7 @@
           "source": "backend/rust/crates/plugin-sdk-tests/src/lib.rs"
         }
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   },
   "upstreamSemanticContract": {

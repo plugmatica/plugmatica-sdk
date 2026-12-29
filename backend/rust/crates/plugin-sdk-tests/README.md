@@ -9,20 +9,20 @@ Use this crate in backend plugin test suites to exercise plugin registration and
 ## Installation
 
 ```bash
-cargo add --dev plugmatica-testing@0.1.0
+cargo add --dev plugmatica-testing@0.2.0
 ```
 
 A normal test crate also depends on the matching public SDK:
 
 ```bash
-cargo add plugmatica-sdk@0.1.0
+cargo add plugmatica-sdk@0.2.0
 ```
 
 ## Requirements
 
 - Rust 1.94 or newer.
 - Edition 2021 compatible toolchain.
-- `plugmatica-sdk 0.1.0` for the plugin implementation under test.
+- `plugmatica-sdk 0.2.0` for the plugin implementation under test.
 
 The test harness runs natively; a WASM target is not required for these tests themselves.
 
