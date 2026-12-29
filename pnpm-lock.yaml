@@ -51,7 +51,7 @@ importers:
   frontend/packages/blocks:
     devDependencies:
       '@plugmatica/plugin-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../plugin-sdk
       '@plugmatica/ui-kit':
         specifier: ^0.1.0
@@ -118,7 +118,7 @@ importers:
         specifier: ^1.25.1
         version: 1.25.1(typescript@5.9.3)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.4.2)(tsx@4.23.15))
       '@plugmatica/core-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../core-sdk
       '@plugmatica/i18n':
         specifier: ^0.1.0
@@ -149,11 +149,11 @@ importers:
   frontend/packages/plugin-query:
     dependencies:
       '@plugmatica/plugin-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../plugin-sdk
     devDependencies:
       '@plugmatica/core-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../core-sdk
       '@plugmatica/i18n':
         specifier: ^0.1.0
@@ -198,7 +198,7 @@ importers:
   frontend/packages/plugin-sdk:
     dependencies:
       '@plugmatica/core-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../core-sdk
       react:
         specifier: ^19.0.0
@@ -250,13 +250,13 @@ importers:
   frontend/packages/plugin-testing:
     dependencies:
       '@plugmatica/core-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../core-sdk
       '@plugmatica/i18n':
         specifier: ^0.1.0
         version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@plugmatica/plugin-sdk':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../plugin-sdk
       '@plugmatica/ui-kit':
         specifier: ^0.1.0

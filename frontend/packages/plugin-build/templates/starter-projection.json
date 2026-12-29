@@ -8,15 +8,15 @@
   ],
   "dependencyVersions": {
     "npm": {
-      "@plugmatica/blocks": "^0.1.0",
-      "@plugmatica/core-sdk": "^0.1.0",
+      "@plugmatica/blocks": "^0.1.1",
+      "@plugmatica/core-sdk": "^0.1.1",
       "@plugmatica/data-viz": "^0.1.0",
       "@plugmatica/graph": "^0.1.0",
       "@plugmatica/i18n": "^0.1.0",
-      "@plugmatica/plugin-build": "^0.1.0",
-      "@plugmatica/plugin-query": "^0.1.0",
-      "@plugmatica/plugin-sdk": "^0.1.0",
-      "@plugmatica/plugin-testing": "^0.1.0",
+      "@plugmatica/plugin-build": "^0.1.1",
+      "@plugmatica/plugin-query": "^0.1.1",
+      "@plugmatica/plugin-sdk": "^0.1.1",
+      "@plugmatica/plugin-testing": "^0.1.1",
       "@plugmatica/semantic-contracts": "^0.1.0",
       "@plugmatica/ui-kit": "^0.1.0"
     },

@@ -1,6 +1,6 @@
 {
   "name": "@plugmatica/plugin-testing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -32,9 +32,9 @@
   },
   "devDependencies": {
     "@module-federation/enhanced": "2.9.4",
-    "@plugmatica/core-sdk": "^0.1.0",
+    "@plugmatica/core-sdk": "^0.1.1",
     "@plugmatica/i18n": "^0.1.0",
-    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.1",
     "@plugmatica/ui-kit": "^0.1.0",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.2",
@@ -55,9 +55,9 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@plugmatica/core-sdk": "^0.1.0",
+    "@plugmatica/core-sdk": "^0.1.1",
     "@plugmatica/i18n": "^0.1.0",
-    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.1",
     "@plugmatica/ui-kit": "^0.1.0"
   },
   "plugmatica": {

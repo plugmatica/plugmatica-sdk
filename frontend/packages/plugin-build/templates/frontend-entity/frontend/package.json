@@ -9,17 +9,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@plugmatica/blocks": "^0.1.0",
+    "@plugmatica/blocks": "^0.1.1",
     "@plugmatica/i18n": "^0.1.0",
-    "@plugmatica/plugin-sdk": "^0.1.0",
+    "@plugmatica/plugin-sdk": "^0.1.1",
     "@plugmatica/ui-kit": "^0.1.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.71.1"
   },
   "devDependencies": {
-    "@plugmatica/plugin-build": "^0.1.0",
-    "@plugmatica/plugin-testing": "^0.1.0",
+    "@plugmatica/plugin-build": "^0.1.1",
+    "@plugmatica/plugin-testing": "^0.1.1",
     "@tanstack/react-query": "^5.90.21",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.2",

@@ -200,7 +200,7 @@ vitestTest("scaffold contracts", async () => {
     );
     assert.equal(
       rootPackage.devDependencies?.["@plugmatica/plugin-build"],
-      "^0.1.0",
+      "^0.1.1",
     );
     assert.equal(rootPackage.scripts?.["plugin:package"], "plugmatica package");
     assert.equal(rootPackage.scripts?.["plugin:install"], "plugmatica install");
