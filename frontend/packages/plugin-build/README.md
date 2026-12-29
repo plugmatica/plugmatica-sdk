@@ -19,10 +19,10 @@ Runtime/tooling requirements:
 - Node.js 22.18+ (22.x) or 24+ for the supported toolchain.
 - peer `vite ^8.0.12`.
 - a Plugmatica plugin root containing `manifest.source.json`.
-- Module Federation Vite integration is provided by `@module-federation/vite ^1.25.1`.
+- Module Federation Vite integration is provided by `@module-federation/vite ^1.26.3`.
 
 For independently installed plugin projects, keep the Module Federation declaration
-tooling on patched dependencies: `adm-zip` 0.6.1 or later and `undici` 7.30.2 or
+tooling on patched dependencies: `ws` 8.23.0 or later within 8.x, `adm-zip` 0.6.1 or later and `undici` 7.30.4 or
 later within the 7.x series. Check the actual consumer lockfile with your package
 manager. SDK source-workspace overrides do not carry over to installed packages.
 If the resolved Module Federation declaration tooling still pins Undici 7.30.1,
@@ -31,7 +31,7 @@ pnpm consumers can place this narrowly scoped override in their own root
 
 ```yaml
 overrides:
-  "@module-federation/dts-plugin@2.9.4>undici": "7.30.2"
+  "@module-federation/dts-plugin@2.9.7>undici": "7.30.4"
 ```
 
 Reinstall and audit the resulting lockfile. Remove the override after upstream
